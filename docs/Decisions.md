@@ -586,8 +586,9 @@ constraint (the colleague-app ruling, lifted 2026-09-24).
 
 **Candidates this phase** (the spec is delivered with the item's batch):
 
-- `description` (multiple lines, plain), `venue` and `folderUrl` (single line each) on
-  `ShopTimeline_PastProjects` — item 95 (fields picked by the owner 2026-11-30).
+- `description` (multiple lines, plain), `venue` and `folderPath` (single line each) on
+  `ShopTimeline_PastProjects` — item 95 (fields picked by the owner 2026-11-30;
+  `folderPath` holds a Z: drive path as text, since project folders aren't in SharePoint).
 - `dateCertainty` on `ShopTimeline_Projects` — item 5.
 - `closeoutStatus` and `billingStatus` (plus `closeoutBy` and `closeoutAt` if needed) on
   `ShopTimeline_Projects` — item 11.

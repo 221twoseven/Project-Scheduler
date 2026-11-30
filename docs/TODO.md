@@ -33,7 +33,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Past projects in Office:** a description, venue and project folder link, and no
+1. **Past projects in Office:** a description, venue and project folder path, and no
    "Before Timeline" tag. You OK the wording and add the three columns; Claude builds it.
    (item 95)
 2. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
@@ -125,8 +125,8 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       schedule. A click opens a past project's details. ⚠ new columns on
       `ShopTimeline_PastProjects`, from an exact spec Claude sends once the fields are picked.
       - *Fields offered:* type of work, where (venue or address), the client's contact for
-        the job (from the client's contacts), a link to the project folder (photos and
-        drawings stay in SharePoint), notes or lessons learned.
+        the job (from the client's contacts), a link to the project folder, notes or
+        lessons learned.
       - *Picked (owner, 2026-11-30):* "Description, venue, and project folder link."
       - ⚠ *The columns, for the owner to add to `ShopTimeline_PastProjects`.* Type each
         name exactly as below when creating the column (SharePoint fixes the internal name
@@ -136,18 +136,21 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         |---|---|---|
         | `description` | Multiple lines of text, plain text | What the job was |
         | `venue` | Single line of text | The venue or address |
-        | `folderUrl` | Single line of text | The link to the project's SharePoint folder |
+        | `folderPath` | Single line of text | The project folder's path on the Z: drive |
 
-        `folderUrl` is plain text, not a Hyperlink column: Graph doesn't reliably write
-        Hyperlink columns. The app opens only `https://` links from it. All three are
-        additive and probed live (the tristate pattern), so nothing breaks before they
-        exist.
+        All three are additive and probed live (the tristate pattern), so nothing breaks
+        before they exist.
+      - *The folder is a path, not a link (owner, 2026-11-30):* "Project folders are not on
+        sharepoint. We use a server drive (Z:\)". Browsers won't open a drive folder from a
+        web page (they block `file:` links for security), and making them would mean
+        installing a helper on every PC. So the path is plain text with a **Copy** button,
+        to paste into File Explorer's address bar.
       - *Wording, for the owner's OK (2026-11-30):* the editor gains **Description** (a box,
         hint "What the job was"), **Venue** (hint "Venue or address") and **Project folder**
-        (hint "Paste the folder's SharePoint link"). A past project's name opens a
-        **Project Details** panel: its name, then Cost code, Dates, Venue, Team,
-        Description, an **Open project folder ↗** link when there is one, and **Edit
-        project** (the editor as today). The history row loses its "Before Timeline" tag.
+        (hint "The folder's path on Z:"). A past project's name opens a **Project Details**
+        panel: its name, then Cost code, Dates, Venue, Team, Description, **Project folder**
+        (the path, with a **Copy** button) when there is one, and **Edit project** (the
+        editor as today). The history row loses its "Before Timeline" tag.
       - *Not in this item:* the final invoice amount, which needs the restricted
         financial permission (items 26, 11). The Projects register grouped by stage —
         leads and estimates, in production, closing out, finished — is item 103, and grows
