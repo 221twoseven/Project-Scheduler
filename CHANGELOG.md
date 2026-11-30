@@ -9,6 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.64.0 — Nov 30, 2026
+- My Dashboard gives each project its own row, holding only your phases on it, instead of stacking every phase in one row under your name. Projects you're working on now come first; finished ones sink to the bottom.
+- On My Dashboard each bar shows its phase name, and the left column shows each project's client and cost code instead of a list of dates.
+- A bar no longer repeats a project's cost code when the project's name already includes it.
+
 ## v1.63.0 — Nov 30, 2026
 - Office: a past project now takes a venue, a description and the location of its project folder.
 - Office: clicking a past project's name opens its Project Details, with a Copy button for the folder's location to paste into File Explorer; Edit project changes them.
