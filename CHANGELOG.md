@@ -9,6 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.63.0 — Nov 30, 2026
+- Office: a past project now takes a venue, a description and the location of its project folder.
+- Office: clicking a past project's name opens its Project Details, with a Copy button for the folder's location to paste into File Explorer; Edit project changes them.
+- Office: the "Before Timeline" tag is gone from a client's project history.
+
 ## v1.62.8 — Nov 20, 2026
 - The project page's summary line (Client, Cost code, Installs and the rest), its Schedule heading and the chart's Milestones and Notes rows are now in plain type instead of small capitals or italics, with slightly larger values.
 

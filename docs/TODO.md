@@ -14,12 +14,12 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-11-20:
+As of 2026-11-30:
 - **Live** (`main`, what users run): **v1.55.3**, Timeline only (hotfixes from `main`, items 96 to 98).
-- **Preview** (`development`, at `/preview/`): **v1.62.8**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.63.0**. The Systems page sits at the
   root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
-  its project history, projects from before Timeline included; People (the staff roster) is its own app at `/people/`;
+  its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **The next release is the launch:** the People app, the Office app (formerly Clients) and the Systems page
   go live together, complete and polished (owner, 2026-11-18). Nothing goes to `main` until
@@ -33,23 +33,19 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Past projects in Office:** a description, venue and project folder location, and no
-   "Before Timeline" tag. You OK the wording and add the three columns; Claude builds it.
-   (item 95)
-2. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
+1. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
    go private and keeps the address. Moving to a company Organization changes the address
    again, so it should happen at the same moment as the rename. (items 71, 24)
-3. **Rename the repository to `Systems`**, just before the release: you add the new
+2. **Rename the repository to `Systems`**, just before the release: you add the new
    sign-in addresses, then rename; Claude updates every reference. (item 88)
-4. **Release the launch** to `main`.
-5. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
+3. **Release the launch** to `main`.
+4. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
    (item 91)
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
-| You | OK the past-project wording and add the three columns from item 95's spec | The launch |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You (leadership, for an Organization) | Pick the GitHub plan (items 71, 24) | A private repository; the rename |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -118,50 +114,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## The launch
-
-- [ ] **95. A client's projects: more detail on past ones, no "Before Timeline" tag**
-      (owner, 2026-11-19; the launch). In Office, a client's project history shows every
-      finished project alike — the tag goes; a Timeline project's name still opens its
-      schedule. A click opens a past project's details. ⚠ new columns on
-      `ShopTimeline_PastProjects`, from an exact spec Claude sends once the fields are picked.
-      - *Fields offered:* type of work, where (venue or address), the client's contact for
-        the job (from the client's contacts), a link to the project folder, notes or
-        lessons learned.
-      - *Picked (owner, 2026-11-30):* "Description, venue, and project folder link."
-      - ⚠ *The columns, for the owner to add to `ShopTimeline_PastProjects`.* Type each
-        name exactly as below when creating the column (SharePoint fixes the internal name
-        then; the display name can be changed afterwards):
-
-        | Name | Type | Holds |
-        |---|---|---|
-        | `description` | Multiple lines of text, plain text | What the job was |
-        | `venue` | Single line of text | The venue or address |
-        | `folderPath` | Single line of text | Where the project's folder is |
-
-        All three are additive and probed live (the tristate pattern), so nothing breaks
-        before they exist.
-      - *The folder is a location, not a link (owner, 2026-11-30):* project folders are on
-        the shop's server drive, not SharePoint. Browsers won't open a drive folder from a
-        web page (they block `file:` links for security), and making them would mean
-        installing a helper on every PC. So the location is plain text with a **Copy**
-        button, to paste into File Explorer's address bar. The wording names no drive
-        letter (owner: "leave the path prefix out altogether").
-      - *Wording, for the owner's OK (2026-11-30):* the editor gains **Description** (a box,
-        hint "What the job was"), **Venue** (hint "Venue or address") and **Project folder**
-        (hint "The folder's location"). A past project's name opens a **Project Details**
-        panel: its name, then Cost code, Dates, Venue, Team, Description, **Project folder**
-        (the location, with a **Copy** button) when there is one, and **Edit project** (the
-        editor as today). The history row loses its "Before Timeline" tag.
-      - *Not in this item:* the final invoice amount, which needs the restricted
-        financial permission (items 26, 11). The Projects register grouped by stage —
-        leads and estimates, in production, closing out, finished — is item 103, and grows
-        with Office's next steps (items 45, 44, 43, 11), each adding its group.
-      - *Built as a project record (owner, 2026-11-25, item 102):* the past project's
-        details panel is shaped like the project record's Overview (heading, then fields),
-        so item 103 reuses it without rework. No scope change.
-      - *The client's contact for the job* needs client contacts, which don't exist yet
-        (item 105). Until then that field can't be offered.
-      - *Waits on:* the owner's OK on the wording, and the three columns.
 
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately
       before the launch's promotion to `main`, so users get the new address with the new
@@ -497,7 +449,7 @@ Nothing open here as of 2026-11-20 (item 52 closed); the summary's Next lines po
         money, no new columns.
       - *Part 2, the record:* a row opens one project record with only the tabs that have
         data: Overview (item 95's panel), Schedule (read from Timeline, with its link), and
-        Documents once item 95's folder link exists. A past project shows no estimate,
+        Documents once item 95's folder location exists. A past project shows no estimate,
         opening or closeout tab. The client's record links to the same records.
       - *Grows with:* items 45, 44, 43 and 11 each add their group and tab; item 104 adds
         Financials. Groups are always worked out, never stored.

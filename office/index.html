@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.62.8">
+<link rel="stylesheet" href="../common/common.css?v=1.63.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -67,6 +67,10 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .sec-h h3{font-size:13px;font-weight:600}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px}
 .kv dt{color:var(--ts-muted)}
+.kv .code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.kv .pre{white-space:pre-wrap}
+.kv .folder{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rec h2[tabindex]:focus{outline:none} /* focused only to move screen readers to the panel, never tabbed to */
 .projs{list-style:none}
 .proj{display:flex;align-items:flex-start;gap:12px;padding:12px 0;color:inherit;text-decoration:none}
 .projs li+li .proj{border-top:1px solid var(--ts-line)}
@@ -93,7 +97,6 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .field input{width:100%;height:36px;padding:0 10px;border:1px solid var(--ts-control-line);border-radius:6px}
 .field textarea{width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--ts-control-line);border-radius:6px;font:inherit;resize:vertical}
 .hist .link{padding:0;text-align:left;font:inherit}
-.hist .st-pill{margin-left:6px;white-space:nowrap}
 .field small{display:block;margin-top:4px;font-size:11px;color:var(--ts-muted)}
 .foot{display:flex;align-items:center;gap:8px;margin-top:6px}
 .note{max-width:560px;padding:20px;background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:8px}
@@ -133,15 +136,15 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.62.8"></script>
+<script src="../common/common.js?v=1.63.0"></script>
 <script>
-const APP_VER='1.62.8'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.63.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null;
 let GEN=0; /* bumped by every save: a refresh fetched before it must not put the old list back */
 let PROJ_OK=false; /* the projects were read: until then no count is shown, so none reads as "no projects" */
-let PAST=[],PAST_OK=false,PAST_RETRY=[]; /* item 93: projects from before Timeline; no list, no add button */
+let PAST=[],PAST_OK=false,PAST_RETRY=[],PAST_COLS=new Set(),VIEW=null; /* item 93: projects from before Timeline (no list, no add button); item 95: the optional columns the list has, and the past project whose details show */
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -214,11 +217,19 @@ async function loadProjects(){
 }
 /* Item 93: projects from before Timeline. Office (formerly Clients) owns this list. */
 const readPast=async()=>(await store.list('past')).map(it=>({spId:it.id,name:it.fields.Title||'',clientId:String(it.fields.clientId??''),
-  code:it.fields.jobCode||'',start:isoDay(it.fields.startDate),end:isoDay(it.fields.endDate),team:it.fields.team||''}));
+  code:it.fields.jobCode||'',start:isoDay(it.fields.startDate),end:isoDay(it.fields.endDate),team:it.fields.team||'',
+  desc:it.fields.description||'',venue:it.fields.venue||'',folder:it.fields.folderPath||''}));
+/* Item 95: optional columns, written only once the list has them (a missing one would 400 the
+   whole save); their fields stay hidden until then, so nothing typed is dropped. */
+const PAST_OPT=[['desc','description'],['venue','venue'],['folder','folderPath']];
 /* Noon UTC: a date-only column keeps the same day in every US time zone. */
-const pastToFields=x=>({Title:x.name,clientId:Number(x.clientId),jobCode:x.code,team:x.team,
-  startDate:x.start?x.start+'T12:00:00Z':null,endDate:x.end?x.end+'T12:00:00Z':null});
-async function loadPast(){try{PAST=await readPast();PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
+const pastToFields=x=>{const f={Title:x.name,clientId:Number(x.clientId),jobCode:x.code,team:x.team,
+  startDate:x.start?x.start+'T12:00:00Z':null,endDate:x.end?x.end+'T12:00:00Z':null};
+  for(const[k,col]of PAST_OPT)if(PAST_COLS.has(col))f[col]=x[k]||'';
+  return f;};
+async function loadPast(){try{
+  const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
+  PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
 async function loadAll(){
   const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast()]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
@@ -284,7 +295,7 @@ function paintFrame(){
   q.addEventListener('input',()=>{Q=q.value;paintList();});
   document.getElementById('add').addEventListener('click',()=>{
     if(!leaveEdit())return;
-    EDIT={name:'',alias:'',_new:true};paintRecord();
+    EDIT={name:'',alias:'',_new:true};VIEW=null;paintRecord();
     document.getElementById('ce-name').focus();
   });
 }
@@ -306,13 +317,16 @@ function paintList(){
     ||'<li class="empty">'+(qq?'No matching clients.':'No clients yet. Add the first one.')+'</li>';
   box.querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>{
     if(!leaveEdit())return;
-    SEL=b.dataset.name;EDIT=null;paintList();paintRecord();}));
+    SEL=b.dataset.name;EDIT=null;VIEW=null;paintList();paintRecord();}));
 }
 function paintRecord(){
   const el=document.getElementById('rec');
   if(EDIT){paintEditor(el);return;}
   const c=CLIENTS.find(x=>x.name===SEL);
   if(!c){el.innerHTML='<div class="empty">Select a client to see its record.</div>';return;}
+  const v=VIEW&&PAST.find(y=>y.spId===VIEW);
+  if(v){paintPastView(el,c,v);return;}
+  VIEW=null;
   const all=projectsOf(c),cur=all.filter(x=>x.status!=='complete')
     .sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))||a.p.name.localeCompare(b.p.name));
   const fin=all.filter(x=>x.status==='complete').sort((a,b)=>String(b.end).localeCompare(String(a.end))||a.p.name.localeCompare(b.p.name));
@@ -322,7 +336,7 @@ function paintRecord(){
   const done=hist.length,pid=p=>encodeURIComponent(p.id);
   const histRow=({x,y})=>x?'<tr><td><a href="../timeline/#/project/'+pid(x.p)+'">'+esc(x.p.name)+'</a></td><td class="code">'+esc(x.p.jobCode||'—')+'</td>'
       +'<td class="dates">'+esc(span(x.start,x.end)||'—')+'</td><td>'+esc(teamOf(x,true)||'—')+'</td></tr>'
-    :'<tr><td><button class="link" data-past="'+esc(y.spId)+'">'+esc(y.name)+'</button><span class="st-pill">Before Timeline</span></td><td class="code">'+esc(y.code||'—')+'</td>'
+    :'<tr><td><button class="link" data-past="'+esc(y.spId)+'">'+esc(y.name)+'</button></td><td class="code">'+esc(y.code||'—')+'</td>'
       +'<td class="dates">'+esc(span(y.start,y.end)||'—')+'</td><td>'+esc(y.team.trim()||'—')+'</td></tr>';
   el.innerHTML='<div class="rec-top"><h2>'+esc(c.name)+'</h2>'+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')+'</div>'
     +'<div class="sec"><div class="sec-h"><h3>Details</h3><span class="grow"></span><button class="link" id="edit">Edit client</button></div>'
@@ -345,20 +359,44 @@ function paintRecord(){
         +hist.map(histRow).join('')
         +'</tbody></table></div>':'<p class="mut">No finished projects yet.</p>')+'</div>':'');
   document.getElementById('edit').addEventListener('click',()=>{EDIT={name:c.name,alias:c.alias,_orig:c.name};paintRecord();document.getElementById('ce-name').focus();});
-  const openPast=r=>{EDIT={kind:'past',client:c.name,clientId:String(c.spId),name:'',code:'',start:'',end:'',team:'',...r};paintRecord();document.getElementById('pe-name').focus();};
-  const ap=document.getElementById('add-past');if(ap)ap.addEventListener('click',()=>openPast({_new:true}));
-  el.querySelectorAll('[data-past]').forEach(b=>b.addEventListener('click',()=>{
-    const y=PAST.find(z=>z.spId&&z.spId===b.dataset.past);if(y)openPast({...y,_orig:y.name});})); /* no ID yet: its save is still going */
+  const ap=document.getElementById('add-past');if(ap)ap.addEventListener('click',()=>openPast(c,{_new:true}));
+  el.querySelectorAll('[data-past]').forEach(b=>b.addEventListener('click',()=>{ /* no ID yet: its save is still going */
+    if(b.dataset.past&&PAST.some(z=>z.spId===b.dataset.past)){VIEW=b.dataset.past;paintRecord();document.querySelector('#rec h2').focus();}}));
+}
+const openPast=(c,r)=>{EDIT={kind:'past',client:c.name,clientId:String(c.spId),name:'',code:'',start:'',end:'',team:'',desc:'',venue:'',folder:'',...r};paintRecord();document.getElementById('pe-name').focus();};
+/* Item 95: a past project's details. The folder is on the shop's server drive, which a web page
+   can't open, so its location is text with a Copy button, to paste into File Explorer. */
+function paintPastView(el,c,y){
+  const row=(k,v,cls)=>v?'<dt>'+k+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+esc(v)+'</dd>':'';
+  el.innerHTML='<div class="rec-top"><h2 tabindex="-1">'+esc(y.name)+'</h2><div class="mut">'+esc(c.name)+'</div></div>'
+    +'<div class="sec"><div class="sec-h"><h3>Project Details</h3><span class="grow"></span><button class="link" id="pv-edit">Edit project</button></div>'
+    +'<dl class="kv">'+row('Cost code',y.code||'—','code')+row('Dates',span(y.start,y.end)||'—')+row('Venue',y.venue)+row('Team',y.team.trim()||'—')
+    +row('Description',y.desc,'pre')
+    +(y.folder?'<dt>Project folder</dt><dd class="folder"><span class="code" id="pv-path">'+esc(y.folder)+'</span><button class="btn" id="pv-copy">Copy</button></dd>':'')
+    +'</dl><div class="foot"><button class="btn" id="pv-back">Back to '+esc(c.name)+'</button></div></div>';
+  document.getElementById('pv-edit').addEventListener('click',()=>openPast(c,{...y,_orig:y.name}));
+  document.getElementById('pv-back').addEventListener('click',()=>{VIEW=null;paintRecord();
+    const b=[...document.querySelectorAll('#rec [data-past]')].find(z=>z.dataset.past===y.spId);if(b)b.focus();});
+  const cp=document.getElementById('pv-copy');
+  if(cp)cp.addEventListener('click',()=>{
+    const pick=()=>{const s=getSelection();s.selectAllChildren(document.getElementById('pv-path'));toast('Couldn\'t copy. The location is selected: press Ctrl+C.','err');};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(y.folder).then(()=>toast('Folder location copied. Paste it into File Explorer.'),pick);else pick();});
 }
 /* Item 93: a project from before Timeline. Saved like a client: the screen changes now, and
    a failed save stays on screen, retried from the sync pill. */
 function paintPastEditor(el){
-  const r=EDIT,F={'pe-name':'name','pe-code':'code','pe-start':'start','pe-end':'end','pe-team':'team'};
-  const f=(id,label,type,ph)=>'<label class="field"><span>'+label+'</span>'+(type==='area'?'<textarea id="'+id+'" placeholder="'+ph+'"></textarea>'
-    :'<input id="'+id+'" type="'+type+'" autocomplete="off">')+'</label>';
+  const r=EDIT,F={'pe-name':'name','pe-code':'code','pe-start':'start','pe-end':'end','pe-team':'team'},has=col=>PAST_COLS.has(col);
+  if(has('description'))F['pe-desc']='desc';
+  if(has('venue'))F['pe-venue']='venue';
+  if(has('folderPath'))F['pe-folder']='folder';
+  const f=(id,label,type,ph)=>id in F?'<label class="field"><span>'+label+'</span>'+(type==='area'?'<textarea id="'+id+'" placeholder="'+ph+'"></textarea>'
+    :'<input id="'+id+'" type="'+type+'" autocomplete="off"'+(ph?' placeholder="'+ph+'"':'')+'>')+'</label>':'';
   el.innerHTML='<div class="rec-top"><h2>Past project</h2></div><div class="sec">'
     +f('pe-name','Project name','text')+f('pe-code','Cost code','text')+f('pe-start','Started','date')+f('pe-end','Finished','date')
+    +f('pe-venue','Venue','text','Venue or address')
     +f('pe-team','Team','area','PM, project lead, designer, crew')
+    +f('pe-desc','Description','area','What the job was')
+    +f('pe-folder','Project folder','text','The folder\'s location')
     +'<div class="foot">'+(r._new?'':'<button class="btn danger" id="pe-del">Remove…</button>')
     +'<span class="grow"></span><button class="btn" id="pe-cancel">Cancel</button><button class="btn primary" id="pe-save">Save</button></div></div>';
   for(const id in F){const i=document.getElementById(id);i.value=r[F[id]]||'';
@@ -380,7 +418,8 @@ function savePast(){
   const r=EDIT;if(!r)return;
   const name=(r.name||'').trim();
   if(!name){toast('Give the project a name first.','err');return;}
-  const row={spId:r.spId||'',clientId:r.clientId,name,code:(r.code||'').trim(),start:r.start||'',end:r.end||'',team:(r.team||'').trim()};
+  const row={spId:r.spId||'',clientId:r.clientId,name,code:(r.code||'').trim(),start:r.start||'',end:r.end||'',team:(r.team||'').trim(),
+    desc:(r.desc||'').trim(),venue:(r.venue||'').trim(),folder:(r.folder||'').trim()};
   EDIT=null;
   if(r._new)writePast([...PAST,row],()=>store.create('past',pastToFields(row)).then(res=>{if(res&&res.id){row.spId=String(res.id);paint();}}));
   /* a retry sends the row as it is then (a later edit wins; a removed row is skipped) */

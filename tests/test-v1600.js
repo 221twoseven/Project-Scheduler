@@ -2,7 +2,7 @@
    "Management will add pre-timeline projects if necessary"; where: "Yes, in Clients"; the
    wording: "Wording OK"). Clients owns ShopTimeline_PastProjects.
    R1 no list, no add button, the history as before · R2 they join the history by finish
-   date, tagged "Before Timeline", only the client's own · R3 add one, in the owner's words,
+   date, only the client's own (the "Before Timeline" tag went in v1.63.0, item 95) · R3 add one, in the owner's words,
    POSTed to the list · R4 change one (PATCH by its ID) · R5 remove one, asking first ·
    R6 a failed save stays on screen and retries from the pill.
    Run: node tests/test-v1600.js timeline/index.html  (or via tests/run.js) */
@@ -49,12 +49,11 @@ async function run(){
 
   sec('R2: they join the history');
   ok('"+ Add a past project" in the history\'s header', txt(q('#add-past'))==='+ Add a past project'&&!!hist().querySelector('.sec-h #add-past'));
-  ok('newest first with Timeline\'s; undated last', rows().map(r=>r[0]).join('|')==='Spring pop-up|Old storefrontBefore Timeline|MuralBefore Timeline|Old kiosk', rows().map(r=>r[0]).join('|'));
+  ok('newest first with Timeline\'s; undated last', rows().map(r=>r[0]).join('|')==='Spring pop-up|Old storefront|Mural|Old kiosk', rows().map(r=>r[0]).join('|'));
   ok('"4 finished, newest first"', txt(hist().querySelector('.sec-h .mut'))==='4 finished, newest first');
   ok('its cost code, dates and team as entered', rows()[1].slice(1).join('|')==='ALD-005|Apr 1 – Jun 14, 2019|PM Jo Day, crew Al Fox', rows()[1].join('|'));
   ok('nothing entered reads as a dash', rows()[2].slice(1).join('|')==='—|—|—');
-  const tag=hist().querySelector('tbody tr:nth-child(2) .st-pill');
-  ok('tagged "Before Timeline"; its name is a button, not a Timeline link', txt(tag)==='Before Timeline'&&!!hist().querySelector('tbody tr:nth-child(2) button.link')&&!hist().querySelector('tbody tr:nth-child(2) a'));
+  ok('no "Before Timeline" tag (v1.63.0, item 95); its name is a button, not a Timeline link', !hist().querySelector('tbody .st-pill')&&!!hist().querySelector('tbody tr:nth-child(2) button.link')&&!hist().querySelector('tbody tr:nth-child(2) a'));
   ok('another client\'s past project isn\'t shown', !rows().some(r=>/Not theirs/.test(r[0])));
 
   sec('R3: add one');
@@ -72,20 +71,20 @@ async function run(){
   type(q('#pe-code'),' ALD-002 ');type(q('#pe-start'),'2018-03-05');type(q('#pe-end'),'2018-04-20');type(q('#pe-team'),'PM Jo Day');
   click(q('#pe-save'));await wait(200);
   const post=calls().find(c=>c.method==='POST');
-  ok('"Lobby desk saved", in the history', /Lobby desk saved/.test(txt(q('#toasts')))&&rows().some(r=>r[0]==='Lobby deskBefore Timeline'&&r[1]==='ALD-002'&&r[2]==='Mar 5 – Apr 20, 2018'));
+  ok('"Lobby desk saved", in the history', /Lobby desk saved/.test(txt(q('#toasts')))&&rows().some(r=>r[0]==='Lobby desk'&&r[1]==='ALD-002'&&r[2]==='Mar 5 – Apr 20, 2018'));
   ok('POSTed to the list: name, the client\'s ID, cost code, dates at noon UTC, team',
     !!post&&JSON.stringify(post.body.fields)==='{"Title":"Lobby desk","clientId":7,"jobCode":"ALD-002","team":"PM Jo Day","startDate":"2018-03-05T12:00:00Z","endDate":"2018-04-20T12:00:00Z"}', post&&JSON.stringify(post.body.fields));
   ok('…and takes the new item\'s ID', W.eval("PAST.some(y=>y.name==='Lobby desk'&&y.spId==='91')"));
 
   sec('R4: change one');
-  click(hist().querySelector('tbody tr:nth-child(2) button.link'));
+  click(hist().querySelector('tbody tr:nth-child(2) button.link'));click(q('#pv-edit')); /* v1.63.0: the name opens its details; Edit project opens the form */
   ok('a click opens it, filled in', q('#pe-name').value==='Old storefront'&&q('#pe-start').value==='2019-04-01'&&q('#pe-team').value==='PM Jo Day, crew Al Fox');
   type(q('#pe-code'),'ALD-006');type(q('#pe-end'),'');click(q('#pe-save'));await wait(200);
   const patch=calls().find(c=>c.method==='PATCH');
   ok('PATCHes that row by its ID; a cleared date is cleared', !!patch&&/\/items\/3\/fields$/.test(patch.url)&&patch.body.jobCode==='ALD-006'&&patch.body.endDate===null, patch&&JSON.stringify(patch.body));
 
   sec('R5: remove one');
-  click([...hist().querySelectorAll('tbody button.link')].find(b=>txt(b)==='Mural'));
+  click(q('#pv-back'));click([...hist().querySelectorAll('tbody button.link')].find(b=>txt(b)==='Mural'));click(q('#pv-edit'));
   W.confirm=m=>{asked=m;return false;};click(q('#pe-del'));
   ok('Remove asks "Remove Mural from Alder Studio\'s history?"', txt(q('#pe-del'))==='Remove…'&&asked==='Remove Mural from Alder Studio\'s history?', asked);
   W.confirm=m=>{asked=m;return true;};click(q('#pe-del'));await wait(200);
@@ -99,7 +98,7 @@ async function run(){
   W.fetch=f0;const n=calls().length;click(q('#sync-pill'));await wait(200);
   ok('a click on the pill retries, and it lands', /synced/.test(txt(q('#sync-pill')))&&calls().slice(n).some(c=>c.method==='POST'&&c.body.fields.Title==='Window seat'));
   W.fetch=(u,i)=>(i&&i.method==='PATCH')?Promise.resolve({ok:false,status:500,json:async()=>({}),text:async()=>'boom'}):f0(u,i);
-  const edit=v=>{click([...hist().querySelectorAll('tbody button.link')].find(b=>txt(b)==='Lobby desk'));type(q('#pe-code'),v);click(q('#pe-save'));};
+  const edit=v=>{click([...hist().querySelectorAll('tbody button.link')].find(b=>txt(b)==='Lobby desk'));click(q('#pv-edit'));type(q('#pe-code'),v);click(q('#pe-save'));click(q('#pv-back'));};
   edit('ALD-008');await wait(200);W.fetch=f0;edit('ALD-009');await wait(200);
   const m=calls().length;click(q('#sync-pill'));await wait(200);
   ok('a retried change sends the row as it is now, not the older failed change', calls().slice(m).filter(c=>c.method==='PATCH').every(c=>c.body.jobCode==='ALD-009')&&calls().slice(m).some(c=>c.method==='PATCH'));
