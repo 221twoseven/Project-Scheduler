@@ -33,13 +33,10 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
-   go private and keeps the address. Moving to a company Organization changes the address
-   again, so it should happen at the same moment as the rename. (items 71, 24)
-2. **Rename the repository to `Systems`**, just before the release: you add the new
+1. **Rename the repository to `Systems`**, just before the release: you add the new
    sign-in addresses, then rename; Claude updates every reference. (item 88)
-3. **Release the launch** to `main`.
-4. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
+2. **Release the launch** to `main`.
+3. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
    (item 91)
 
 ## Waiting on someone
@@ -47,7 +44,6 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 | Who | What they need to do | What it holds up |
 |---|---|---|
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
-| You (leadership, for an Organization) | Pick the GitHub plan (items 71, 24) | A private repository; the rename |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
 | You, leadership | Name the Azure billing owner, a second administrator and the alert recipient; install the Azure CLI; create the database's Entra admin group; apply the Entra registrations from Claude's spec; pick free or paid tiers for staging (item 51) | Deploying the read-only Azure test, after the launch work (its code is merged) |
@@ -96,6 +92,8 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## On hold — you paused these
 
+- Making the repository private, and moving it to a company account: staying on GitHub
+  Free, public, for now (items 71, 24).
 - A custom domain, such as `systems.twoseven.net` (item 40).
 - An All Projects button on the toolbar (item 67).
 - View settings follow the person (item 73).
@@ -168,32 +166,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         `development`.
       - *Waits on:* the owner's go for a workflow change on `main` (2026-11-19: development
         only, for now). The launch's promotion brings `development`'s copy to `main` anyway.
-
-- [ ] **71. Make the repository private** (owner, 2026-10-15, after scraper spam reached
-      the team: "until the repo is private, we cannot have scrapable info"; item 70 is the
-      stopgap). Today it is public only because GitHub Pages on a free personal account
-      needs a public repository.
-      - *The blocker:* on GitHub Free, making it private takes the live app and
-        `/preview/` offline. Pages from a private repository needs a paid plan: GitHub Pro
-        on this account (the URL and the Entra redirect URIs stay the same), or an
-        Organization on GitHub Team (item 24; the Pages URL changes, so the redirect URIs
-        are re-registered, `SETUP.md`). Check current prices before deciding.
-      - *What private does not hide:* the published site. `index.html` (code, comments, the
-        sample roster) stays readable at the Pages URL to anyone who has it; sign-in
-        guards the data, not the page. Tests, docs, history and PR text become private.
-      - *Then:* Actions minutes become metered for private repositories (each PR runs the
-        full suite, about 15 minutes), and the `main` ruleset needs the paid plan to stay
-        enforced (`SETUP.md`, "Branch protection"). Confirm both on the chosen plan.
-      - *Waits on:* the owner's choice of plan (and leadership, if it's item 24's
-        Organization). [owner ask 2026-10-15]
-
-- [ ] **24. Repository ownership.** `github.com/221twoseven` is a personal GitHub account
-      named after the company, not an Organization: there are no org owners, single
-      sign-on or team roles, so continuity rests on one login. If leadership's
-      "company-owned code" requirement matters, plan a transfer to an Organization (the
-      Pages URL and the Entra redirect URIs then have to be re-registered — `SETUP.md`).
-      The repository is public, because Pages hosting needs it; the owner wants it private
-      (item 71). [brief §11]
 
 - [ ] **17. Keep test data out of production.** `/preview/` writes to the
       live lists, so every pilot test edit is a real edit, and the brief's technical-test
@@ -710,6 +682,37 @@ Nothing open here as of 2026-11-20 (item 52 closed); the summary's Next lines po
       [`docs/Architecture-Review-Storage.md` §2–§4]
 
 ## On hold
+
+- [ ] **71. Make the repository private** (owner, 2026-10-15, after scraper spam reached
+      the team: "until the repo is private, we cannot have scrapable info"; item 70 is the
+      stopgap). Today it is public only because GitHub Pages on a free personal account
+      needs a public repository.
+      - *The blocker:* on GitHub Free, making it private takes the live app and
+        `/preview/` offline. Pages from a private repository needs a paid plan: GitHub Pro
+        on this account (the URL and the Entra redirect URIs stay the same), or an
+        Organization on GitHub Team (item 24; the Pages URL changes, so the redirect URIs
+        are re-registered, `SETUP.md`). Check current prices before deciding.
+      - *What private does not hide:* the published site. `index.html` (code, comments, the
+        sample roster) stays readable at the Pages URL to anyone who has it; sign-in
+        guards the data, not the page. Tests, docs, history and PR text become private.
+      - *Then:* Actions minutes become metered for private repositories (each PR runs the
+        full suite, about 15 minutes), and the `main` ruleset needs the paid plan to stay
+        enforced (`SETUP.md`, "Branch protection"). Confirm both on the chosen plan.
+      - *Waits on:* the owner's choice of plan (and leadership, if it's item 24's
+        Organization). [owner ask 2026-10-15]
+      - *On hold 2026-11-30* (owner: "Stay on free for now, keep it public"). The launch
+        and the rename go ahead on GitHub Free with the repository public; real names stay
+        out of it (item 70). The note for management:
+        [GitHub Plan for Systems](https://claude.ai/artifact/4878r63vWB7aJTMsjNUsur).
+
+- [ ] **24. Repository ownership.** `github.com/221twoseven` is a personal GitHub account
+      named after the company, not an Organization: there are no org owners, single
+      sign-on or team roles, so continuity rests on one login. If leadership's
+      "company-owned code" requirement matters, plan a transfer to an Organization (the
+      Pages URL and the Entra redirect URIs then have to be re-registered — `SETUP.md`).
+      The repository is public, because Pages hosting needs it; the owner wants it private
+      (item 71). [brief §11]
+      - *On hold 2026-11-30* with item 71 (owner): stays on the personal account, Free.
 
 - [ ] **40. A custom domain for the app.** The ask: `twoseven.net/timeline`, password
       protected.
