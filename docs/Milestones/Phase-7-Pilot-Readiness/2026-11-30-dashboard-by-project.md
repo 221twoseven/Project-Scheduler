@@ -1,6 +1,6 @@
 # My Dashboard grouped by project — v1.64.0
 
-**Date:** 2026-11-30 · **Version:** v1.64.0 · **Item:** 106 · **PR:** #239
+**Date:** 2026-11-30 · **Version:** v1.64.0 · **Item:** 106 · **PR:** #242
 
 ## What changed
 

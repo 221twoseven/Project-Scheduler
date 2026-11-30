@@ -8,7 +8,7 @@ release-by-release record.
 ## Finished since 2026-11-18
 
 - [x] **106. My Dashboard grouped by project** (owner, 2026-11-30: "My Dashboard is noisy
-      and doesn't really make sense"). Shipped v1.64.0 (PR #239, 2026-11-30). Today the dashboard is the Departments view filtered
+      and doesn't really make sense"). Shipped v1.64.0 (PR #242, 2026-11-30). Today the dashboard is the Departments view filtered
       to one person: every phase of every project shares that person's single row, stacked
       by start date into whichever line is free, so a bar's height means nothing and one
       project's phases scatter. The sidebar beside it is a separate date-sorted phase list
