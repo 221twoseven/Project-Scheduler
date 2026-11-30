@@ -33,7 +33,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Past projects in Office:** a description, venue and project folder path, and no
+1. **Past projects in Office:** a description, venue and project folder location, and no
    "Before Timeline" tag. You OK the wording and add the three columns; Claude builds it.
    (item 95)
 2. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
@@ -136,20 +136,21 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         |---|---|---|
         | `description` | Multiple lines of text, plain text | What the job was |
         | `venue` | Single line of text | The venue or address |
-        | `folderPath` | Single line of text | The project folder's path on the Z: drive |
+        | `folderPath` | Single line of text | Where the project's folder is |
 
         All three are additive and probed live (the tristate pattern), so nothing breaks
         before they exist.
-      - *The folder is a path, not a link (owner, 2026-11-30):* "Project folders are not on
-        sharepoint. We use a server drive (Z:\)". Browsers won't open a drive folder from a
+      - *The folder is a location, not a link (owner, 2026-11-30):* project folders are on
+        the shop's server drive, not SharePoint. Browsers won't open a drive folder from a
         web page (they block `file:` links for security), and making them would mean
-        installing a helper on every PC. So the path is plain text with a **Copy** button,
-        to paste into File Explorer's address bar.
+        installing a helper on every PC. So the location is plain text with a **Copy**
+        button, to paste into File Explorer's address bar. The wording names no drive
+        letter (owner: "leave the path prefix out altogether").
       - *Wording, for the owner's OK (2026-11-30):* the editor gains **Description** (a box,
         hint "What the job was"), **Venue** (hint "Venue or address") and **Project folder**
-        (hint "The folder's path on Z:"). A past project's name opens a **Project Details**
+        (hint "The folder's location"). A past project's name opens a **Project Details**
         panel: its name, then Cost code, Dates, Venue, Team, Description, **Project folder**
-        (the path, with a **Copy** button) when there is one, and **Edit project** (the
+        (the location, with a **Copy** button) when there is one, and **Edit project** (the
         editor as today). The history row loses its "Before Timeline" tag.
       - *Not in this item:* the final invoice amount, which needs the restricted
         financial permission (items 26, 11). The Projects register grouped by stage —
