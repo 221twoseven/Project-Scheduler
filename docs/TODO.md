@@ -33,25 +33,23 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Your design and feature review of Clients and the Systems page** on `/preview/`. What
-   it asks for becomes items here, then gets built. (item 90)
-2. **Past projects in Office:** more detail, and no "Before Timeline" tag. You pick the
-   fields; Claude sends the columns, then builds it. (item 95)
-3. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
+1. **Past projects in Office:** a description, venue and project folder link, and no
+   "Before Timeline" tag. You OK the wording and add the three columns; Claude builds it.
+   (item 95)
+2. **Choose the GitHub plan before the rename.** Paying for GitHub Pro lets the repository
    go private and keeps the address. Moving to a company Organization changes the address
    again, so it should happen at the same moment as the rename. (items 71, 24)
-4. **Rename the repository to `Systems`**, just before the release: you add the new
+3. **Rename the repository to `Systems`**, just before the release: you add the new
    sign-in addresses, then rename; Claude updates every reference. (item 88)
-5. **Release the launch** to `main`.
-6. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
+4. **Release the launch** to `main`.
+5. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
    (item 91)
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
-| You | The design review above (item 90) | The launch |
-| You | Pick the past-project fields (item 95) | The launch |
+| You | OK the past-project wording and add the three columns from item 95's spec | The launch |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You (leadership, for an Organization) | Pick the GitHub plan (items 71, 24) | A private repository; the rename |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -121,27 +119,35 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 
 ## The launch
 
-- [ ] **90. Your design and feature review of the Clients app and the Systems page** (owner,
-      2026-11-18: not ready for `main`; "needs a design/feature review by me before we push to
-      main"). On `/preview/clients/` and `/preview/`. What the review asks for becomes items
-      here before any of it is built. The launch waits on it. (`/preview/clients/` now
-      forwards to `/preview/office/`, item 94.)
-      - *First notes, on Clients (2026-11-18):* the list scrolls on its own, and a client's
-        record shows current projects at a glance and a project history: item 92, built in
-        v1.59.0. Projects from before Timeline, added in Clients: item 93, built in v1.60.0.
-      - *Second notes (2026-11-19):* the "Before Timeline" tag isn't needed, and past
-        projects could show more. Setting projects up and closing them out belong on the
-        client's record, so Clients becomes Office ("let's use what we have now as Office,
-        since it is a more comprehensive name"): items 94 and 95.
-
 - [ ] **95. A client's projects: more detail on past ones, no "Before Timeline" tag**
       (owner, 2026-11-19; the launch). In Office, a client's project history shows every
       finished project alike — the tag goes; a Timeline project's name still opens its
       schedule. A click opens a past project's details. ⚠ new columns on
       `ShopTimeline_PastProjects`, from an exact spec Claude sends once the fields are picked.
-      - *Fields offered (owner picks):* type of work, where (venue or address), the
-        client's contact for the job (from the client's contacts), a link to the project
-        folder (photos and drawings stay in SharePoint), notes or lessons learned.
+      - *Fields offered:* type of work, where (venue or address), the client's contact for
+        the job (from the client's contacts), a link to the project folder (photos and
+        drawings stay in SharePoint), notes or lessons learned.
+      - *Picked (owner, 2026-11-30):* "Description, venue, and project folder link."
+      - ⚠ *The columns, for the owner to add to `ShopTimeline_PastProjects`.* Type each
+        name exactly as below when creating the column (SharePoint fixes the internal name
+        then; the display name can be changed afterwards):
+
+        | Name | Type | Holds |
+        |---|---|---|
+        | `description` | Multiple lines of text, plain text | What the job was |
+        | `venue` | Single line of text | The venue or address |
+        | `folderUrl` | Single line of text | The link to the project's SharePoint folder |
+
+        `folderUrl` is plain text, not a Hyperlink column: Graph doesn't reliably write
+        Hyperlink columns. The app opens only `https://` links from it. All three are
+        additive and probed live (the tristate pattern), so nothing breaks before they
+        exist.
+      - *Wording, for the owner's OK (2026-11-30):* the editor gains **Description** (a box,
+        hint "What the job was"), **Venue** (hint "Venue or address") and **Project folder**
+        (hint "Paste the folder's SharePoint link"). A past project's name opens a
+        **Project Details** panel: its name, then Cost code, Dates, Venue, Team,
+        Description, an **Open project folder ↗** link when there is one, and **Edit
+        project** (the editor as today). The history row loses its "Before Timeline" tag.
       - *Not in this item:* the final invoice amount, which needs the restricted
         financial permission (items 26, 11). The Projects register grouped by stage —
         leads and estimates, in production, closing out, finished — is item 103, and grows
@@ -151,7 +157,7 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         so item 103 reuses it without rework. No scope change.
       - *The client's contact for the job* needs client contacts, which don't exist yet
         (item 105). Until then that field can't be offered.
-      - *Waits on:* the owner's field picks and the wording, then the columns.
+      - *Waits on:* the owner's OK on the wording, and the three columns.
 
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately
       before the launch's promotion to `main`, so users get the new address with the new

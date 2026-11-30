@@ -7,6 +7,18 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **90. Your design and feature review of the Clients app and the Systems page** (owner,
+      2026-11-18: "needs a design/feature review by me before we push to main"). Closed
+      2026-11-30 with no build of its own (owner: "Design review is negated by recent office
+      wireframe addition"): the Office wireframe and its reconciliation (items 102–105)
+      took its place, and the launch no longer waits on it.
+      - *First notes, on Clients (2026-11-18):* the list scrolls on its own, and a client's
+        record shows current projects at a glance and a project history: item 92, built in
+        v1.59.0. Projects from before Timeline, added in Clients: item 93, built in v1.60.0.
+      - *Second notes (2026-11-19):* the "Before Timeline" tag isn't needed, and past
+        projects could show more. Clients becomes Office ("let's use what we have now as
+        Office, since it is a more comprehensive name"): items 94 and 95.
+
 - [x] **102. Rule on the Office wireframe reconciliation** (owner's handoff, 2026-11-25).
       Done 2026-11-25, docs only (PR #235). The owner's Office wireframe (Concept 01)
       checked against the plan in [`Office-Reconciliation.md`](Office-Reconciliation.md);
