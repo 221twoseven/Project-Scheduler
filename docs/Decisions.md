@@ -581,13 +581,16 @@ constraint (the colleague-app ruling, lifted 2026-09-24).
   and `ShopTimeline_Tasks2` — item 28's stable IDs (v1.52.0). The app probes each list
   once per session and writes the column only where it exists. **Confirmed created by
   the owner, 2026-11-11.**
+- On `ShopTimeline_PastProjects`: `description` (multiple lines of text, plain), `venue` and
+  `folderPath` (single line of text each) — item 95 (v1.63.0). `folderPath` holds the folder's
+  location as text, since project folders aren't in SharePoint. Office probes the list's
+  columns on load and shows and writes each field only where its column exists.
+  **Confirmed created by the owner, 2026-11-30.**
 - Entra: `Mail.Send` delegated, consented.
 - Employee Contacts: read only. The app never writes to it or touches its schema.
 
 **Candidates this phase** (the spec is delivered with the item's batch):
 
-- `description` (multiple lines, plain), `venue` and `folderUrl` (single line each) on
-  `ShopTimeline_PastProjects` — item 95 (fields picked by the owner 2026-11-30).
 - `dateCertainty` on `ShopTimeline_Projects` — item 5.
 - `closeoutStatus` and `billingStatus` (plus `closeoutBy` and `closeoutAt` if needed) on
   `ShopTimeline_Projects` — item 11.

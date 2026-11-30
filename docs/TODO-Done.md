@@ -7,6 +7,51 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **95. A client's projects: more detail on past ones, no "Before Timeline" tag**
+      (owner, 2026-11-19; the launch). Shipped v1.63.0 (PR #238, 2026-11-30). In Office, a
+      client's project history shows every finished project alike — the tag goes; a Timeline project's name still opens its
+      schedule. A click opens a past project's details. ⚠ new columns on
+      `ShopTimeline_PastProjects`, from an exact spec Claude sends once the fields are picked.
+      - *Fields offered:* type of work, where (venue or address), the client's contact for
+        the job (from the client's contacts), a link to the project folder, notes or
+        lessons learned.
+      - *Picked (owner, 2026-11-30):* "Description, venue, and project folder link."
+      - ⚠ *The columns, for the owner to add to `ShopTimeline_PastProjects`.* Type each
+        name exactly as below when creating the column (SharePoint fixes the internal name
+        then; the display name can be changed afterwards):
+
+        | Name | Type | Holds |
+        |---|---|---|
+        | `description` | Multiple lines of text, plain text | What the job was |
+        | `venue` | Single line of text | The venue or address |
+        | `folderPath` | Single line of text | Where the project's folder is |
+
+        All three are additive and probed live (the tristate pattern), so nothing breaks
+        before they exist.
+      - *The folder is a location, not a link (owner, 2026-11-30):* project folders are on
+        the shop's server drive, not SharePoint. Browsers won't open a drive folder from a
+        web page (they block `file:` links for security), and making them would mean
+        installing a helper on every PC. So the location is plain text with a **Copy**
+        button, to paste into File Explorer's address bar. The wording names no drive
+        letter (owner: "leave the path prefix out altogether").
+      - *Wording (2026-11-30):* the editor gains **Description** (a box,
+        hint "What the job was"), **Venue** (hint "Venue or address") and **Project folder**
+        (hint "The folder's location"). A past project's name opens a **Project Details**
+        panel: its name, then Cost code, Dates, Venue, Team, Description, **Project folder**
+        (the location, with a **Copy** button) when there is one, and **Edit project** (the
+        editor as today). The history row loses its "Before Timeline" tag.
+      - *Not in this item:* the final invoice amount, which needs the restricted
+        financial permission (items 26, 11). The Projects register grouped by stage —
+        leads and estimates, in production, closing out, finished — is item 103, and grows
+        with Office's next steps (items 45, 44, 43, 11), each adding its group.
+      - *Built as a project record (owner, 2026-11-25, item 102):* the past project's
+        details panel is shaped like the project record's Overview (heading, then fields),
+        so item 103 reuses it without rework. No scope change.
+      - *The client's contact for the job* needs client contacts, which don't exist yet
+        (item 105). Until then that field can't be offered.
+      - *Wording OK (owner, 2026-11-30).* Built as worded, plus a **Back to** the client
+        button on the panel. The owner added the three columns the same day.
+
 - [x] **90. Your design and feature review of the Clients app and the Systems page** (owner,
       2026-11-18: "needs a design/feature review by me before we push to main"). Closed
       2026-11-30 with no build of its own (owner: "Design review is negated by recent office
