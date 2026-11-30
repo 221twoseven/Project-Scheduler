@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.63.0">
+<link rel="stylesheet" href="../common/common.css?v=1.64.0">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -1816,10 +1816,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.63.0"></script>
+<script src="../common/common.js?v=1.64.0"></script>
 <script>
 'use strict';
-const APP_VER='1.63.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.64.0'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -1908,6 +1908,13 @@ const byDue=(a,b)=>String(dueDate(a)||'9999').localeCompare(String(dueDate(b)||'
 /* v1.31.0 (#24): the client to put IN FRONT of a project name on the dashboard's Departments
    lines — empty when the name already starts with it ("Dior - HOD Holiday" stays as typed). */
 function clientLead(p){const c=(p&&p.client||'').trim();return c&&!String(p.name||'').toLowerCase().startsWith(c.toLowerCase())?c:'';}
+/* Item 106: the cost code to show after a project's name on a bar — none when the name
+   already carries it as a whole word ("AB100 – Lobby Wall", not "AB100 – Lobby Wall · AB100";
+   code AB10 still shows after "AB100 – Lobby Wall"). */
+function codeAfter(p){const c=String(p&&p.jobCode||'').trim();if(!c)return '';
+  const n=' '+String(p.name||'').toLowerCase()+' ',i=n.indexOf(c.toLowerCase()),w=ch=>/[a-z0-9]/.test(ch);
+  for(let k=i;k>=0;k=n.indexOf(c.toLowerCase(),k+1))if(!w(n[k-1])&&!w(n[k+c.length]))return '';
+  return c;}
 function isInstall(t){return isEndDept(t.department);}
 const endName=id=>id==='shipping'?'Shipping':'Install';
 /* Item 87: crewOf(), a bar's crew, is in common/common.js. */
@@ -3364,6 +3371,27 @@ function laneRowsForSection(sec){
   return out;
 }
 
+/* Item 106 (v1.64.0): on My Dashboard (and another person's Summary) a department's lanes
+   regroup by project — one row per project holding this person's phases on it, stacked only
+   where they overlap — instead of one row for the person where every project's phases stack
+   by date. Current and upcoming work leads, by its earliest phase; projects whose phases have
+   all ended sink to the bottom, as in the Projects view. A bar in two of the old lanes (a crew
+   ghost and its real bar) shows once, as the real bar. A row's department is its lane's, from
+   a bar that isn't a ghost when it has one (an install ghost must not make it Install). */
+function dashProjectLanes(sec,lanes){
+  const byId=new Map(),deptOf=new Map();
+  for(const r of lanes)for(const t of r.tasks){const h=byId.get(t.id);if(!h||(h.__ghost&&!t.__ghost)){byId.set(t.id,t);deptOf.set(t.id,r.dept);}}
+  const byProj=new Map();
+  for(const t of byId.values()){if(!byProj.has(t.projectId))byProj.set(t.projectId,[]);byProj.get(t.projectId).push(t);}
+  const t0=fmtDate(today());
+  const ord=ts=>{const live=ts.filter(t=>t.endDate>=t0);return (live.length?'0':'1')+(live.length?live:ts).map(t=>t.startDate).sort()[0];};
+  return [...byProj].map(([pid,ts])=>({pid,ts,k:ord(ts)})).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).map(({pid,ts})=>{
+    const la=laneAssign(ts),p=projById(pid);
+    return {kind:'deptLane',key:'L'+sec.id+'|P'+pid,secId:sec.id,dept:deptOf.get((ts.find(t=>!t.__ghost)||ts[0]).id),assignee:PERSON,projectId:pid,
+      label:p?p.name:'—',tasks:ts,laneMap:la.map,lanes:la.count};
+  });
+}
+
 /* Deadline order by default; a manual drag assigns sortIndex to every project, which then wins */
 function projCompare(a,b){
   const av=a.sortIndex,bv=b.sortIndex;
@@ -3471,6 +3499,7 @@ function buildRows(){
       /* Person filter: keep the person's own lane plus non-person lanes (dept/process)
          that still hold their bars; empty lanes and empty sections drop entirely. */
       if(PERSON)lanes=lanes.filter(r=>r.tasks.length&&(r.assignee===PERSON||!personByName(r.assignee)));
+      if(dashOn())lanes=dashProjectLanes(sec,lanes); /* item 106 */
       const count=lanes.reduce((a,r)=>a+r.tasks.length,0);
       if(PERSON&&count===0)continue;
       rows.push({kind:'deptHead',key:'H'+sec.id,secId:sec.id,label:sec.kind==='group'?sec.label:deptById(sec.id).name,count});
@@ -3845,6 +3874,23 @@ function renderSidebar(){
         if(COLLAPSED.has(r.secId))COLLAPSED.delete(r.secId);else COLLAPSED.add(r.secId);
         saveUI();render();
       });
+    }else if(r.projectId){
+      /* Item 106: a dashboard project row — the project's name, "client · cost code" under it
+         (the line the Projects view shows), no per-phase list beside it. */
+      const p=projById(r.projectId);
+      row.className='sb-row lane-row dash-proj';
+      row.dataset.secid=r.secId;
+      const dot=document.createElement('span');dot.className='c-dot';dot.style.background=projColor(r.projectId);row.appendChild(dot);
+      const col=document.createElement('span');col.className='sb-2l';
+      const nm=document.createElement('span');nm.className='sb-name';nm.textContent=r.label;nm.title=r.label;col.appendChild(nm);
+      const l2=document.createElement('span');l2.className='sb-l2';
+      if(p&&projectStatus(p)==='complete'){row.classList.add('done');
+        const tg=document.createElement('span');tg.className='cd-perm done';tg.textContent='Completed';l2.appendChild(tg);}
+      const cl=(p&&p.client||'').trim();
+      if(cl){const c=document.createElement('span');c.className='sb-cl';c.textContent=cl;c.title=cl;l2.appendChild(c);}
+      const code=String(p&&p.jobCode||'').trim();
+      if(code){const s=document.createElement('span');s.className='sb-sub';s.textContent=code;l2.appendChild(s);}
+      col.appendChild(l2);row.appendChild(col);
     }else{
       row.className='sb-row lane-row';
       row.dataset.secid=r.secId;
@@ -3924,7 +3970,7 @@ function renderGantt(){
           const t=taskById(r.taskId);
           openTaskModal(null,{projectId:r.projectId,department:t.department,assignee:t.assignee,start:cd});
         }else{
-          openTaskModal(null,{department:r.dept,assignee:r.assignee,start:cd});
+          openTaskModal(null,{projectId:r.projectId,department:r.dept,assignee:r.assignee,start:cd}); /* item 106: a dashboard row presets its project */
         }
       });
     }
@@ -4276,7 +4322,7 @@ function makeSummaryBar(p,s,e,row){
     lbl.dataset.base='10';
     lbl.style.left=labelLeftFor(x,w,10)+'px';lbl.style.right='10px';
     let inner='<span class="sum-pill">'+esc(STATUS_LBL[st])+'</span>';
-    if(w>=BAR_W_PILL)inner+=esc(p.name)+(w>=BAR_W_CODE&&p.jobCode?' · '+esc(p.jobCode):'');
+    if(w>=BAR_W_PILL)inner+=esc(p.name)+(w>=BAR_W_CODE&&codeAfter(p)?' · '+esc(codeAfter(p)):'');
     if(w>=BAR_W_CHIPS)inner+=[
       p.projectManager&&('<span class="role-tag">PM</span>'+esc(roleList(p.projectManager).map(dispName).join(', '))),
       p.drafter&&('<span class="role-tag">D</span>'+esc(roleList(p.drafter).map(dispName).join(', '))),
@@ -4317,8 +4363,9 @@ function makeTaskBar(t,row,lane,labelMode){
     lbl.dataset.base=String(lblBase);
     lbl.style.left=labelLeftFor(x,w,lblBase)+'px';
     lbl.style.right=(t.pinned?18:7)+'px';
-    if(t.__ghost)lbl.textContent=(isInstall(t)?endName(t.department):phaseLabel(t))+' · '+(p?p.name:'?');
-    else if(labelMode==='proj')lbl.textContent=(p?p.name+(p.jobCode?' · '+p.jobCode:''):'?')+(t.label&&String(t.label).trim()?' — '+phaseLabel(t):''); /* v1.20.9: subtask name rides along */
+    if(row&&row.projectId)lbl.textContent=t.__ghost&&isInstall(t)?endName(t.department):phaseLabel(t); /* item 106: the dashboard's row names the project, so the bar names the phase */
+    else if(t.__ghost)lbl.textContent=(isInstall(t)?endName(t.department):phaseLabel(t))+' · '+(p?p.name:'?');
+    else if(labelMode==='proj')lbl.textContent=(p?p.name+(codeAfter(p)?' · '+codeAfter(p):''):'?')+(t.label&&String(t.label).trim()?' — '+phaseLabel(t):''); /* v1.20.9: subtask name rides along */
     else if(isInstall(t))lbl.textContent=endName(t.department)+' — '+assigneeText(t);
     else lbl.textContent=phaseLabel(t);
     bar.appendChild(lbl);
@@ -4411,7 +4458,7 @@ document.addEventListener('mousemove',ev=>{
   if(DRAG.type==='move'){
     if(!DATE_LOCK&&!DRAG.pinned)DRAG.ghost.style.left=(DRAG.ox+dd*DW_)+'px';
     /* vertical reassign — dept lens, within the same section */
-    if(LENS==='dept'&&DRAG.row.kind==='deptLane'){
+    if(LENS==='dept'&&DRAG.row.kind==='deptLane'&&!DRAG.row.projectId){ /* item 106: dashboard rows are projects, not people — no reassign by dragging between them */
       const canvas=document.getElementById('gantt-canvas');
       const relY=ev.clientY-canvas.getBoundingClientRect().top;
       const tr=rowAtY(relY);
@@ -5212,6 +5259,9 @@ function prSideRow(r){
   }else if(r.kind==='groupHead'||r.kind==='deptHead'){
     row.classList.add(r.kind==='deptHead'?'dept-head':'grp-head');
     row.appendChild(span('sb-name',r.label+(r.cont?' (continued)':'')));row.appendChild(span('sb-count',r.count));
+  }else if(r.projectId){ /* item 106: a dashboard project row prints as it shows */
+    const p=projById(r.projectId);row.classList.add('lane-row');row.appendChild(dot(projColor(r.projectId)));
+    row.appendChild(two(r.label,[(p&&p.client||'').trim(),String(p&&p.jobCode||'').trim()].filter(Boolean).join(' · ')));
   }else{
     row.classList.add('lane-row');row.appendChild(dot(laneColor(r.dept,r.assignee)));
     const dnm=(deptById(r.dept)||{}).name||r.dept;
@@ -11059,6 +11109,9 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.64.0",d:"Nov 30, 2026",n:["My Dashboard gives each project its own row, holding only your phases on it, instead of stacking every phase in one row under your name. Projects you're working on now come first; finished ones sink to the bottom.",
+   "On My Dashboard each bar shows its phase name, and the left column shows each project's client and cost code instead of a list of dates.",
+   "A bar no longer repeats a project's cost code when the project's name already includes it."]},
  {v:"v1.63.0",d:"Nov 30, 2026",n:["Office: a past project now takes a venue, a description and the location of its project folder.",
    "Office: clicking a past project's name opens its Project Details, with a Copy button for the folder's location to paste into File Explorer; Edit project changes them.",
    "Office: the \"Before Timeline\" tag is gone from a client's project history."]},
