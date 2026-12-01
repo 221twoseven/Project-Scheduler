@@ -40,9 +40,10 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
      says what you searched for (item 108); the people count follows the filters (item
      109); "Loading…" in Office (item 110); Back and Reload keep what you had open (item
      111); sortable columns in People (item 112); a person's projects, listed (item 113);
-     Undo in Office (item 114); People and Office on a phone (item 115).
-   - Your answers first: the Systems page's tile wording (item 116); where "Get help or
-     request access" goes (item 117); what non-admins see on the Office tile (item 118).
+     Undo in Office (item 114); People and Office on a phone (item 115); "Get help or
+     request access" on the Systems page, to the feedback form (item 117).
+   - Your answers first: the Systems page's tile wording (item 116); what non-admins see
+     on the Office tile (item 118).
    - Your decisions: whether employment status and permission badges stay visible to
      everyone in People (item 26); whether client contacts come before the launch (item
      105).
@@ -76,7 +77,7 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- The launch polish, items 107 to 115 (in "Now", above), smallest first.
+- The launch polish, items 107 to 115 and 117 (in "Now", above), smallest first.
 
 ## Later — waits on other work
 
@@ -185,8 +186,8 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 
 - [ ] **117. Systems page: a "Get help or request access" link,**
       as the wireframe's footer has. Small.
-      - *Waits on:* the owner: where it goes (for example, Timeline's Report a Bug or
-        Request a Feature form, or an email to the owner).
+      - *Goes to the feedback form* (owner, 2026-12-01): Timeline's Report a Bug or Request a
+        Feature form, `timeline/#/issues`. Timeline signs the person in first if needed.
       [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
        built pages to `design/wireframes/`]
 
