@@ -93,6 +93,22 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 - The app's address now opens the new Systems page, with a tile for each product: Timeline, People, Clients and Office (not built yet).
 - Timeline has its own address, ending in /timeline/. Bookmark it to skip the Systems page; links to a project or page still open in Timeline.
 
+## v1.55.6 — Dec 1, 2026
+- On the Departments view, the "more" arrow sits on its own line under the person's name instead of over their department.
+- A person's time off now has its own line under their projects instead of being drawn behind the project bars. Time off that has already ended no longer shows there.
+
+## v1.55.5 — Dec 1, 2026
+- On the Departments view, each person's row shows only the projects running today. A "more" arrow under the row shows the rest for that person, and "Show less" hides them again.
+- My Dashboard no longer shows projects whose phases have all ended.
+
+## v1.55.4 — Dec 1, 2026
+- On the Departments view, each person's row gives every project its own line with one bar for their whole assignment on it, instead of a bar for every phase. A project's phases and milestones stay on its project page.
+- The list beside each person names one project per line, level with its bar, with its dates. Finished projects sink to the bottom instead of dropping off.
+- On the Departments view, clicking a project's bar opens the project, and clicking an empty spot on a line starts a New Phase on that line's project.
+- My Dashboard gives each project its own row, holding only your phases on it, instead of stacking every phase in one row under your name. Projects you're working on now come first; finished ones sink to the bottom.
+- On My Dashboard each bar shows its phase name, and the left column shows each project's client and cost code instead of a list of dates.
+- A bar no longer repeats a project's cost code when the project's name already includes it.
+
 ## v1.55.3 — Nov 19, 2026
 - On a project page, a milestone that belongs to a subtask now shows on that subtask's own row in the chart, not on its department's row.
 - Dragging a milestone onto a subtask's row now gives it to that subtask; dragging it back onto the department's row puts it back.
