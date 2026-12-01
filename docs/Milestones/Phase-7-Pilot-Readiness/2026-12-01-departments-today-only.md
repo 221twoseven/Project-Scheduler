@@ -29,3 +29,15 @@ Fictional seed data, stubbed sign-in.
 - An opened row closes again on reload.
 - A search or spotlight doesn't open rows: a project not running today stays hidden until
   its person's row is opened.
+
+## Follow-up — v1.65.2 (item 121, hotfix v1.55.6)
+
+The owner: *"the expand button is overlapping other text"* and *"time off bars are also
+conflicting."* The caret is now a line of its own under the person's name and department (the
+row grows by that line), and a person's current and coming time off has its own line under their
+projects instead of a block behind the whole row. Time off that has ended no longer shows on the
+Departments view.
+
+| Before | After |
+|---|---|
+| ![before](screenshots/before-departments-caret-timeoff.png) | ![after](screenshots/after-departments-caret-timeoff.png) |
