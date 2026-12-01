@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.55.6 — Dec 1, 2026
+- On the Departments view, the "more" arrow sits on its own line under the person's name instead of over their department.
+- A person's time off now has its own line under their projects instead of being drawn behind the project bars. Time off that has already ended no longer shows there.
+
 ## v1.55.5 — Dec 1, 2026
 - On the Departments view, each person's row shows only the projects running today. A "more" arrow under the row shows the rest for that person, and "Show less" hides them again.
 - My Dashboard no longer shows projects whose phases have all ended.
