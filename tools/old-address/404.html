@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Systems has moved — TWOSEVEN INC.</title>
+<!-- Item 88: the old address. After the repository is renamed to Systems, this page is
+     published twice, as index.html and as 404.html, in a stub repository named
+     Project-Scheduler, so every …/Project-Scheduler/… link lands here and goes on to the same
+     page under /Systems/. A tab still open at the old address checks its own page for a newer
+     build: the APP_VER below is the release it is offered, and "Ask everyone to reload" then
+     moves it (npm run notes stamps it; copy the files at the rename, so it names the launch). -->
+<script>
+const APP_VER='1.64.0';
+const m=location.pathname.match(/^\/Project-Scheduler(\/.*)?$/);
+const to='/Systems'+((m&&m[1])||'/')+location.search+location.hash;
+/* A sign-in reply (#code=… or #error=… in a sign-in window) stays put for the tab that opened it. */
+if(!/[#&](code|error)=/.test(location.hash))location.replace(to);
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('to').href=to;});
+</script>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;padding:48px 16px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<h1>Systems has moved</h1>
+<p>Its new address is <a id="to" href="/Systems/">221twoseven.github.io/Systems</a>. Please update your bookmarks.</p>
+</body>
+</html>
