@@ -23,7 +23,9 @@ As of 2026-11-30:
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **The next release is the launch:** the People app, the Office app (formerly Clients) and the Systems page
   go live together, complete and polished (owner, 2026-11-18). Nothing goes to `main` until
-  then, however long the polish takes. The repository is renamed to `Systems` just before.
+  then, however long the polish takes. The repository is renamed to `Systems` the same
+  evening, and the release is **v2.0.0** (owner, 2026-12-01: the rename is "a signifier of
+  the v2 significance"; Decisions.md, "What v2.0.0 means").
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
   `main`'s deploy workflow lists `clients/` but not `office/` or `people/` (found 2026-11-19),
   so a push to `main` takes `/preview/office/` and `/preview/people/` offline until the next
@@ -35,7 +37,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 1. **Rename the repository to `Systems`**, just before the release: you add the new
    sign-in addresses, then rename; Claude updates every reference. (item 88)
-2. **Release the launch** to `main`.
+2. **Release the launch** to `main`, as v2.0.0.
 3. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
    (item 91)
 
