@@ -100,6 +100,9 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 - The app's address now opens the new Systems page, with a tile for each product: Timeline, People, Clients and Office (not built yet).
 - Timeline has its own address, ending in /timeline/. Bookmark it to skip the Systems page; links to a project or page still open in Timeline.
 
+## v1.55.7 — Dec 1, 2026
+- A person's time off is back across their whole row on the Departments view, now drawn over the project bars in see-through stripes so you can still read the projects underneath. My Dashboard shows it the same way.
+
 ## v1.55.6 — Dec 1, 2026
 - On the Departments view, the "more" arrow sits on its own line under the person's name instead of over their department.
 - A person's time off now has its own line under their projects instead of being drawn behind the project bars. Time off that has already ended no longer shows there.
