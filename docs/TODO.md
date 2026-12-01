@@ -126,29 +126,37 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         `/Systems/people/`, and the same three under `/Systems/preview/` (corrected
         2026-11-30: Clients is now Office, and the Systems page never signs in). Keep the
         `/Project-Scheduler/…` ones until the new address has run on production for a
-        working day.
+        working day. *The six were added 2026-12-01* (owner). Also add `/Systems/` for the
+        hours between the rename and the promotion: until then it serves the live Timeline
+        (v1.55.3), which signs in from the root.
       - *The owner:* rename it (Settings ▸ General ▸ Repository name). The tracker
         `Project-Scheduler-issues` keeps its name unless the owner says otherwise.
-      - *Old addresses:* GitHub forwards the repository's web and git links after a
-        rename, but not its Pages site, so every `…/Project-Scheduler/…` bookmark stops
-        working, and a tab left open there finds out only when it reloads. *Owner decides:*
-        a stub repository named `Project-Scheduler` holding only a `404.html` that sends
-        any old link to the same page under `/Systems/` (it ends GitHub's forwarding of the
-        old repository links, so the docs' links to old PRs are rewritten in the same
-        change), or a message to everyone with the new address.
+      - *Old addresses: a stub at the old name* (owner, 2026-12-01: "Build the stub").
+        GitHub forwards the repository's web and git links after a rename, but not its Pages
+        site. Right after the rename, the owner creates a public repository named
+        `Project-Scheduler`, uploads `tools/old-address/index.html` and `404.html` from
+        `development` (`npm run notes` keeps their version current), and turns on Pages
+        (Settings ▸ Pages ▸ Deploy from a branch, `main`, root). Every old link then goes
+        to the same page under `/Systems/`, and a tab left open at the old address is
+        offered the new release; once the launch is on `main`, "Ask everyone to reload"
+        from production moves those tabs (never mid-edit: the reload waits). The stub ends
+        GitHub's forwarding of the old repository's links, so the PR below rewrites the docs'
+        links to old PRs. `tests/test-old-address.js` checks the forwarding and the version.
       - *Claude, one PR to `development` right after the rename, before the promotion:*
         every reference to the repository — `docs/SETUP.md` (the address and the redirect
         URI list), `CONTRIBUTING.md`, Help's repository link in `timeline/index.html`, the
         `ship-release` and `triage-issues` skills, links in the docs — and each automation
         in `docs/Automations.md` that links to the app's address. Local clones run
         `git remote set-url origin https://github.com/221twoseven/Systems.git`.
-      - *Rollback:* rename it back; the old redirect URIs are still registered.
+      - *Rollback:* delete the stub repository (it holds the old name), then rename it
+        back; the old redirect URIs are still registered.
 
 - [ ] **91. Tidy up a working day after the launch reaches `main`.** Moved out of item 49
       (2026-11-18), with item 88's old addresses.
       - *The owner:* remove the redirect URIs nothing uses any more: every one under
         `/Project-Scheduler/` once the rename (item 88) is live, including the root `/` and
-        `/preview/` ones Timeline used before v1.56.0.
+        `/preview/` ones Timeline used before v1.56.0, and the `/Systems/` root one added for
+        the rename's first hours. The stub at the old name (item 88) stays, for bookmarks.
       - *Claude:* delete the two MSAL copies kept at the old paths for cached pages
         (`msal-browser.min.js` and `timeline/msal-browser.min.js`, v1.56.1) and drop their
         lines and `fonts/BrNStdBd.otf` from the deploy workflow's lists (on both branches).

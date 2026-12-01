@@ -19,7 +19,8 @@ const ROOT=path.join(__dirname,'..');
 const CHANGELOG=path.join(ROOT,'CHANGELOG.md');
 const INDEX=path.join(ROOT,'timeline','index.html');
 const SYSTEMS=path.join(ROOT,'index.html');
-const PRODUCTS=[path.join(ROOT,'office','index.html'),path.join(ROOT,'people','index.html')]; /* items 86, 87: the other product pages */
+const PRODUCTS=[path.join(ROOT,'office','index.html'),path.join(ROOT,'people','index.html'), /* items 86, 87: the other product pages */
+  path.join(ROOT,'tools','old-address','index.html'),path.join(ROOT,'tools','old-address','404.html')]; /* item 88: the old address names the release its tabs move to */
 const BEGIN='/* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */';
 const END='/* RELEASE_NOTES:END */';
 
