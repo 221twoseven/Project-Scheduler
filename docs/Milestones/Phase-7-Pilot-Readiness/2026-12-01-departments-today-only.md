@@ -41,3 +41,16 @@ Departments view.
 | Before | After |
 |---|---|
 | ![before](screenshots/before-departments-caret-timeoff.png) | ![after](screenshots/after-departments-caret-timeoff.png) |
+
+## Follow-up — v1.65.3 (item 122, hotfix v1.55.7)
+
+The owner, after seeing it: *"time off shouldn't be on it's own line, but should be where it was
+previously, only superimposed on top of displayed phases/project bars instead of behind."* They
+approved the light-stripe mockup. Time off covers the person's whole row again (not the caret
+line), now drawn over the project bars with the same light stripes at 50%, so a project's
+colour and name still show through. Clicks go through to the bar underneath. My Dashboard
+draws it the same way.
+
+| Before | After |
+|---|---|
+| ![before](screenshots/before-timeoff-over-bars.png) | ![after](screenshots/after-timeoff-over-bars.png) |
