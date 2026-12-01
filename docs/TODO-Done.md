@@ -7,6 +7,23 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **107. One bar per project per person on the Departments view** (owner, 2026-12-01:
+      "homepage gantt with all people visible does not need subtasks, only overall project
+      assignments … A single row per project for each person is enough, but different
+      projects should never share rows"). Shipped v1.65.0 (PR #245, 2026-12-01). Item 106
+      fixed My Dashboard only; the Departments view still packed every phase of every project
+      into a person's row by start date, beside a date list that didn't line up.
+      - *The change:* in every Departments lane, one line per project, one bar from the
+        lane's first phase on it to its last; no phase bars, subtasks or milestones (those
+        stay on the project page). Lines run current work first, ended projects last. The
+        list beside the person names one project per line, level with its bar, with its
+        dates. A bar's click opens the project; a click on an empty line starts New Phase on
+        that line's project. Print draws the same. My Dashboard keeps its phases (item 106).
+      - *Left as is (2026-12-01):* phases can no longer be dragged on the Departments
+        view, to move dates or to reassign them (the project page and My Dashboard still
+        drag); time off still draws across the
+        person's whole row.
+
 - [x] **106. My Dashboard grouped by project** (owner, 2026-11-30: "My Dashboard is noisy
       and doesn't really make sense"). Shipped v1.64.0 (PR #242, 2026-11-30). Today the dashboard is the Departments view filtered
       to one person: every phase of every project shares that person's single row, stacked
