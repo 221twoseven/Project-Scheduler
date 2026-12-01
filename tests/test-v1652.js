@@ -47,10 +47,11 @@ setTimeout(()=>{
 
   sec('R3–R5 — time off');
   const i=row('Ines');
-  ok('R3 Ines\'s coming time off adds a line under her one project', i.spans===1&&i.ooo===1&&i.lanes===2, JSON.stringify(i));
+  /* item 122 (v1.65.3) put time off back over the row, on top of the bars: no line of its own */
+  ok('R3 Ines\'s coming time off counts, but adds no line under her one project', i.spans===1&&i.ooo===1&&i.lanes===1, JSON.stringify(i));
   const ib=oooIn(i);
-  ok('R3 …and her time-off bar sits on that line, one bar high',
-     ib.length===1&&parseFloat(ib[0].style.top)===i.top+H("BAR_PAD+1*(BAR_H+LANE_G)")&&ib[0].style.height===H("BAR_H")+'px',
+  ok('R3 …and her time-off bar covers the row, over her project',
+     ib.length===1&&parseFloat(ib[0].style.top)===i.top+4&&ib[0].style.height===(i.height-9)+'px',
      ib.map(b=>b.style.top+'/'+b.style.height).join(','));
   ok('R4 Oscar\'s ended time off takes no line and draws nothing', o.ooo===0&&o.lanes===1&&oooIn(o).length===0, JSON.stringify(o));
   ok('R5 Milo, with no time off, gets no extra line', m.ooo===0&&m.lanes===m.spans, JSON.stringify(m));

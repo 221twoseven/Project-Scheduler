@@ -7,6 +7,17 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **122. Departments time off drawn over the project bars** (owner, 2026-12-01: "time off
+      shouldn't be on it's own line, but should be where it was previously, only superimposed on
+      top of displayed phases/project bars instead of behind. the time off shading should also be
+      only 50% transparent"; the light-stripe mockup was approved the same day). Shipped v1.65.3
+      (PR #253, 2026-12-01); the hotfix to `main` is v1.55.7.
+      - *The change:* undoes item 121's time-off line. Time off covers the person's whole row
+        again (not the caret line), drawn over the project bars in the same light stripes at 50%
+        see-through. My Dashboard draws it over its project rows the same way.
+      - *Left as is (2026-12-01):* clicks pass through time off to the bar underneath, so hovering
+        it shows that bar's tooltip, not the "out of office" one; the OUT label still shows.
+
 - [x] **121. Departments rows: the caret and time off on lines of their own** (owner,
       2026-12-01: "the expand button is overlapping other text" · "time off bars are also
       conflicting"). Shipped v1.65.2 (PR #250, 2026-12-01); the hotfix to `main` is v1.55.6.

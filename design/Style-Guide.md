@@ -345,7 +345,7 @@ Pill anatomy: mono, `--fs-fine`, 700, uppercase, `.06em`, `2px 8px`, radius 9px.
 | Hover guide | `1px rgba(20,40,70,.35)`; tag `#28374E` fill, radius 4 | same |
 | Deadline | `2px dotted rgba(13,19,29,.6)` + `▸` pennant in the project hue | same |
 | Holiday pill | white on `#94A3B8`, TODAY-pill anatomy | same |
-| Out-of-office | `repeating-linear-gradient(-45deg,#C3CBD7 0 5px,#DDE2EA 5px 10px)`, inset ring `rgba(90,105,125,.4)`, label `#5A6980` | same |
+| Out-of-office | `repeating-linear-gradient(-45deg,rgba(195,203,215,.5) 0 5px,rgba(221,226,234,.5) 5px 10px)` (the old `#C3CBD7`/`#DDE2EA` at 50%), inset ring `rgba(90,105,125,.55)`, label `#5A6980`; drawn over the bars (z-index 12, clicks pass through; v1.65.3, item 122) | same |
 | Print | quiet forced: cells `#FCFDFE`, header `var(--side)` / `#33415A`, weekends `#EEF1F5` | never prints |
 
 ### 2.10 Text on colour — the two functions

@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.65.2">
+<link rel="stylesheet" href="../common/common.css?v=1.65.3">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -408,7 +408,7 @@ body:not(.vivid) .hdr-m-cell{text-shadow:none;border-right-color:rgba(13,19,29,.
 .edge-ind:hover{border-color:#9FB0C6}
 .dl-flag::before{content:'▸';position:absolute;top:0;left:1px;font-size:12px;line-height:1;color:currentColor}
 .dim{opacity:.16;filter:grayscale(.5)}
-.ooo-bar{position:absolute;border-radius:5px;background:repeating-linear-gradient(-45deg,#C3CBD7 0 5px,#DDE2EA 5px 10px);box-shadow:inset 0 0 0 1px rgba(90,105,125,.4);z-index:9;overflow:hidden;pointer-events:auto}
+.ooo-bar{position:absolute;border-radius:5px;background:repeating-linear-gradient(-45deg,rgba(195,203,215,.5) 0 5px,rgba(221,226,234,.5) 5px 10px);box-shadow:inset 0 0 0 1px rgba(90,105,125,.55);z-index:12;overflow:hidden;pointer-events:none}
 .ooo-lbl{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-family:var(--mono);font-size:var(--fs-fine);font-weight:700;letter-spacing:.12em;color:#5A6980;white-space:nowrap}
 .ooo-hatch{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,rgba(16,26,41,.34) 0 4px,rgba(255,255,255,.28) 4px 8px);pointer-events:none;z-index:3}
 /* v1.7.0: the .st-* staff/clients modal styles left with the modals — the Company
@@ -1822,10 +1822,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.2"></script>
+<script src="../common/common.js?v=1.65.3"></script>
 <script>
 'use strict';
-const APP_VER='1.65.2'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.65.3'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -3422,7 +3422,7 @@ function deptProjSpans(lane){
   lane.spans=lane.more&&LANE_OPEN.has(lane.key)?all:now;
   /* item 121: a person's current and coming time off takes a line of its own, under the projects */
   lane.ooo=deptById(lane.dept)?.roster&&personByName(lane.assignee)?oooFor(lane.assignee).filter(o=>o.start&&o.end&&o.end>=t0):[];
-  lane.lanes=lane.spans.length+(lane.ooo.length?1:0)||1;
+  lane.lanes=lane.spans.length||1; /* item 122: time off lies over the bars, no line of its own */
   return lane;
 }
 
@@ -4125,8 +4125,7 @@ function renderGantt(){
           const x=d2x(os<TL_S?TL_S:os);
           b.style.left=x+'px';
           b.style.width=Math.max(DW_,(d2x(addDays((oe>TL_E?TL_E:oe),1))-x))+'px';
-          if(r.ooo){b.style.top=(r.top+BAR_PAD+r.spans.length*(BAR_H+LANE_G))+'px';b.style.height=BAR_H+'px';} /* item 121: its own line */
-          else{b.style.top=(r.top+4)+'px';b.style.height=(r.height-9)+'px';}
+          b.style.top=(r.top+4)+'px';b.style.height=(r.height-9-(r.more?SB_MORE_H:0))+'px'; /* item 122: the whole row, over the bars; not the caret line */
           const lb=document.createElement('span');lb.className='ooo-lbl';const nt=oooNote(o);lb.textContent='OUT'+(nt?' · '+nt:'');b.appendChild(lb);
           b.title=r.assignee+' out of office '+fmtNice(o.start)+' → '+fmtNice(o.end)+(nt?' · '+nt:'');
           barFrag.appendChild(b);
@@ -11205,6 +11204,7 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.65.3",d:"Dec 1, 2026",n:["A person's time off is back across their whole row on the Departments view, now drawn over the project bars in see-through stripes so you can still read the projects underneath. My Dashboard shows it the same way."]},
  {v:"v1.65.2",d:"Dec 1, 2026",n:["On the Departments view, the \"more\" arrow sits on its own line under the person's name instead of over their department.",
    "A person's time off now has its own line under their projects instead of being drawn behind the project bars. Time off that has already ended no longer shows there."]},
  {v:"v1.65.1",d:"Dec 1, 2026",n:["On the Departments view, each person's row shows only the projects running today. A \"more\" arrow under the row shows the rest for that person, and \"Show less\" hides them again.",
