@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-11-30:
 - **Live** (`main`, what users run): **v1.55.3**, Timeline only (hotfixes from `main`, items 96 to 98).
-- **Preview** (`development`, at `/preview/`): **v1.63.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.64.0**. The Systems page sits at the
   root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
@@ -63,9 +63,8 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- **My Dashboard grouped by project**: one row per project instead of one stacked row per
-  person, and bar labels that don't repeat the cost code (item 106). Waits on your OK of
-  the wording in its notes, then Claude builds it.
+- Nothing as of 2026-11-30: the launch waits on you (above), and the Azure test waits on
+  its sequencing (item 51).
 
 ## Later — waits on other work
 
@@ -410,33 +409,7 @@ What we still need from people: schemas, rules and examples, not screenshots. St
 
 ## Next
 
-- [ ] **106. My Dashboard grouped by project** (owner, 2026-11-30: "My Dashboard is noisy
-      and doesn't really make sense"). Today the dashboard is the Departments view filtered
-      to one person: every phase of every project shares that person's single row, stacked
-      by start date into whichever line is free, so a bar's height means nothing and one
-      project's phases scatter. The sidebar beside it is a separate date-sorted phase list
-      ("+2 more") that doesn't line up with the bars. Bar labels read project name · cost
-      code — phase, and most project names already start with the cost code, so it shows
-      twice and the phase name is cut off.
-      - *The change:* inside each department section, the dashboard gives one row per
-        project (that person's phases on it, packed into lines only where they overlap)
-        instead of one row for the person. Rows are ordered by the project's next phase;
-        projects whose phases have all ended sink to the bottom, as in the Projects view.
-        The Active / Completed / All switch, colours, milestones and the panel below stay
-        as they are. Another person's Summary changes the same way.
-      - *Wording, for the owner's OK before building:*
-        - Row label in the sidebar: the project name, with "client · cost code" under it
-          (the line the Projects view already shows). The per-phase list goes.
-        - A bar's label: the phase name only, e.g. "Shop Drawings"; a phase with no name
-          of its own shows its department, e.g. "Technical Design".
-        - Everywhere else a bar shows "name · cost code", the " · cost code" is dropped
-          when the name already contains the code: "AB100 – Lobby Wall"
-          instead of "AB100 – Lobby Wall · AB100".
-      - *Done when:* each project appears once per department section on the dashboard;
-        no bar label repeats its cost code; the harness asserts the rows and labels on
-        My Dashboard and another person's Summary; Design-Language §9 checked for the
-        sidebar rows; before/after screenshots from `/preview/` in the PR.
-      - *Waits on:* the owner's OK of the wording above.
+Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines point to their items.
 
 ## Later
 
