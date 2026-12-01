@@ -1,6 +1,6 @@
 # One bar per project per person on the Departments view — v1.65.0
 
-**Date:** 2026-12-01 · **Version:** v1.65.0 · **Item:** 107 · **PR:** #PRNUM
+**Date:** 2026-12-01 · **Version:** v1.65.0 · **Item:** 107 · **PR:** #245
 
 ## What changed
 

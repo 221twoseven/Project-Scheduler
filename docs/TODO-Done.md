@@ -10,7 +10,7 @@ release-by-release record.
 - [x] **107. One bar per project per person on the Departments view** (owner, 2026-12-01:
       "homepage gantt with all people visible does not need subtasks, only overall project
       assignments … A single row per project for each person is enough, but different
-      projects should never share rows"). Shipped v1.65.0 (PR #PRNUM, 2026-12-01). Item 106
+      projects should never share rows"). Shipped v1.65.0 (PR #245, 2026-12-01). Item 106
       fixed My Dashboard only; the Departments view still packed every phase of every project
       into a person's row by start date, beside a date list that didn't line up.
       - *The change:* in every Departments lane, one line per project, one bar from the
