@@ -65,10 +65,13 @@ is the log in §8.
 
 ## 0. Where we stand
 
-As of 2026-11-19: production (`main`) runs **v1.55.3**, a hotfix built from `main`
+As of 2026-12-01: production (`main`) runs **v1.55.4**, a hotfix built from `main`
 (v1.55.1 was promoted 2026-11-17, release/2026-11-17c).
 
 The newest work on production:
+- v1.55.4: the Departments view shows one bar per project for each person, and My
+  Dashboard one row per project (ported from `development`'s v1.65.0 and v1.64.0, where
+  their notes live);
 - v1.55.3: a subtask's milestone shows on, and drags onto, the subtask's own row (item 98);
 - v1.55.2: the Pin checkbox sits beside its words; a milestone's hover shows just that
   milestone (item 96); a milestone can belong to a subtask (item 97);
