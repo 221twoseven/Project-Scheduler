@@ -93,7 +93,7 @@ function stage1(){
           sec('R1 — Departments lens uses the same bars and rule');
           click(doc.getElementById('btn-lens-dept'));
           setTimeout(()=>{
-            const db=doc.querySelector('#gantt-canvas .job-bar.proj-span[data-pid="p1"]'); /* v1.65.0 (item 107): a1's project bar */
+            const db=doc.querySelector('#gantt-canvas .job-bar.proj-span[data-pid="p1"]'); /* v1.65.0 (item 119): a1's project bar */
             const dl=db&&db.querySelector('.bar-lbl');
             ok('the project bar renders in the Departments lens with a label',!!dl);
             if(dl){const dx=px(db.style.left);sc.scrollLeft=dx+300;sc.dispatchEvent(new win.Event('scroll'));}

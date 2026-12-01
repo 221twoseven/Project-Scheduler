@@ -64,7 +64,7 @@ function stage1(){
   ok('the separator rides on the code · date part, only when there is one', /\.sb-cl\+\.sb-sub:not\(:empty\)::before\{content:"· "\}/.test(src));
 
   sec('Departments view — R1 / plan 2: the client in the hover tip (#33 Q2) or, with no code, a muted prefix; plan 4: never doubled');
-  E("LENS='dept';render()");
+  E("LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
   const art=line('Milo','Artport');
   ok('R1: the client is in the Departments hover tip (the line itself reads the cost code, #33)', !!art&&!art.querySelector('.c')&&art.querySelector('.n').textContent==='WMU004'&&art.title.indexOf('Whitney Museum')===0, art&&(art.textContent+' / '+art.title));
   ok('plan 2 (#33): the tip reads "Whitney Museum · Artport 2026 · WMU004"', !!art&&art.title==='Whitney Museum · Artport 2026 · WMU004', art&&art.title);
@@ -74,7 +74,7 @@ function stage1(){
   ok('R3: the whole line is on hover', !!soho&&soho.title==='Bulgari · Soho Vitrines', soho&&soho.title);
   const dior=line('Milo','Dior');
   ok('plan 4: "Dior - HOD Holiday" is not prefixed with Dior in its tip', !!dior&&!dior.querySelector('.c')&&dior.title==='Dior - HOD Holiday · DI251', dior&&dior.title);
-  ok('plan 4 / #33: its line reads the code (v1.65.0, item 107: a line is the project, not a phase, so no phase label)', !!dior&&dior.querySelector('.n').textContent==='DI251', dior&&dior.querySelector('.n').textContent);
+  ok('plan 4 / #33: its line reads the code (v1.65.0, item 119: a line is the project, not a phase, so no phase label)', !!dior&&dior.querySelector('.n').textContent==='DI251', dior&&dior.querySelector('.n').textContent);
   const hw=line('Milo','Holiday Windows');
   ok('plan 2: a project with no client has no client in its tip', !!hw&&!hw.querySelector('.c')&&hw.title==='Holiday Windows · HW1', hw&&hw.title);
   ok('clientLead(): the seam #33 names', E("clientLead(projById('p1'))")==='Whitney Museum'&&E("clientLead(projById('p2'))")===''&&E("clientLead(null)")==='');
@@ -117,7 +117,7 @@ function stage2(){
       E("location.hash='#/';applyRoute()"); /* the route repaint alone must carry the client (R4) */
       setTimeout(()=>{
         ok('R4: the Projects view shows the new client', !!cl('Artport 2026')&&cl('Artport 2026').textContent==='Whitney Museum of American Art'&&cl('Artport 2026').title==='Whitney Museum of American Art', cl('Artport 2026')&&cl('Artport 2026').textContent);
-        E("LENS='dept';render()");
+        E("LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
         const art=line('Milo','Artport');
         ok('R4: the Departments hover tip carries it too (#33: the line reads the code)', !!art&&art.querySelector('.n').textContent==='WMU004'&&art.title==='Whitney Museum of American Art · Artport 2026 · WMU004', art&&art.title);
         E("LENS='project';render()");

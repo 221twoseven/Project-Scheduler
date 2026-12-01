@@ -55,7 +55,7 @@ setTimeout(()=>{
   sec('R1 — one row per project');
   ok('R1 every dashboard lane is a project row', lanes.length>0&&lanes.every(l=>l.pid), JSON.stringify(lanes));
   ok('R1 each project appears once in its department section',
-     new Set(lanes.map(l=>l.sec+'|'+l.pid)).size===lanes.length&&fab.length===4, lanes.map(l=>l.sec+'|'+l.pid).join(','));
+     new Set(lanes.map(l=>l.sec+'|'+l.pid)).size===lanes.length&&fab.length===3, /* v1.65.1 (item 120): the ended project p3 leaves */ lanes.map(l=>l.sec+'|'+l.pid).join(','));
   ok('R1 Ines\'s phase on a shared project stays off Milo\'s dashboard', !q('#gantt-canvas .job-bar[data-tid="t6"]'));
 
   sec('R2 — lines only where phases overlap');
@@ -64,7 +64,7 @@ setTimeout(()=>{
   ok('R2 a project with one phase is one line', fab.find(l=>l.pid==='p2').lanes===1);
 
   sec('R3 — order');
-  ok('R3 running work first, upcoming next, ended last', fab.map(l=>l.pid).join(',')==='p2,p1,p4,p3', fab.map(l=>l.pid).join(','));
+  ok('R3 running work first, upcoming next; an ended project leaves the dashboard (v1.65.1, item 120)', fab.map(l=>l.pid).join(',')==='p2,p1,p4', fab.map(l=>l.pid).join(','));
 
   sec('R4 — the sidebar row');
   const rows=qa('#side-rows .sb-row.dash-proj');
@@ -112,8 +112,8 @@ function rest(){
   ok('R7 Ines\'s Summary is one row per project she\'s on', il.join(',')==='p1,p2', JSON.stringify(il));
 
   sec('R6 — no repeated cost code, everywhere');
-  E("exitDash();LENS='dept';render()");
-  const pl=pid=>{const b=q('#gantt-canvas .job-bar.proj-span[data-pid="'+pid+'"] .bar-lbl');return b?b.textContent:'(none)';}; /* v1.65.0 (item 107): the Departments view draws project bars */
+  E("exitDash();LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render()"); /* item 120: lanes opened */
+  const pl=pid=>{const b=q('#gantt-canvas .job-bar.proj-span[data-pid="'+pid+'"] .bar-lbl');return b?b.textContent:'(none)';}; /* v1.65.0 (item 119): the Departments view draws project bars */
   ok('R6 a Departments-view bar drops a code its name carries', pl('p1')==='AB100 – Lobby Wall', pl('p1'));
   ok('R6 …and keeps a code its name doesn\'t carry', E("makeSpanBar({pid:'p2',s:'2026-01-01',e:'2026-03-01',ts:[taskById('t4')]},{top:0},0).textContent")==='Window Bays · CD200', pl('p2'));
   E("LENS='project';render()");
