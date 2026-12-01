@@ -226,6 +226,10 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         from production moves those tabs (never mid-edit: the reload waits). The stub ends
         GitHub's forwarding of the old repository's links, so the PR below rewrites the docs'
         links to old PRs. `tests/test-old-address.js` checks the forwarding and the version.
+        *2026-12-01:* the deploy's folder-less `index.html` pattern publishes the stub at
+        `/preview/tools/old-address/` too, and its relative link to `/Systems/` failed every
+        deploy from #243 to #246. Its fallback link is now the full address, and
+        `test-deploy-guard` checks every page the pattern pulls in.
       - *Claude, one PR to `development` right after the rename, before the promotion:*
         every reference to the repository — `docs/SETUP.md` (the address and the redirect
         URI list), `CONTRIBUTING.md`, Help's repository link in `timeline/index.html`, the
