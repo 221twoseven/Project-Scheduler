@@ -1,6 +1,6 @@
 # Departments rows show today's projects — v1.65.1
 
-**Date:** 2026-12-01 · **Version:** v1.65.1 (hotfix v1.55.5) · **Item:** 120 · **PR:** #PRNUM
+**Date:** 2026-12-01 · **Version:** v1.65.1 (hotfix v1.55.5) · **Item:** 120 · **PR:** #248
 
 ## What changed
 

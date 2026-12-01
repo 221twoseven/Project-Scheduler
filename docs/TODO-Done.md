@@ -12,7 +12,7 @@ release-by-release record.
       … fill up the per person row height. each person's row should be collapsed by default
       to show only the current projects (projects whose dates include 'today'). expanding
       could work per person with a carat at the bottom of each persons row" · "dashboard also
-      includes projects in the past, and it should not"). Shipped v1.65.1 (PR #PRNUM,
+      includes projects in the past, and it should not"). Shipped v1.65.1 (PR #248,
       2026-12-01); the hotfix to `main` is v1.55.5.
       - *The change:* a Departments lane shows only the projects whose dates include today. A
         caret under the person's name reads "N more" and opens that lane alone ("Show less"
