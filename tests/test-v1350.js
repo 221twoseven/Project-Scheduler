@@ -49,7 +49,7 @@ setTimeout(()=>{
   const sv=find('Milo','Spring Vitrines');
   ok('Q1: a whitespace-only code counts as none — the name shows, no client, tip is the name', !!sv&&sv.querySelector('.n').textContent==='Spring Vitrines'&&!sv.querySelector('.n').classList.contains('code')&&sv.title==='Spring Vitrines', sv&&(sv.textContent+' / '+sv.title));
   const lb=find('Milo','mock-up days');
-  ok('custom label: v1.65.0 (item 107) a line is the project, so a phase\'s label no longer rides on it', !lb&&lines('Milo').filter(a=>a.title==='VCA · '+LONG+' · HE276').length===1, lines('Milo').map(a=>a.title).join(' | '));
+  ok('custom label: v1.65.0 (item 119) a line is the project, so a phase\'s label no longer rides on it', !lb&&lines('Milo').filter(a=>a.title==='VCA · '+LONG+' · HE276').length===1, lines('Milo').map(a=>a.title).join(' | '));
 
   sec('Q4 — print follows the screen');
   if(/function prBuild\(/.test(src)){

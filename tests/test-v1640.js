@@ -113,7 +113,7 @@ function rest(){
 
   sec('R6 — no repeated cost code, everywhere');
   E("exitDash();LENS='dept';render()");
-  const pl=pid=>{const b=q('#gantt-canvas .job-bar.proj-span[data-pid="'+pid+'"] .bar-lbl');return b?b.textContent:'(none)';}; /* v1.65.0 (item 107): the Departments view draws project bars */
+  const pl=pid=>{const b=q('#gantt-canvas .job-bar.proj-span[data-pid="'+pid+'"] .bar-lbl');return b?b.textContent:'(none)';}; /* v1.65.0 (item 119): the Departments view draws project bars */
   ok('R6 a Departments-view bar drops a code its name carries', pl('p1')==='AB100 – Lobby Wall', pl('p1'));
   ok('R6 …and keeps a code its name doesn\'t carry', E("makeSpanBar({pid:'p2',s:'2026-01-01',e:'2026-03-01',ts:[taskById('t4')]},{top:0},0).textContent")==='Window Bays · CD200', pl('p2'));
   E("LENS='project';render()");

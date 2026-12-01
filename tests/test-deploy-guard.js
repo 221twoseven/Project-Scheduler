@@ -32,6 +32,17 @@ const pages=[['index.html',fs.readFileSync(path.join(ROOT,'index.html'),'utf8')]
   ['clients/index.html',fs.readFileSync(path.join(ROOT,'clients','index.html'),'utf8')],
   ['people/index.html',fs.readFileSync(path.join(ROOT,'people','index.html'),'utf8')]];
 for(const [p] of pages)ok(p+' is on every deploy list', lists.every(l=>l.includes(p)));
+/* 2026-12-01: a list line with no folder ("index.html") is a gitignore-style pattern, so the
+   checkout pulls in that file from EVERY folder — tools/old-address/index.html was published and
+   its href="/Systems/" failed every deploy from #243 on. Every such page is checked too. */
+const loose=lists[0].filter(l=>!l.includes('/'));
+const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>
+  e.name==='.git'||e.name==='node_modules'||e.name==='tmp'||e.name.startsWith('.')?[]:
+  e.isDirectory()?walk(path.posix.join(d,e.name)):[path.posix.join(d,e.name)]);
+for(const f of walk('').map(f=>f.replace(/^\//,'')))
+  if(f.endsWith('.html')&&f.includes('/')&&loose.includes(path.posix.basename(f))&&!pages.some(([p])=>p===f))
+    pages.push([f,fs.readFileSync(path.join(ROOT,f),'utf8')]);
+ok('the deploy\'s folder-less patterns pull in more pages, and they are checked too', pages.some(([p])=>p==='tools/old-address/index.html'), pages.map(([p])=>p).join(', '));
 
 /* the guard's own extraction: grep -oE '(src|href)="[^"]+"', strip the attribute, skip the schemes */
 const missing=[],absent=[];

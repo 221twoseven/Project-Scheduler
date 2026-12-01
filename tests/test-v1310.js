@@ -74,7 +74,7 @@ function stage1(){
   ok('R3: the whole line is on hover', !!soho&&soho.title==='Bulgari · Soho Vitrines', soho&&soho.title);
   const dior=line('Milo','Dior');
   ok('plan 4: "Dior - HOD Holiday" is not prefixed with Dior in its tip', !!dior&&!dior.querySelector('.c')&&dior.title==='Dior - HOD Holiday · DI251', dior&&dior.title);
-  ok('plan 4 / #33: its line reads the code (v1.65.0, item 107: a line is the project, not a phase, so no phase label)', !!dior&&dior.querySelector('.n').textContent==='DI251', dior&&dior.querySelector('.n').textContent);
+  ok('plan 4 / #33: its line reads the code (v1.65.0, item 119: a line is the project, not a phase, so no phase label)', !!dior&&dior.querySelector('.n').textContent==='DI251', dior&&dior.querySelector('.n').textContent);
   const hw=line('Milo','Holiday Windows');
   ok('plan 2: a project with no client has no client in its tip', !!hw&&!hw.querySelector('.c')&&hw.title==='Holiday Windows · HW1', hw&&hw.title);
   ok('clientLead(): the seam #33 names', E("clientLead(projById('p1'))")==='Whitney Museum'&&E("clientLead(projById('p2'))")===''&&E("clientLead(null)")==='');

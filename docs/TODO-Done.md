@@ -7,7 +7,7 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
-- [x] **107. One bar per project per person on the Departments view** (owner, 2026-12-01:
+- [x] **119. One bar per project per person on the Departments view** (owner, 2026-12-01:
       "homepage gantt with all people visible does not need subtasks, only overall project
       assignments … A single row per project for each person is enough, but different
       projects should never share rows"). Shipped v1.65.0 (PR #245, 2026-12-01). Item 106

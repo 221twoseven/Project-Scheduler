@@ -71,7 +71,7 @@ function main(){
   const asns=lane?[...lane.querySelectorAll('.sb-asns .sb-asn')].map(a=>a.textContent):[];
   ok('current and upcoming assignments still list',
      asns.some(a=>/Alpha|P1/.test(a))&&asns.some(a=>/Gamma|P3/.test(a)), asns.join(' | ')); /* v1.35.0 (#33): lines read the cost code */
-  ok('the wrapped assignment sinks to the bottom (v1.65.0, item 107: every line is listed, level with its bar)', /Beta|P2/.test(asns[asns.length-1]||'')&&!asns.slice(0,-1).some(a=>/Beta|P2/.test(a)), asns.join(' | '));
+  ok('the wrapped assignment sinks to the bottom (v1.65.0, item 119: every line is listed, level with its bar)', /Beta|P2/.test(asns[asns.length-1]||'')&&!asns.slice(0,-1).some(a=>/Beta|P2/.test(a)), asns.join(' | '));
   E("LENS='project';render()");
 
   sec('item 5 — step zoom holds Today in place (no scroll-back)');
