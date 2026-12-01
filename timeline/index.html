@@ -309,7 +309,7 @@ body.compact .sb-chip{line-height:1.2;padding:.5px 6px}
 /* v1.3.0 (08-31 obj 9): lane rows read name-over-department on the left; the right
    side (the department's old spot) lists that lane's assignments with dates. */
 .sb-asns{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;overflow:hidden;min-width:0;max-width:58%;text-align:right;padding-right:8px} /* v1.6.1: breathing room against the sidebar edge */
-.sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 107: one line per project, level with its bar */
+.sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 119: one line per project, level with its bar */
 .sb-asns.lined .sb-asn{align-items:center;flex-shrink:0}
 .sb-asn{display:flex;gap:5px;align-items:baseline;max-width:100%;font-size:var(--fs-fine);color:#5E7292;white-space:nowrap;line-height:1.25}
 .sb-asn .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -3392,13 +3392,13 @@ function dashProjectLanes(sec,lanes){
   });
 }
 /* [projectId, phases] pairs, current and upcoming work first by its earliest phase; projects whose
-   phases have all ended sink to the bottom (items 106, 107). */
+   phases have all ended sink to the bottom (items 106, 119). */
 function liveFirst(pairs){
   const t0=fmtDate(today());
   const k=ts=>{const live=ts.filter(t=>t.endDate>=t0);return (live.length?'0':'1')+(live.length?live:ts).map(t=>t.startDate).sort()[0];};
   return pairs.map(x=>[x,k(x[1])]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0]);
 }
-/* Item 107 (owner, 2026-12-01): on the Departments view a lane shows each project once — one line
+/* Item 119 (owner, 2026-12-01): on the Departments view a lane shows each project once — one line
    per project, one bar from the lane's first phase on it to its last — never its phases or subtasks
    (those live on the project page), and two projects never share a line. */
 function deptProjSpans(lane){
@@ -3517,8 +3517,8 @@ function buildRows(){
       /* Person filter: keep the person's own lane plus non-person lanes (dept/process)
          that still hold their bars; empty lanes and empty sections drop entirely. */
       if(PERSON)lanes=lanes.filter(r=>r.tasks.length&&(r.assignee===PERSON||!personByName(r.assignee)));
-      lanes=dashOn()?dashProjectLanes(sec,lanes):lanes.map(deptProjSpans); /* items 106, 107 */
-      const count=lanes.reduce((a,r)=>a+(r.spans?r.spans.length:r.tasks.length),0); /* item 107: the bars shown */
+      lanes=dashOn()?dashProjectLanes(sec,lanes):lanes.map(deptProjSpans); /* items 106, 119 */
+      const count=lanes.reduce((a,r)=>a+(r.spans?r.spans.length:r.tasks.length),0); /* item 119: the bars shown */
       if(PERSON&&count===0)continue;
       rows.push({kind:'deptHead',key:'H'+sec.id,secId:sec.id,label:sec.kind==='group'?sec.label:deptById(sec.id).name,count});
       /* v1.2.0 (obj 1): the dashboard shows every assigned phase flat — no section is
@@ -3922,7 +3922,7 @@ function renderSidebar(){
       row.appendChild(col);
       const box=document.createElement('span');box.className='sb-asns';
       if(r.spans){
-        /* Item 107: one line per project, level with its bar — the cost code (or client · name)
+        /* Item 119: one line per project, level with its bar — the cost code (or client · name)
            and the project's dates in this lane. */
         box.classList.add('lined');box.style.paddingTop=BAR_PAD+'px';
         for(const sp of r.spans){
@@ -4007,7 +4007,7 @@ function renderGantt(){
           const t=taskById(r.taskId);
           openTaskModal(null,{projectId:r.projectId,department:t.department,assignee:t.assignee,start:cd});
         }else{
-          const sp=r.spans&&r.spans[Math.floor((ev.clientY-canvas.getBoundingClientRect().top-r.top-BAR_PAD+LANE_G/2)/(BAR_H+LANE_G))]; /* item 107: the line clicked presets its project */
+          const sp=r.spans&&r.spans[Math.floor((ev.clientY-canvas.getBoundingClientRect().top-r.top-BAR_PAD+LANE_G/2)/(BAR_H+LANE_G))]; /* item 119: the line clicked presets its project */
           openTaskModal(null,{projectId:r.projectId||(sp&&sp.pid),department:r.dept,assignee:r.assignee,start:cd}); /* item 106: a dashboard row presets its project */
         }
       });
@@ -4087,7 +4087,7 @@ function renderGantt(){
       const t=taskById(r.taskId);
       if(t)barFrag.appendChild(recBar(r,makeTaskBar(t,r,0,'dept'),parseDate(t.startDate),parseDate(t.endDate)));
     }else if(r.kind==='deptLane'){
-      if(r.spans)r.spans.forEach((sp,i)=>barFrag.appendChild(recBar(r,makeSpanBar(sp,r,i),parseDate(sp.s),parseDate(sp.e)))); /* item 107 */
+      if(r.spans)r.spans.forEach((sp,i)=>barFrag.appendChild(recBar(r,makeSpanBar(sp,r,i),parseDate(sp.s),parseDate(sp.e)))); /* item 119 */
       else for(const t of r.tasks)barFrag.appendChild(recBar(r,makeTaskBar(t,r,r.laneMap.get(t.id)||0,'proj'),parseDate(t.startDate),parseDate(t.endDate)));
       /* Out-of-office bars in people lanes */
       if(deptById(r.dept)?.roster&&personByName(r.assignee)){
@@ -4377,7 +4377,7 @@ function makeSummaryBar(p,s,e,row){
   return bar;
 }
 
-/* Item 107: one project's assignment in a Departments lane — its name (and a cost code the name
+/* Item 119: one project's assignment in a Departments lane — its name (and a cost code the name
    doesn't carry), coloured as its phases are; a click opens the project. */
 function makeSpanBar(sp,row,lane){
   const DW_=dw(),p=projById(sp.pid),s=parseDate(sp.s),e=parseDate(sp.e);
@@ -5397,7 +5397,7 @@ function prGanttInto(body,prow,sideW,timeW){
       const t=taskById(r.taskId);
       if(t&&on(parseDate(t.startDate),parseDate(t.endDate))){const b=makeTaskBar(t,r,0,'dept');if(!prTaskOK(t))b.classList.add('dim');cv.appendChild(b);}
     }else if(r.kind==='deptLane'){
-      if(r.spans)r.spans.forEach((sp,i)=>{if(on(parseDate(sp.s),parseDate(sp.e)))cv.appendChild(makeSpanBar(sp,r,i));}); /* item 107 */
+      if(r.spans)r.spans.forEach((sp,i)=>{if(on(parseDate(sp.s),parseDate(sp.e)))cv.appendChild(makeSpanBar(sp,r,i));}); /* item 119 */
       else for(const t of r.tasks)if(on(parseDate(t.startDate),parseDate(t.endDate))){const b=makeTaskBar(t,r,r.laneMap.get(t.id)||0,'proj');if(!prTaskOK(t))b.classList.add('dim');cv.appendChild(b);}
     }
   }

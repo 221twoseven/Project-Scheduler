@@ -1,4 +1,4 @@
-/* v1.65.0 — item 107, the Departments view shows one bar per project per person (owner, 2026-12-01:
+/* v1.65.0 — item 119, the Departments view shows one bar per project per person (owner, 2026-12-01:
    "homepage gantt with all people visible does not need subtasks, only overall project
    assignments … A single row per project for each person is enough, but different projects
    should never share rows").
