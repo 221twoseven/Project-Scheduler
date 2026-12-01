@@ -65,10 +65,12 @@ is the log in §8.
 
 ## 0. Where we stand
 
-As of 2026-12-01: production (`main`) runs **v1.55.4**, a hotfix built from `main`
+As of 2026-12-01: production (`main`) runs **v1.55.5**, a hotfix built from `main`
 (v1.55.1 was promoted 2026-11-17, release/2026-11-17c).
 
 The newest work on production:
+- v1.55.5: a person's Departments row shows only today's projects, with a caret for the
+  rest, and My Dashboard drops ended projects (ported from `development`'s v1.65.1);
 - v1.55.4: the Departments view shows one bar per project for each person, and My
   Dashboard one row per project (ported from `development`'s v1.65.0 and v1.64.0, where
   their notes live);

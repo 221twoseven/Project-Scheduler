@@ -1,4 +1,4 @@
-/* v1.65.0 — item 107, the Departments view shows one bar per project per person (owner, 2026-12-01:
+/* v1.65.0 — item 119, the Departments view shows one bar per project per person (owner, 2026-12-01:
    "homepage gantt with all people visible does not need subtasks, only overall project
    assignments … A single row per project for each person is enough, but different projects
    should never share rows").
@@ -49,6 +49,7 @@ const qa=s=>[...doc.querySelectorAll(s)];
 
 setTimeout(()=>{
   E("SHOW_STATUS=doneStatuses('all');LENS='dept';render()");
+  E("LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render()"); /* v1.65.1 (item 120): every lane opened, so the whole layout is in view */
   const lane=who=>E("(()=>{const r=ROWS.find(r=>r.kind==='deptLane'&&r.assignee==='"+who+"'&&r.dept==='fab');return r&&{key:r.key,top:r.top,lanes:r.lanes,spans:r.spans.map(s=>({pid:s.pid,s:s.s,e:s.e}))};})()");
   const milo=lane('Milo');
 

@@ -333,8 +333,13 @@ body.compact .sb-chip{line-height:1.2;padding:.5px 6px}
 /* v1.3.0 (08-31 obj 9): lane rows read name-over-department on the left; the right
    side (the department's old spot) lists that lane's assignments with dates. */
 .sb-asns{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;overflow:hidden;min-width:0;max-width:58%;text-align:right;padding-right:8px} /* v1.6.1: breathing room against the sidebar edge */
-.sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 107: one line per project, level with its bar */
+.sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 119: one line per project, level with its bar */
 .sb-asns.lined .sb-asn{align-items:center;flex-shrink:0}
+.sb-row.lane-row{position:relative}
+.sb-more{position:absolute;left:20px;bottom:1px;display:flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:none;border-radius:4px;background:none;font:inherit;font-size:var(--fs-fine);color:#5E7292;cursor:pointer;line-height:1.2} /* item 120 */
+.sb-more:hover{background:#E6ECF4;color:#33415A}
+.sb-more .ico-s{width:11px;height:11px;transform:rotate(90deg)}
+.sb-more.open .ico-s{transform:rotate(-90deg)}
 .sb-asn{display:flex;gap:5px;align-items:baseline;max-width:100%;font-size:var(--fs-fine);color:#5E7292;white-space:nowrap;line-height:1.25}
 .sb-asn .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sb-asn .d{font-family:var(--mono);color:#93A2B8;flex-shrink:0;letter-spacing:.02em}
@@ -1889,7 +1894,7 @@ body.cd-route #dash-bar{display:none!important}
 <script src="msal-browser.min.js"></script>
 <script>
 'use strict';
-const APP_VER='1.55.4'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.55.5'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -2284,6 +2289,7 @@ let TL_S, TL_E;
 let ROWS=[], TOTAL_H=0;
 let EXPANDED=new Set();       // expanded projects (project lens)
 let COLLAPSED=new Set();      // collapsed sections (dept lens)
+let LANE_OPEN=new Set();      // item 120: Departments lanes opened past today's projects
 let GRP_COLLAPSED={};         // collapsed group headers (project lens), keyed by group mode
 let DRAG=null, SUPPRESS_CLICK=false, DATE_LOCK=false;
 let EDIT_TASK_ID=null, TM_NODES=[];
@@ -3999,27 +4005,35 @@ function dashProjectLanes(sec,lanes){
   for(const r of lanes)for(const t of r.tasks){const h=byId.get(t.id);if(!h||(h.__ghost&&!t.__ghost)){byId.set(t.id,t);deptOf.set(t.id,r.dept);}}
   const byProj=new Map();
   for(const t of byId.values()){if(!byProj.has(t.projectId))byProj.set(t.projectId,[]);byProj.get(t.projectId).push(t);}
-  return liveFirst([...byProj]).map(([pid,ts])=>{
+  /* item 120: a project whose phases have all ended leaves the dashboard, unless the switch asks
+     for Completed work */
+  const t0=fmtDate(today()),past=doneMode()!=='completed';
+  return liveFirst([...byProj].filter(([,ts])=>!past||ts.some(t=>t.endDate>=t0))).map(([pid,ts])=>{
     const la=laneAssign(ts),p=projById(pid);
     return {kind:'deptLane',key:'L'+sec.id+'|P'+pid,secId:sec.id,dept:deptOf.get((ts.find(t=>!t.__ghost)||ts[0]).id),assignee:PERSON,projectId:pid,
       label:p?p.name:'—',tasks:ts,laneMap:la.map,lanes:la.count};
   });
 }
 /* [projectId, phases] pairs, current and upcoming work first by its earliest phase; projects whose
-   phases have all ended sink to the bottom (items 106, 107). */
+   phases have all ended sink to the bottom (items 106, 119). */
 function liveFirst(pairs){
   const t0=fmtDate(today());
   const k=ts=>{const live=ts.filter(t=>t.endDate>=t0);return (live.length?'0':'1')+(live.length?live:ts).map(t=>t.startDate).sort()[0];};
   return pairs.map(x=>[x,k(x[1])]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0]);
 }
-/* Item 107 (owner, 2026-12-01): on the Departments view a lane shows each project once — one line
+/* Item 119 (owner, 2026-12-01): on the Departments view a lane shows each project once — one line
    per project, one bar from the lane's first phase on it to its last — never its phases or subtasks
    (those live on the project page), and two projects never share a line. */
 function deptProjSpans(lane){
   const byProj=new Map();
   for(const t of lane.tasks){if(!byProj.has(t.projectId))byProj.set(t.projectId,[]);byProj.get(t.projectId).push(t);}
-  lane.spans=liveFirst([...byProj]).map(([pid,ts])=>({pid,ts,
+  const all=liveFirst([...byProj]).map(([pid,ts])=>({pid,ts,
     s:ts.map(t=>t.startDate).sort()[0],e:ts.map(t=>t.endDate).sort().pop()}));
+  /* Item 120 (owner, 2026-12-01): a lane shows only the projects running today until its caret
+     opens it; the caret hides again what it opened. */
+  const t0=fmtDate(today()),now=all.filter(sp=>sp.s<=t0&&sp.e>=t0);
+  lane.more=all.length-now.length;
+  lane.spans=lane.more&&LANE_OPEN.has(lane.key)?all:now;
   lane.lanes=lane.spans.length||1;
   return lane;
 }
@@ -4131,8 +4145,8 @@ function buildRows(){
       /* Person filter: keep the person's own lane plus non-person lanes (dept/process)
          that still hold their bars; empty lanes and empty sections drop entirely. */
       if(PERSON)lanes=lanes.filter(r=>r.tasks.length&&(r.assignee===PERSON||!personByName(r.assignee)));
-      lanes=dashOn()?dashProjectLanes(sec,lanes):lanes.map(deptProjSpans); /* items 106, 107 */
-      const count=lanes.reduce((a,r)=>a+(r.spans?r.spans.length:r.tasks.length),0); /* item 107: the bars shown */
+      lanes=dashOn()?dashProjectLanes(sec,lanes):lanes.map(deptProjSpans); /* items 106, 119 */
+      const count=lanes.reduce((a,r)=>a+(r.spans?r.spans.length:r.tasks.length),0); /* item 119: the bars shown */
       if(PERSON&&count===0)continue;
       rows.push({kind:'deptHead',key:'H'+sec.id,secId:sec.id,label:sec.kind==='group'?sec.label:deptById(sec.id).name,count});
       /* v1.2.0 (obj 1): the dashboard shows every assigned phase flat — no section is
@@ -4539,7 +4553,7 @@ function renderSidebar(){
       row.appendChild(col);
       const box=document.createElement('span');box.className='sb-asns';
       if(r.spans){
-        /* Item 107: one line per project, level with its bar — the cost code (or client · name)
+        /* Item 119: one line per project, level with its bar — the cost code (or client · name)
            and the project's dates in this lane. */
         box.classList.add('lined');box.style.paddingTop=BAR_PAD+'px';
         for(const sp of r.spans){
@@ -4555,7 +4569,16 @@ function renderSidebar(){
           const d=document.createElement('span');d.className='d';d.textContent=fmtNice(sp.s)+'–'+fmtNice(sp.e);
           a.appendChild(n);a.appendChild(d);box.appendChild(a);
         }
-        row.appendChild(box);frag.appendChild(row);continue;
+        row.appendChild(box);
+        if(r.more){ /* item 120: the caret under the lane opens the projects not running today */
+          const open=LANE_OPEN.has(r.key),b=document.createElement('button');
+          b.type='button';b.className='sb-more'+(open?' open':'');b.setAttribute('aria-expanded',open?'true':'false');
+          b.innerHTML=ICO.chev+'<span>'+(open?'Show less':r.more+' more')+'</span>';
+          b.title=open?'Show only the projects running today':'Show the '+r.more+' project'+(r.more>1?'s':'')+' not running today';
+          b.addEventListener('click',ev=>{ev.stopPropagation();if(open)LANE_OPEN.delete(r.key);else LANE_OPEN.add(r.key);render();});
+          row.appendChild(b);
+        }
+        frag.appendChild(row);continue;
       }
       const t0=fmtDate(today());
       /* v1.6.1: wrapped assignments (ended before today) leave the summary — the
@@ -4624,7 +4647,7 @@ function renderGantt(){
           const t=taskById(r.taskId);
           openTaskModal(null,{projectId:r.projectId,department:t.department,assignee:t.assignee,start:cd});
         }else{
-          const sp=r.spans&&r.spans[Math.floor((ev.clientY-canvas.getBoundingClientRect().top-r.top-BAR_PAD+LANE_G/2)/(BAR_H+LANE_G))]; /* item 107: the line clicked presets its project */
+          const sp=r.spans&&r.spans[Math.floor((ev.clientY-canvas.getBoundingClientRect().top-r.top-BAR_PAD+LANE_G/2)/(BAR_H+LANE_G))]; /* item 119: the line clicked presets its project */
           openTaskModal(null,{projectId:r.projectId||(sp&&sp.pid),department:r.dept,assignee:r.assignee,start:cd}); /* item 106: a dashboard row presets its project */
         }
       });
@@ -4704,7 +4727,7 @@ function renderGantt(){
       const t=taskById(r.taskId);
       if(t)barFrag.appendChild(recBar(r,makeTaskBar(t,r,0,'dept'),parseDate(t.startDate),parseDate(t.endDate)));
     }else if(r.kind==='deptLane'){
-      if(r.spans)r.spans.forEach((sp,i)=>barFrag.appendChild(recBar(r,makeSpanBar(sp,r,i),parseDate(sp.s),parseDate(sp.e)))); /* item 107 */
+      if(r.spans)r.spans.forEach((sp,i)=>barFrag.appendChild(recBar(r,makeSpanBar(sp,r,i),parseDate(sp.s),parseDate(sp.e)))); /* item 119 */
       else for(const t of r.tasks)barFrag.appendChild(recBar(r,makeTaskBar(t,r,r.laneMap.get(t.id)||0,'proj'),parseDate(t.startDate),parseDate(t.endDate)));
       /* Out-of-office bars in people lanes */
       if(deptById(r.dept)?.roster&&personByName(r.assignee)){
@@ -4994,7 +5017,7 @@ function makeSummaryBar(p,s,e,row){
   return bar;
 }
 
-/* Item 107: one project's assignment in a Departments lane — its name (and a cost code the name
+/* Item 119: one project's assignment in a Departments lane — its name (and a cost code the name
    doesn't carry), coloured as its phases are; a click opens the project. */
 function makeSpanBar(sp,row,lane){
   const DW_=dw(),p=projById(sp.pid),s=parseDate(sp.s),e=parseDate(sp.e);
@@ -6760,7 +6783,7 @@ function prGanttInto(body,prow,sideW,timeW){
       const t=taskById(r.taskId);
       if(t&&on(parseDate(t.startDate),parseDate(t.endDate))){const b=makeTaskBar(t,r,0,'dept');if(!prTaskOK(t))b.classList.add('dim');cv.appendChild(b);}
     }else if(r.kind==='deptLane'){
-      if(r.spans)r.spans.forEach((sp,i)=>{if(on(parseDate(sp.s),parseDate(sp.e)))cv.appendChild(makeSpanBar(sp,r,i));}); /* item 107 */
+      if(r.spans)r.spans.forEach((sp,i)=>{if(on(parseDate(sp.s),parseDate(sp.e)))cv.appendChild(makeSpanBar(sp,r,i));}); /* item 119 */
       else for(const t of r.tasks)if(on(parseDate(t.startDate),parseDate(t.endDate))){const b=makeTaskBar(t,r,r.laneMap.get(t.id)||0,'proj');if(!prTaskOK(t))b.classList.add('dim');cv.appendChild(b);}
     }
   }
@@ -12549,6 +12572,8 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.55.5",d:"Dec 1, 2026",n:["On the Departments view, each person's row shows only the projects running today. A \"more\" arrow under the row shows the rest for that person, and \"Show less\" hides them again.",
+   "My Dashboard no longer shows projects whose phases have all ended."]},
  {v:"v1.55.4",d:"Dec 1, 2026",n:["On the Departments view, each person's row gives every project its own line with one bar for their whole assignment on it, instead of a bar for every phase. A project's phases and milestones stay on its project page.",
    "The list beside each person names one project per line, level with its bar, with its dates. Finished projects sink to the bottom instead of dropping off.",
    "On the Departments view, clicking a project's bar opens the project, and clicking an empty spot on a line starts a New Phase on that line's project.",

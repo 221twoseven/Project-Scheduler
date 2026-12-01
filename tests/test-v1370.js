@@ -46,8 +46,8 @@ function main(){
     ?E("prBuild('timeline',fmtDate(TL_S),fmtDate(TL_E)).map(p=>p.querySelector('.pr-side').textContent).join(' ')")
     :E('buildPrintSheet(fmtDate(TL_S),fmtDate(TL_E)).textContent');
   ok('print follows the same rows', /Hermes Windows/.test(print())&&!/Aster Lobby/.test(print()));
-  E("document.getElementById('btn-lens-dept').click()");
-  ok('the Departments lens hides its projects too', !q('#gantt-canvas .job-bar[data-pid="p2"]')&&!!q('#gantt-canvas .job-bar[data-pid="p1"]')); /* v1.65.0 (item 107): a project bar, not its phases */
+  E("document.getElementById('btn-lens-dept').click();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
+  ok('the Departments lens hides its projects too', !q('#gantt-canvas .job-bar[data-pid="p2"]')&&!!q('#gantt-canvas .job-bar[data-pid="p1"]')); /* v1.65.0 (item 119): a project bar, not its phases */
   E("document.getElementById('btn-lens-proj').click()");
 
   sec('R2 — Active / Completed / All brings them back, and the choice sticks');

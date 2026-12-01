@@ -76,7 +76,7 @@ setTimeout(()=>{
        chip('Pp1')&&chip('Pp1').style.left==='794px',chip('Pp1')&&chip('Pp1').style.left);
 
     sec('two-chip row — a dept lane straddling both viewport edges (T6)');
-    E("LENS='dept';render();");
+    E("LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
     const key=E("(ROWS.find(r=>r.kind==='deptLane'&&r._bars&&r._bars.length>1)||{}).key");
     ok('one dept lane holds both bars',!!key,key);
     const bs=JSON.parse(E("JSON.stringify(ROWS.find(r=>r.key==='"+key+"')._bars.map(b=>({x1:b.x1,x2:b.x2})))"))

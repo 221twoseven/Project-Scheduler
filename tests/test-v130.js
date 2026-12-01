@@ -55,7 +55,7 @@ setTimeout(()=>{
      asns.map(a=>a.textContent).join(' | '));
 
   sec('obj 5 — dept-lens phase click navigates to the project page');
-  const bar=q('#gantt-canvas .job-bar.proj-span[data-pid="p1"]'); /* v1.65.0 (item 107): the lens draws the project, not its phases */
+  const bar=q('#gantt-canvas .job-bar.proj-span[data-pid="p1"]'); /* v1.65.0 (item 119): the lens draws the project, not its phases */
   ok('a project bar renders in the dept lens', !!bar);
   click(bar);
   ok('the click routed to the project edit page', win.location.hash.indexOf('#/project/p1')===0,
