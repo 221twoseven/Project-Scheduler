@@ -7,6 +7,15 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **121. Departments rows: the caret and time off on lines of their own** (owner,
+      2026-12-01: "the expand button is overlapping other text" · "time off bars are also
+      conflicting"). Shipped v1.65.2 (PR #250, 2026-12-01); the hotfix to `main` is v1.55.6.
+      - *The change:* the caret is a third line under the person's name and department, and a
+        row with one is that line taller. A person's current and coming time off takes its own
+        line under their projects, one bar high, instead of a block behind the whole row.
+      - *Left as is (2026-12-01):* time off that has ended no longer shows on the Departments
+        view; My Dashboard still draws time off across each project row.
+
 - [x] **120. Departments rows show today's projects; My Dashboard drops ended ones** (owner,
       2026-12-01: "Home page gaant now has a lot of empty space because finished projects
       … fill up the per person row height. each person's row should be collapsed by default
