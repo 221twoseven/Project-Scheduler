@@ -36,7 +36,7 @@ const DATES=/^[A-Z][a-z]{2} \d+–[A-Z][a-z]{2} \d+$/;
 
 setTimeout(()=>{
   sec('Departments lens — R1 / R2 / Q1 / Q2 / custom label');
-  E("LENS='dept';render()");
+  E("LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
   const he=find('Milo',LONG);
   ok('R1: the coded line reads "HE276" and the dates — no project name, no client', !!he&&he.querySelector('.n').textContent==='HE276'&&DATES.test(he.querySelector('.d').textContent)&&he.textContent.indexOf('Frozen')<0&&he.textContent.indexOf('VCA')<0, he&&he.textContent);
   ok('R2: the code takes the dates\' mono type, by its token, so it fits whole', !!he&&he.querySelector('.n').classList.contains('code')&&/\.sb-asn \.n\.code\{font-family:var\(--mono\)/.test(src));

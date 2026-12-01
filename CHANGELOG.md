@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.65.1 — Dec 1, 2026
+- On the Departments view, each person's row shows only the projects running today. A "more" arrow under the row shows the rest for that person, and "Show less" hides them again.
+- My Dashboard no longer shows projects whose phases have all ended.
+
 ## v1.65.0 — Dec 1, 2026
 - On the Departments view, each person's row gives every project its own line with one bar for their whole assignment on it, instead of a bar for every phase. A project's phases and milestones stay on its project page.
 - The list beside each person names one project per line, level with its bar, with its dates. Finished projects sink to the bottom instead of dropping off.

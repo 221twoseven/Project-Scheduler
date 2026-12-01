@@ -49,6 +49,7 @@ const qa=s=>[...doc.querySelectorAll(s)];
 
 setTimeout(()=>{
   E("SHOW_STATUS=doneStatuses('all');LENS='dept';render()");
+  E("LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render()"); /* v1.65.1 (item 120): every lane opened, so the whole layout is in view */
   const lane=who=>E("(()=>{const r=ROWS.find(r=>r.kind==='deptLane'&&r.assignee==='"+who+"'&&r.dept==='fab');return r&&{key:r.key,top:r.top,lanes:r.lanes,spans:r.spans.map(s=>({pid:s.pid,s:s.s,e:s.e}))};})()");
   const milo=lane('Milo');
 

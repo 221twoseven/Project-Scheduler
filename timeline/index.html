@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.65.0">
+<link rel="stylesheet" href="../common/common.css?v=1.65.1">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -311,6 +311,11 @@ body.compact .sb-chip{line-height:1.2;padding:.5px 6px}
 .sb-asns{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;overflow:hidden;min-width:0;max-width:58%;text-align:right;padding-right:8px} /* v1.6.1: breathing room against the sidebar edge */
 .sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 119: one line per project, level with its bar */
 .sb-asns.lined .sb-asn{align-items:center;flex-shrink:0}
+.sb-row.lane-row{position:relative}
+.sb-more{position:absolute;left:20px;bottom:1px;display:flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:none;border-radius:4px;background:none;font:inherit;font-size:var(--fs-fine);color:#5E7292;cursor:pointer;line-height:1.2} /* item 120 */
+.sb-more:hover{background:#E6ECF4;color:#33415A}
+.sb-more .ico-s{width:11px;height:11px;transform:rotate(90deg)}
+.sb-more.open .ico-s{transform:rotate(-90deg)}
 .sb-asn{display:flex;gap:5px;align-items:baseline;max-width:100%;font-size:var(--fs-fine);color:#5E7292;white-space:nowrap;line-height:1.25}
 .sb-asn .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sb-asn .d{font-family:var(--mono);color:#93A2B8;flex-shrink:0;letter-spacing:.02em}
@@ -1818,10 +1823,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.0"></script>
+<script src="../common/common.js?v=1.65.1"></script>
 <script>
 'use strict';
-const APP_VER='1.65.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.65.1'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -2152,6 +2157,7 @@ let TL_S, TL_E;
 let ROWS=[], TOTAL_H=0;
 let EXPANDED=new Set();       // expanded projects (project lens)
 let COLLAPSED=new Set();      // collapsed sections (dept lens)
+let LANE_OPEN=new Set();      // item 120: Departments lanes opened past today's projects
 let GRP_COLLAPSED={};         // collapsed group headers (project lens), keyed by group mode
 let DRAG=null, SUPPRESS_CLICK=false, DATE_LOCK=false;
 let EDIT_TASK_ID=null, TM_NODES=[];
@@ -3385,7 +3391,10 @@ function dashProjectLanes(sec,lanes){
   for(const r of lanes)for(const t of r.tasks){const h=byId.get(t.id);if(!h||(h.__ghost&&!t.__ghost)){byId.set(t.id,t);deptOf.set(t.id,r.dept);}}
   const byProj=new Map();
   for(const t of byId.values()){if(!byProj.has(t.projectId))byProj.set(t.projectId,[]);byProj.get(t.projectId).push(t);}
-  return liveFirst([...byProj]).map(([pid,ts])=>{
+  /* item 120: a project whose phases have all ended leaves the dashboard, unless the switch asks
+     for Completed work */
+  const t0=fmtDate(today()),past=doneMode()!=='completed';
+  return liveFirst([...byProj].filter(([,ts])=>!past||ts.some(t=>t.endDate>=t0))).map(([pid,ts])=>{
     const la=laneAssign(ts),p=projById(pid);
     return {kind:'deptLane',key:'L'+sec.id+'|P'+pid,secId:sec.id,dept:deptOf.get((ts.find(t=>!t.__ghost)||ts[0]).id),assignee:PERSON,projectId:pid,
       label:p?p.name:'—',tasks:ts,laneMap:la.map,lanes:la.count};
@@ -3404,8 +3413,13 @@ function liveFirst(pairs){
 function deptProjSpans(lane){
   const byProj=new Map();
   for(const t of lane.tasks){if(!byProj.has(t.projectId))byProj.set(t.projectId,[]);byProj.get(t.projectId).push(t);}
-  lane.spans=liveFirst([...byProj]).map(([pid,ts])=>({pid,ts,
+  const all=liveFirst([...byProj]).map(([pid,ts])=>({pid,ts,
     s:ts.map(t=>t.startDate).sort()[0],e:ts.map(t=>t.endDate).sort().pop()}));
+  /* Item 120 (owner, 2026-12-01): a lane shows only the projects running today until its caret
+     opens it; the caret hides again what it opened. */
+  const t0=fmtDate(today()),now=all.filter(sp=>sp.s<=t0&&sp.e>=t0);
+  lane.more=all.length-now.length;
+  lane.spans=lane.more&&LANE_OPEN.has(lane.key)?all:now;
   lane.lanes=lane.spans.length||1;
   return lane;
 }
@@ -3938,7 +3952,16 @@ function renderSidebar(){
           const d=document.createElement('span');d.className='d';d.textContent=fmtNice(sp.s)+'–'+fmtNice(sp.e);
           a.appendChild(n);a.appendChild(d);box.appendChild(a);
         }
-        row.appendChild(box);frag.appendChild(row);continue;
+        row.appendChild(box);
+        if(r.more){ /* item 120: the caret under the lane opens the projects not running today */
+          const open=LANE_OPEN.has(r.key),b=document.createElement('button');
+          b.type='button';b.className='sb-more'+(open?' open':'');b.setAttribute('aria-expanded',open?'true':'false');
+          b.innerHTML=ICO.chev+'<span>'+(open?'Show less':r.more+' more')+'</span>';
+          b.title=open?'Show only the projects running today':'Show the '+r.more+' project'+(r.more>1?'s':'')+' not running today';
+          b.addEventListener('click',ev=>{ev.stopPropagation();if(open)LANE_OPEN.delete(r.key);else LANE_OPEN.add(r.key);render();});
+          row.appendChild(b);
+        }
+        frag.appendChild(row);continue;
       }
       const t0=fmtDate(today());
       /* v1.6.1: wrapped assignments (ended before today) leave the summary — the
@@ -11178,6 +11201,8 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.65.1",d:"Dec 1, 2026",n:["On the Departments view, each person's row shows only the projects running today. A \"more\" arrow under the row shows the rest for that person, and \"Show less\" hides them again.",
+   "My Dashboard no longer shows projects whose phases have all ended."]},
  {v:"v1.65.0",d:"Dec 1, 2026",n:["On the Departments view, each person's row gives every project its own line with one bar for their whole assignment on it, instead of a bar for every phase. A project's phases and milestones stay on its project page.",
    "The list beside each person names one project per line, level with its bar, with its dates. Finished projects sink to the bottom instead of dropping off.",
    "On the Departments view, clicking a project's bar opens the project, and clicking an empty spot on a line starts a New Phase on that line's project."]},

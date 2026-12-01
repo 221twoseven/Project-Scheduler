@@ -7,6 +7,22 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **120. Departments rows show today's projects; My Dashboard drops ended ones** (owner,
+      2026-12-01: "Home page gaant now has a lot of empty space because finished projects
+      … fill up the per person row height. each person's row should be collapsed by default
+      to show only the current projects (projects whose dates include 'today'). expanding
+      could work per person with a carat at the bottom of each persons row" · "dashboard also
+      includes projects in the past, and it should not"). Shipped v1.65.1 (PR #PRNUM,
+      2026-12-01); the hotfix to `main` is v1.55.5.
+      - *The change:* a Departments lane shows only the projects whose dates include today. A
+        caret under the person's name reads "N more" and opens that lane alone ("Show less"
+        closes it); a lane with nothing hidden has no caret, and a person with nothing running
+        today keeps one empty line. My Dashboard leaves out a project whose phases have all
+        ended; upcoming ones stay.
+      - *Left as is (2026-12-01):* an opened lane closes again on reload; a search or spotlight
+        doesn't open lanes, so a project not running today stays hidden until its lane is
+        opened.
+
 - [x] **119. One bar per project per person on the Departments view** (owner, 2026-12-01:
       "homepage gantt with all people visible does not need subtasks, only overall project
       assignments … A single row per project for each person is enough, but different

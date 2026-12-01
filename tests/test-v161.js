@@ -65,7 +65,7 @@ function main(){
   E("GROUP_BY=null;render()");
 
   sec('item 6 — lane summaries drop wrapped assignments');
-  E("LENS='dept';render()");
+  E("LENS='dept';render();LANE_OPEN=new Set(ROWS.filter(r=>r.more).map(r=>r.key));render();"); /* v1.65.1 (item 120): lanes open, so projects not running today show */
   const lane=qa('.sb-row.lane-row').find(r=>{
     const n=r.querySelector('.sb-2l .sb-name');return n&&n.textContent==='Milo';});
   const asns=lane?[...lane.querySelectorAll('.sb-asns .sb-asn')].map(a=>a.textContent):[];

@@ -68,7 +68,7 @@ setTimeout(()=>{
      E("JSON.stringify(ROWS.filter(r=>r.kind==='projTask').map(r=>r.taskId))"));
 
   sec('Departments lens: only the person’s lanes, empty sections drop');
-  E("LENS='dept';PERSON='Milo';render();");
+  E("ST.tasks.forEach(t=>{if(t.endDate<fmtDate(today()))t.endDate=fmtDate(addDays(today(),30));});LENS='dept';PERSON='Milo';render();"); /* v1.65.1 (item 120): the dashboard drops ended projects, so the seed's phases run through today */
   ok('lanes exist and every lane is Milo’s (or a non-person lane holding his bars)',
      E("ROWS.some(r=>r.kind==='deptLane')")&&
      E("ROWS.filter(r=>r.kind==='deptLane').every(r=>r.assignee==='Milo'||!personByName(r.assignee))"));
