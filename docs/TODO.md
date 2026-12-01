@@ -23,7 +23,9 @@ As of 2026-11-30:
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **The next release is the launch:** the People app, the Office app (formerly Clients) and the Systems page
   go live together, complete and polished (owner, 2026-11-18). Nothing goes to `main` until
-  then, however long the polish takes. The repository is renamed to `Systems` just before.
+  then, however long the polish takes. The repository is renamed to `Systems` the same
+  evening, and the release is **v2.0.0** (owner, 2026-12-01: the rename is "a signifier of
+  the v2 significance"; Decisions.md, "What v2.0.0 means").
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
   `main`'s deploy workflow lists `clients/` but not `office/` or `people/` (found 2026-11-19),
   so a push to `main` takes `/preview/office/` and `/preview/people/` offline until the next
@@ -33,10 +35,21 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Now — the launch, in order
 
-1. **Rename the repository to `Systems`**, just before the release: you add the new
+1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
+   - Polish Claude builds: availability colours easy to read (item 107); "No matches"
+     says what you searched for (item 108); the people count follows the filters (item
+     109); "Loading…" in Office (item 110); Back and Reload keep what you had open (item
+     111); sortable columns in People (item 112); a person's projects, listed (item 113);
+     Undo in Office (item 114); People and Office on a phone (item 115).
+   - Your answers first: the Systems page's tile wording (item 116); where "Get help or
+     request access" goes (item 117); what non-admins see on the Office tile (item 118).
+   - Your decisions: whether employment status and permission badges stay visible to
+     everyone in People (item 26); whether client contacts come before the launch (item
+     105).
+2. **Rename the repository to `Systems`**, just before the release: you add the new
    sign-in addresses, then rename; Claude updates every reference. (item 88)
-2. **Release the launch** to `main`.
-3. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
+3. **Release the launch** to `main`, as v2.0.0.
+4. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
    (item 91)
 
 ## Waiting on someone
@@ -63,8 +76,7 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- Nothing as of 2026-11-30: the launch waits on you (above), and the Azure test waits on
-  its sequencing (item 51).
+- The launch polish, items 107 to 115 (in "Now", above), smallest first.
 
 ## Later — waits on other work
 
@@ -112,6 +124,78 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## The launch
+
+- [ ] **107. People: availability colours easy to read.**
+      The teal and amber availability text is about 3:1 and 3.6:1 against the page; the
+      style guide asks for 4.5:1. Darker shades of the same colours. Small.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **108. "No matches" says what you searched for, with a Clear button,**
+      in People and Office (style guide §6, §8). Today they say only "No matches." or "No
+      matching clients." Small.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **109. People: the "N people" count follows the search and filters.**
+      Today it always shows the whole roster. Small.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **110. Office: "Loading…" while the page loads.**
+      Today the page stays blank and only the sync pill says loading. Small.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **111. People and Office: Back and Reload keep what you had open.**
+      Each person and client gets its own link, so coming back from Timeline, pressing
+      Back or reloading reopens the same record. Small to medium.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **112. People: sortable column headers that show the direction.**
+      Today the list is always A to Z (style guide §6). Small to medium.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **113. People: a person's projects, listed.**
+      Today a person shows only "On N phases across M projects". List the projects they
+      are assigned to, each linking to the project in Timeline. *Projects only* (owner,
+      2026-12-01): no list of phases, tasks or milestones. Medium.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **114. Office: Undo after saving or removing.**
+      For a client and a past project, as Timeline offers (style guide §8). Today a
+      "saved" message has no Undo. Medium.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **115. People and Office on a phone.**
+      Office: the list, then the record with "Back to clients" (style guide §9). People:
+      fewer columns below 650px so the list fits without scrolling sideways. Medium.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **116. Systems page: full-sentence descriptions on the product tiles,**
+      as the wireframe has. The wording is shown to the owner before it is built. Small.
+      - *Waits on:* the owner's OK on the wording.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **117. Systems page: a "Get help or request access" link,**
+      as the wireframe's footer has. Small.
+      - *Waits on:* the owner: where it goes (for example, Timeline's Report a Bug or
+        Request a Feature form, or an email to the owner).
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [ ] **118. Systems page: what people who aren't admins see on the Office tile.**
+      Office is for admins; today its tile is an ordinary link that opens "Office is for
+      admins." The wireframe shows a locked tile with "Request access". Small.
+      - *Waits on:* the owner: a locked tile, or no tile.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
 
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately
       before the launch's promotion to `main`, so users get the new address with the new
@@ -348,6 +432,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         SharePoint protects whole lists (or single items), never single columns, so the
         fields have to be sorted into tiers before anything can be protected.
       - *Output:* a field map, with one owner per field.
+      - *Before the launch (2026-12-01):* People shows every person's employment status and
+        permission badges to everyone; the People wireframe keeps employment details in a
+        restricted section. The owner decides whether they stay visible at the launch.
       - *Proposed tiers:* **public roster** — what pickers, lanes and dashboards need:
         name, nickname, departments, title, availability, weekly schedule, driver.
         **Restricted personnel record** — work phone and email (?), employment status,
@@ -448,6 +535,8 @@ Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines 
       shape, ruling 3). ⚠ a new list or columns, from an exact spec once the owner picks the
       fields. Contact details in examples and tests use reserved domains only.
       - *Waits on:* the launch; the owner's field picks.
+      - *Before or after the launch? (2026-12-01):* without contacts a client's record is a
+        name, an alias and its projects. The owner decides whether this comes first.
       [`Office-Reconciliation.md` §3, item C]
 
 - [ ] **45. Job lead and forecast in Office.** Cycle step 1 (Phase 8).

@@ -96,10 +96,9 @@ start. It already exists, as Office's first part (item 86, renamed by item 94).
    that. (The principle holds on any platform: protection is enforced below the UI. If
    the data-platform decision moves the registries behind an API, the enforcement is the API's server-side
    authorization instead of each user's token; see the permissions decision.)
-5. **v2.0.0 = Timeline running on the shared registries** — the first `ShopTimeline_*`
-   master retired in favour of a shared one. That is the breaking change the major number
-   exists for. The portal and the other products arrive as v2.x/v3, each its own client of
-   the same registries, each with its own version.
+5. **Then Timeline runs on the shared registries** — the first `ShopTimeline_*` master
+   retired in favour of a shared one, as v2.x. v2.0.0 itself is the Systems launch (ruled
+   2026-12-01, "What v2.0.0 means").
 
 **Where the open work lands** (product → items and this file decisions):
 
@@ -126,7 +125,7 @@ Three phases. Phase 7 is the one running now.
 | Phase | Versions | Goal | Done when |
 |---|---|---|---|
 | **7 — Pilot readiness** (now) | v1.24 → v1.3x | Get Timeline ready for the pilot: the brief's P0 app fixes, checks of what already exists, the outside-the-app controls handed to their owners, and the this file design decisions taken. Closeout moved to Office in Phase 9 (owner, 2026-09-29) | Pilot users create and update jobs without missing workers, lost edits or misleading dates, and at least one duplicate-entry step is named for removal [brief §9, §10.1] |
-| **8 — Shared registries and Office** | v2.0.0, then a minor version per registry (Office and People have versions of their own) | Move the data onto shared registries (lists or tables, the data-platform decision) with stable IDs: Clients, Projects, Cost Codes. Point Timeline at them, store assignments by person ID, and turn departments and shop closures into lists instead of code. Build **Office**, the next new product (owner, 2026-09-29), in project-cycle order ("What we're building"): job lead / forecast, estimate, job creation with cost codes and the QuickBooks / TCP hand-off (items 45, 44, 42, 43). Then **People** (cycle step 4: items 26, 27) | A `ShopTimeline_*` list is retired in favour of a shared registry with no data lost; two people asking for a cost code at the same moment can't get the same one; the cost-code workbook is frozen read-only; a job exists in Office before Timeline schedules it [brief §6, §8, §9 P1] |
+| **8 — Shared registries and Office** | v2.x after the Systems launch (v2.0.0), a minor version per registry (Office and People have versions of their own) | Move the data onto shared registries (lists or tables, the data-platform decision) with stable IDs: Clients, Projects, Cost Codes. Point Timeline at them, store assignments by person ID, and turn departments and shop closures into lists instead of code. Build **Office**, the next new product (owner, 2026-09-29), in project-cycle order ("What we're building"): job lead / forecast, estimate, job creation with cost codes and the QuickBooks / TCP hand-off (items 45, 44, 42, 43). Then **People** (cycle step 4: items 26, 27) | A `ShopTimeline_*` list is retired in favour of a shared registry with no data lost; two people asking for a cost code at the same moment can't get the same one; the cost-code workbook is frozen read-only; a job exists in Office before Timeline schedules it [brief §6, §8, §9 P1] |
 | **9 — Systems: the portal and the products** | v2.x → v3 | The Systems portal at `/` (shipped early: v1.56.0, item 49); Clients as its own product (Office and People arrived in Phase 8); Office's closeout screen (item 11), the last step of the cycle; Timeline moved to `/timeline/` (also v1.56.0); one shared code module and design language, with each product keeping its own identity; permission sets per audience | Each audience (PM, HR, Accounting, Purchasing, Operations, Management) has its own product over the same records; records are created and deleted only in the product that owns them; nothing is typed in twice; a finished job can't slip through without its balance invoice [vision; brief §8.4–8.5, §9 P2–P3] |
 
 ## Open questions
@@ -295,12 +294,6 @@ leads and estimates are built only on the chosen platform ("What we're building"
 shape). Item 44's scope answer still settles how much of Office that is.
 [owner and the backup maintainer 2026-10-08; `docs/Architecture-Review-Backend.md`]
 
-### What v2.0.0 means (was D7)
-
-*Open.* The options: "What we're building" point 5 (Timeline running on the
-shared registries), the retired "app as master", or "the pilot release". *Recommend:*
-"What we're building" point 5.
-
 ### Worker types (employee, freelance and so on) (was D9)
 
 *Open.* The app has a Freelance flag (`1` or empty).
@@ -388,6 +381,17 @@ Owner ruling 2026-09-02: after rollout, once real use proves the need. The brief
 and no TV redesign in the pilot.
 
 ## Decided
+
+### What v2.0.0 means (was D7)
+
+*Ruled 2026-12-01 (owner): v2.0.0 is the Systems launch.* The People app, the Office app
+and the Systems page go to production together, complete, with the repository renamed to
+`Systems` the same evening (item 88): "the name change should be a part of that, and can
+be a signifier of the v2 significance." The first number moves because the launch breaks
+things people rely on: the address, Timeline's People and Clients pages, the home page.
+The shared registries ("What we're building" point 5, the earlier recommendation) arrive
+later as v2.x. Until the launch, development keeps v1.x numbers; the launch release is
+numbered v2.0.0 when it is cut.
 
 ### Who can see what: the permission model (was D3)
 
