@@ -122,10 +122,12 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       soon; the rename doesn't wait for it. The app needs no change: it loads its shared
       files by relative paths, and its sign-in return address is the page's own. Saved
       browser settings survive (the site stays `221twoseven.github.io`).
-      - *The owner, before the rename:* add the SPA redirect URIs for the new paths:
-        `/Systems/`, `/Systems/timeline/`, `/Systems/clients/`, `/Systems/people/`, and the
-        same four under `/Systems/preview/`. Keep the `/Project-Scheduler/…` ones until the
-        new address has run on production for a working day.
+      - *The owner, before the rename:* add the SPA redirect URIs for the new paths, one
+        per product that signs in: `/Systems/timeline/`, `/Systems/office/`,
+        `/Systems/people/`, and the same three under `/Systems/preview/` (corrected
+        2026-11-30: Clients is now Office, and the Systems page never signs in). Keep the
+        `/Project-Scheduler/…` ones until the new address has run on production for a
+        working day.
       - *The owner:* rename it (Settings ▸ General ▸ Repository name). The tracker
         `Project-Scheduler-issues` keeps its name unless the owner says otherwise.
       - *Old addresses:* GitHub forwards the repository's web and git links after a
