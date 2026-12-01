@@ -58,7 +58,7 @@ setTimeout(()=>{
      parseInt(q('#main').style.top,10)>=parseInt(q('#dash-bar').style.top||'0',10));
 
   sec('flat rows: collapsed sections still show every assigned phase');
-  E("COLLAPSED.add('fab');COLLAPSED.add('td');render();");
+  E("ST.tasks.forEach(t=>{if(t.endDate<fmtDate(today()))t.endDate=fmtDate(addDays(today(),30));});COLLAPSED.add('fab');COLLAPSED.add('td');render();"); /* v1.65.1 (item 120): the dashboard drops ended projects, so the seed's phases run through today */
   ok('lanes render despite collapsed sections',
      E("ROWS.filter(r=>r.kind!=='deptHead'&&r.kind!=='groupHead').length")>=2,
      E("JSON.stringify(ROWS.map(r=>r.kind))"));
