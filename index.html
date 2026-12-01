@@ -335,8 +335,7 @@ body.compact .sb-chip{line-height:1.2;padding:.5px 6px}
 .sb-asns{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;overflow:hidden;min-width:0;max-width:58%;text-align:right;padding-right:8px} /* v1.6.1: breathing room against the sidebar edge */
 .sb-asns.lined{align-self:stretch;justify-content:flex-start;gap:0} /* item 119: one line per project, level with its bar */
 .sb-asns.lined .sb-asn{align-items:center;flex-shrink:0}
-.sb-row.lane-row{position:relative}
-.sb-more{position:absolute;left:20px;bottom:1px;display:flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:none;border-radius:4px;background:none;font:inherit;font-size:var(--fs-fine);color:#5E7292;cursor:pointer;line-height:1.2} /* item 120 */
+.sb-more{align-self:flex-start;margin:1px 0 0 -4px;display:flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:none;border-radius:4px;background:none;font:inherit;font-size:var(--fs-fine);color:#5E7292;cursor:pointer;line-height:1.2} /* item 120 */
 .sb-more:hover{background:#E6ECF4;color:#33415A}
 .sb-more .ico-s{width:11px;height:11px;transform:rotate(90deg)}
 .sb-more.open .ico-s{transform:rotate(-90deg)}
@@ -1894,7 +1893,7 @@ body.cd-route #dash-bar{display:none!important}
 <script src="msal-browser.min.js"></script>
 <script>
 'use strict';
-const APP_VER='1.55.5'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.55.6'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -2289,6 +2288,7 @@ let TL_S, TL_E;
 let ROWS=[], TOTAL_H=0;
 let EXPANDED=new Set();       // expanded projects (project lens)
 let COLLAPSED=new Set();      // collapsed sections (dept lens)
+const SB_MORE_H=16;          // item 121: the room a lane's caret line takes
 let LANE_OPEN=new Set();      // item 120: Departments lanes opened past today's projects
 let GRP_COLLAPSED={};         // collapsed group headers (project lens), keyed by group mode
 let DRAG=null, SUPPRESS_CLICK=false, DATE_LOCK=false;
@@ -4034,7 +4034,9 @@ function deptProjSpans(lane){
   const t0=fmtDate(today()),now=all.filter(sp=>sp.s<=t0&&sp.e>=t0);
   lane.more=all.length-now.length;
   lane.spans=lane.more&&LANE_OPEN.has(lane.key)?all:now;
-  lane.lanes=lane.spans.length||1;
+  /* item 121: a person's current and coming time off takes a line of its own, under the projects */
+  lane.ooo=deptById(lane.dept)?.roster&&personByName(lane.assignee)?oooFor(lane.assignee).filter(o=>o.start&&o.end&&o.end>=t0):[];
+  lane.lanes=lane.spans.length+(lane.ooo.length?1:0)||1;
   return lane;
 }
 
@@ -4155,7 +4157,8 @@ function buildRows(){
     }
   }
   let y=0;
-  for(const r of rows){r.height=(r.kind==='deptHead'||r.kind==='groupHead')?HEAD_H:rowH(r.lanes||1);r.top=y;y+=r.height;}
+  /* item 121: a lane with a caret gets a line of its own for it, under the name */
+  for(const r of rows){r.height=(r.kind==='deptHead'||r.kind==='groupHead')?HEAD_H:rowH(r.lanes||1)+(r.more?SB_MORE_H:0);r.top=y;y+=r.height;}
   return {rows,totalH:y};
 }
 function rowAtY(y){for(let i=ROWS.length-1;i>=0;i--)if(y>=ROWS[i].top)return ROWS[i];return ROWS[0];}
@@ -4576,7 +4579,7 @@ function renderSidebar(){
           b.innerHTML=ICO.chev+'<span>'+(open?'Show less':r.more+' more')+'</span>';
           b.title=open?'Show only the projects running today':'Show the '+r.more+' project'+(r.more>1?'s':'')+' not running today';
           b.addEventListener('click',ev=>{ev.stopPropagation();if(open)LANE_OPEN.delete(r.key);else LANE_OPEN.add(r.key);render();});
-          row.appendChild(b);
+          row.querySelector('.sb-2l').appendChild(b); /* item 121: a third line under name and department, never over them */
         }
         frag.appendChild(row);continue;
       }
@@ -4731,7 +4734,7 @@ function renderGantt(){
       else for(const t of r.tasks)barFrag.appendChild(recBar(r,makeTaskBar(t,r,r.laneMap.get(t.id)||0,'proj'),parseDate(t.startDate),parseDate(t.endDate)));
       /* Out-of-office bars in people lanes */
       if(deptById(r.dept)?.roster&&personByName(r.assignee)){
-        for(const o of oooFor(r.assignee)){
+        for(const o of (r.ooo||oooFor(r.assignee))){
           if(!o.start||!o.end)continue;
           const os=parseDate(o.start),oe=parseDate(o.end);
           if(oe<TL_S||os>TL_E)continue;
@@ -4739,7 +4742,8 @@ function renderGantt(){
           const x=d2x(os<TL_S?TL_S:os);
           b.style.left=x+'px';
           b.style.width=Math.max(DW_,(d2x(addDays((oe>TL_E?TL_E:oe),1))-x))+'px';
-          b.style.top=(r.top+4)+'px';b.style.height=(r.height-9)+'px';
+          if(r.ooo){b.style.top=(r.top+BAR_PAD+r.spans.length*(BAR_H+LANE_G))+'px';b.style.height=BAR_H+'px';} /* item 121: its own line */
+          else{b.style.top=(r.top+4)+'px';b.style.height=(r.height-9)+'px';}
           const lb=document.createElement('span');lb.className='ooo-lbl';const nt=oooNote(o);lb.textContent='OUT'+(nt?' · '+nt:'');b.appendChild(lb);
           b.title=r.assignee+' out of office '+fmtNice(o.start)+' → '+fmtNice(o.end)+(nt?' · '+nt:'');
           barFrag.appendChild(b);
@@ -12572,6 +12576,8 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.55.6",d:"Dec 1, 2026",n:["On the Departments view, the \"more\" arrow sits on its own line under the person's name instead of over their department.",
+   "A person's time off now has its own line under their projects instead of being drawn behind the project bars. Time off that has already ended no longer shows there."]},
  {v:"v1.55.5",d:"Dec 1, 2026",n:["On the Departments view, each person's row shows only the projects running today. A \"more\" arrow under the row shows the rest for that person, and \"Show less\" hides them again.",
    "My Dashboard no longer shows projects whose phases have all ended."]},
  {v:"v1.55.4",d:"Dec 1, 2026",n:["On the Departments view, each person's row gives every project its own line with one bar for their whole assignment on it, instead of a bar for every phase. A project's phases and milestones stay on its project page.",
