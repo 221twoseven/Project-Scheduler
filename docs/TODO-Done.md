@@ -7,6 +7,14 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **107. People: availability colours easy to read.** Shipped v1.65.4 (PR #257, 2026-12-01).
+      The teal and amber availability text is about 3:1 and 3.6:1 against the page; the
+      style guide asks for 4.5:1. Darker shades of the same colours. Small.
+      - *The change:* "Available" is `#11756F` and "Away until …" `#8F5E08`, both about 5:1
+        even on the selected row; "Not available" grey already passed.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
 - [x] **122. Departments time off drawn over the project bars** (owner, 2026-12-01: "time off
       shouldn't be on it's own line, but should be where it was previously, only superimposed on
       top of displayed phases/project bars instead of behind. the time off shading should also be

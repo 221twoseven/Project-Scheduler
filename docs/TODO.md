@@ -15,8 +15,8 @@ Kept elsewhere so this file stays short:
 ## Where we stand
 
 As of 2026-12-01:
-- **Live** (`main`, what users run): **v1.55.5**, Timeline only (hotfixes from `main`: items 96 to 98, 106, 119 and 120).
-- **Preview** (`development`, at `/preview/`): **v1.65.3**. The Systems page sits at the
+- **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
+- **Preview** (`development`, at `/preview/`): **v1.65.4**. The Systems page sits at the
   root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
@@ -36,8 +36,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 ## Now — the launch, in order
 
 1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - Polish Claude builds: availability colours easy to read (item 107); "No matches"
-     says what you searched for (item 108); the people count follows the filters (item
+   - Polish Claude builds: "No matches" says what you searched for (item 108); the people count follows the filters (item
      109); "Loading…" in Office (item 110); Back and Reload keep what you had open (item
      111); sortable columns in People (item 112); a person's projects, listed (item 113);
      Undo in Office (item 114); People and Office on a phone (item 115); "Get help or
@@ -77,7 +76,7 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- The launch polish, items 107 to 115 and 117 (in "Now", above), smallest first.
+- The launch polish, items 108 to 115 and 117 (in "Now", above), smallest first.
 
 ## Later — waits on other work
 
@@ -125,12 +124,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## The launch
-
-- [ ] **107. People: availability colours easy to read.**
-      The teal and amber availability text is about 3:1 and 3.6:1 against the page; the
-      style guide asks for 4.5:1. Darker shades of the same colours. Small.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
 
 - [ ] **108. "No matches" says what you searched for, with a Clear button,**
       in People and Office (style guide §6, §8). Today they say only "No matches." or "No

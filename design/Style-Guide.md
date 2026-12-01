@@ -145,7 +145,7 @@ names below are **proposed** (not in `:root` today — promoting them is a one-l
 | `--red` | `#CE4242` | Install/Shipping (`INSTALL_RED`), form errors, destructive hover |
 | `--mark-ev` | `#F7C948` | Milestone diamond fill |
 | `--mark-tk` | `#3B7FD6` | Note circle ring; `accent-color` on some checkboxes |
-| `--ok` | `#1AA59C` | Positive glyphs (✓ driver, auto-schedule, available) |
+| `--ok` | `#1AA59C` | Positive glyphs (✓ auto-schedule); People's availability text and driver ✓ use `#11756F` (v1.65.4) |
 | `--forecast` | `#6B7484` | `FORECAST_GREY` — penciled-in projects |
 
 ---
@@ -238,12 +238,12 @@ them outside the canvas selectors above): `#7488A3`, `#94A3B8`, `#A3B1C4`, `#B4C
 | Meaning | Values |
 |---|---|
 | **Accent** (one job: "this is the action / the selection") | `--acc #2F6FE4`, hover `--acc-deep #1D5AC9`; focus ring `2px var(--acc)` offset 2px (the inspector v1.62.1, the dialogs v1.62.3); the faint field focus halo is retired everywhere; checkbox `accent-color` is `var(--acc)` in modals and `#3B7FD6` in the inspector/People page |
-| **Warn / toggle-on** | `--warn #F0A814`; `.sb-chip.soon` `#FCEEC8` on `#8F5E08`; away `#B7791F`; pinned view `#B45309` |
+| **Warn / toggle-on** | `--warn #F0A814`; `.sb-chip.soon` `#FCEEC8` on `#8F5E08`; People away text `#8F5E08` (v1.65.4, 4.98:1 on the selected row); pinned view `#B45309` |
 | **Today** | `--late #DC2626` — the 2px line and TODAY pill only; header date `#C42B2B`; calendar today cell `#FFF3F3` with `inset 0 0 0 1.5px #CE4242` |
 | **Late** (sidebar chip) | `.sb-chip.late` `#FDE2E2` on `#B91C1C` |
 | **Stale** (sidebar chip, v1.48.0) | `.sb-chip.stale` `#EEF2F7` on `#475569`: a quiet nudge, not an alarm (no edits in `stale.days`, default 14) |
 | **Completed** (sidebar tag, v1.37.0) | `.cd-perm.done` `#E6E9EE` on `#5B6472` (4.9:1); the row's name drops to `--ts-muted`, never red, no strike-through |
-| **Positive** | `#1AA59C` (✓ glyphs, availability); `.md-tag` `#DCF3E6` on `#1A7F4E`; sync ok `#7BD8A0` |
+| **Positive** | `#1AA59C` (✓ glyphs); People availability text and driver ✓ `#11756F` (v1.65.4, 4.95:1 on the selected row); `.md-tag` `#DCF3E6` on `#1A7F4E`; sync ok `#7BD8A0` |
 | **Error text / invalid field** | `#CE4242` (text, `.ins-f input.err` border) |
 | **Destructive control** | `.btn-del` text `--ts-danger-text`, border `--ts-line`, hover fill `--ts-danger-bg` (v1.62.3); `.ins-btn.dngr` text `--ts-danger-text`, border `--ts-line`, hover fill `--ts-danger-bg` (v1.62.1); row × hover `#CE4242` or `#EF4444` |
 | **Forecast** | `#6B7484` everywhere a forecast project draws |
