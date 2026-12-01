@@ -9,7 +9,7 @@ release-by-release record.
 
 - [x] **121. Departments rows: the caret and time off on lines of their own** (owner,
       2026-12-01: "the expand button is overlapping other text" · "time off bars are also
-      conflicting"). Shipped v1.65.2 (PR #PRNUM, 2026-12-01); the hotfix to `main` is v1.55.6.
+      conflicting"). Shipped v1.65.2 (PR #250, 2026-12-01); the hotfix to `main` is v1.55.6.
       - *The change:* the caret is a third line under the person's name and department, and a
         row with one is that line taller. A person's current and coming time off takes its own
         line under their projects, one bar high, instead of a block behind the whole row.
