@@ -31,9 +31,9 @@ const tiles=[...pd.querySelectorAll('.app-grid > li > .app-link')];
    v1.61.0 (item 94): Clients became Office (owner, 2026-11-19; wording "Wording OK").
    v1.61.1 (item 99): Office before People (owner, 2026-11-19).
    v1.62.0 (item 87): People is its own app, so its card opens people/ ("Open People"). */
-const want=[['Timeline','Project schedules, phases and teams','Open Timeline','timeline/'],
-  ['Office','Clients and their projects','Open Office · admins only','office/'],
-  ['People','Staff, contact details and time off','Open People','people/']];
+const want=[['Timeline','Plan schedules, assignments and production.','Open Timeline','timeline/'],
+  ['Office','Find clients, their cost codes and their full project history.','Open Office · admins only','office/'],
+  ['People','Find colleagues, roles and availability.','Open People','people/']];
 const part=(t,c)=>t?txt(t.querySelector(c)):'';
 ok('three cards, in order', tiles.length===3&&want.every((w,i)=>part(tiles[i],'.app-name')===w[0]), tiles.map(t=>part(t,'.app-name')).join(','));
 want.forEach((w,i)=>ok(w[0]+' reads "'+w[1]+'" over "'+w[2]+'"',

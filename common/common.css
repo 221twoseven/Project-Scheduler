@@ -69,4 +69,7 @@ a.ts-apps-item:hover{background:var(--ts-selected)}
 /* The version in the header, beside the sync pill: Timeline's, and Office's and People's since
    v1.62.0 (item 101, owner 2026-11-19: "the way Timeline does"). */
 #tb-rev{font-family:var(--mono);font-size:var(--fs-fine,11px);letter-spacing:.04em;color:#8CA0BF;white-space:nowrap;user-select:none;margin-right:10px}
-@media (max-width:500px){.ts-top{gap:8px;padding:0 12px}.ts-brand{padding-right:10px}}
+@media (max-width:500px){.ts-top{gap:8px;padding:0 12px}.ts-brand{padding-right:10px}
+  /* item 115: a phone fits the header: no version, a smaller wordmark, a short sync pill (its title has the rest) */
+  #tb-rev{display:none}.ts-brand{font-size:11px;letter-spacing:.14em;white-space:nowrap;padding-right:8px}
+  #sync-pill{max-width:84px;overflow:hidden;text-overflow:ellipsis;padding:0 6px;display:inline-block;line-height:22px}}

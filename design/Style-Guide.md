@@ -895,6 +895,12 @@ radius, `--ts-selected` on hover), the current product ticked (`.cur`, 600, `ari
 unbuilt ones greyed (`.off`, `aria-disabled`), a note (`.ts-apps-note`, 11px muted) at the
 right. The list and the Systems page's cards say the same (`test-v1570`).
 
+**On a phone (v1.66.0, item 115).** Under 500px the header drops the version, the wordmark goes to
+11px at .14em and the sync pill stops at 84px with an ellipsis (its title has the full text).
+Office under 650px shows the client list, then the record with a **Back to clients** button
+(`#back`); People under 650px keeps Name, Title and Status and hides the column grips. The
+Systems page ends with a 12px **Get help or request access** link (`.help`, `--ts-link`).
+
 ```css
 .ts-top{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 20px;background:linear-gradient(var(--ts-header-start),var(--ts-header-end));color:var(--ts-header-text)}
 .ts-brand{font-family:'Brauer Neue',var(--sans);font-size:13px;font-weight:800;letter-spacing:.24em;color:#fff;text-decoration:none;padding:10px 18px 10px 0;border-right:1px solid var(--ts-header-line)}
