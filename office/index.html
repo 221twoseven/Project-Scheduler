@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.65.5">
+<link rel="stylesheet" href="../common/common.css?v=1.66.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -109,6 +109,9 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .modal p{color:var(--ts-muted);margin-bottom:16px}
 .modal .foot{justify-content:flex-end}
 @media (max-width:760px){main{padding:24px 16px 40px}.body{grid-template-columns:1fr}.head{flex-wrap:wrap}#who{display:none}.list{position:static;max-height:40vh}}
+/* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
+#back{display:none;margin-bottom:12px}
+@media (max-width:650px){.list{max-height:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
 </style>
 </head>
 <body>
@@ -136,12 +139,12 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.5"></script>
+<script src="../common/common.js?v=1.66.0"></script>
 <script>
-const APP_VER='1.65.5'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.66.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
-let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null;
+let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
 let GEN=0; /* bumped by every save: a refresh fetched before it must not put the old list back */
 let PROJ_OK=false; /* the projects were read: until then no count is shown, so none reads as "no projects" */
 let PAST=[],PAST_OK=false,PAST_RETRY=[],PAST_COLS=new Set(),VIEW=null; /* item 93: projects from before Timeline (no list, no add button); item 95: the optional columns the list has, and the past project whose details show */
@@ -290,11 +293,17 @@ function paintFrame(){
   M().innerHTML='<div class="head"><div class="grow"><h1>Clients</h1><p class="sub">The company\'s clients and their cost-code aliases.</p></div>'
     +'<button class="btn primary" id="add">+ Add client</button></div>'
     +'<input id="q" type="search" placeholder="Search clients or aliases…" aria-label="Search clients or aliases">'
+    +'<button class="btn" id="back">Back to clients</button>' /* item 115: phones only */
     +'<div class="body"><ul class="list" id="list" aria-label="Clients"></ul><section class="rec" id="rec" aria-live="polite"></section></div>';
   const q=document.getElementById('q');q.value=Q;
   q.addEventListener('input',()=>{Q=q.value;paintList();});
-  document.getElementById('add').addEventListener('click',()=>{
+  document.getElementById('back').addEventListener('click',()=>{
     if(!leaveEdit())return;
+    LISTVIEW=true;VIEW=null;paintRecord();
+    const cur=document.querySelector('#list .row[aria-current="true"]')||document.getElementById('q');cur.focus();
+  });
+  document.getElementById('add').addEventListener('click',()=>{
+    if(!leaveEdit())return;LISTVIEW=false;
     EDIT={name:'',alias:'',_new:true};VIEW=null;paintRecord();
     document.getElementById('ce-name').focus();
   });
@@ -320,7 +329,7 @@ function paintList(){
   if(clr)clr.addEventListener('click',()=>{Q='';const q=document.getElementById('q');q.value='';paintList();q.focus();});
   box.querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>{
     if(!leaveEdit())return;
-    SEL=b.dataset.name;EDIT=null;VIEW=null;paintList();paintRecord();}));
+    SEL=b.dataset.name;EDIT=null;VIEW=null;LISTVIEW=false;paintList();paintRecord();}));
 }
 /* item 111: the open client (and past project) is in the address, #/client/<id>[/past/<id>], so
    Reload, Back from Timeline and a shared link reopen it. The list item's ID, or the name before
@@ -341,11 +350,12 @@ function syncHash(){
 function followHash(){
   const r=route();if(r.sel===SEL&&r.view===VIEW)return;
   if(!leaveEdit()){syncHash();return;}
-  SEL=r.sel;VIEW=r.view;EDIT=null;paintList();paintRecord();
+  SEL=r.sel;VIEW=r.view;EDIT=null;LISTVIEW=false;paintList();paintRecord();
 }
 function paintRecord(){
   const el=document.getElementById('rec');
   syncHash();
+  M().classList.toggle('rec-open',!!(EDIT||(SEL&&!LISTVIEW))); /* item 115: what a phone shows */
   if(EDIT){paintEditor(el);return;}
   const c=CLIENTS.find(x=>x.name===SEL);
   if(!c){el.innerHTML='<div class="empty">Select a client to see its record.</div>';return;}
@@ -445,18 +455,26 @@ function savePast(){
   if(!name){toast('Give the project a name first.','err');return;}
   const row={spId:r.spId||'',clientId:r.clientId,name,code:(r.code||'').trim(),start:r.start||'',end:r.end||'',team:(r.team||'').trim(),
     desc:(r.desc||'').trim(),venue:(r.venue||'').trim(),folder:(r.folder||'').trim()};
-  EDIT=null;
+  EDIT=null;const prev=r._new?null:PAST.find(y=>y.spId===row.spId);
   if(r._new)writePast([...PAST,row],()=>store.create('past',pastToFields(row)).then(res=>{if(res&&res.id){row.spId=String(res.id);paint();}}));
   /* a retry sends the row as it is then (a later edit wins; a removed row is skipped) */
   else writePast(PAST.map(y=>y.spId===row.spId?row:y),()=>{const cur=PAST.find(y=>y.spId===row.spId);return cur?store.update('past',cur.spId,pastToFields(cur)):Promise.resolve();});
-  toast(name+' saved');
+  /* item 114: Undo puts the row back as it was, or removes a new one */
+  undoToast(name+' saved',()=>whenSaved(row,()=>{if(!leaveEdit())return;
+    if(prev){const back={...prev};writePast(PAST.map(y=>y.spId===back.spId?back:y),()=>{const cur=PAST.find(y=>y.spId===back.spId);return cur?store.update('past',cur.spId,pastToFields(cur)):Promise.resolve();});}
+    else if(row.spId){if(VIEW===row.spId)VIEW=null;writePast(PAST.filter(y=>y!==row),()=>store.remove('past',row.spId));}
+    else writePast(PAST.filter(y=>y!==row),()=>Promise.resolve());}));
 }
 function removePast(){
   const r=EDIT;if(!r||r._new)return;
   if(!confirm('Remove '+r._orig+' from '+r.client+'\'s history?'))return;
   EDIT=null;
+  const gone=PAST.find(y=>y.spId===r.spId);
   writePast(PAST.filter(y=>y.spId!==r.spId),()=>store.remove('past',r.spId));
-  toast(r._orig+' removed');
+  /* item 114: Undo adds it back as a new row */
+  undoToast(r._orig+' removed',()=>{if(!gone||!leaveEdit())return;
+    const row={...gone,spId:''};
+    writePast([...PAST,row],()=>store.create('past',pastToFields(row)).then(res=>{if(res&&res.id){row.spId=String(res.id);paint();}}));});
 }
 function paintEditor(el){
   const r=EDIT;
@@ -488,11 +506,22 @@ function saveEdit(){
   const orig=r._orig||null;
   if(CLIENTS.some(c=>c.name.trim().toLowerCase()===name.toLowerCase()&&c.name!==orig)){
     toast('Two clients share the name "'+name+'". Please make names unique.','err');return;}
-  const list=orig?CLIENTS.map(c=>c.name===orig?{...c,name,alias}:c):[...CLIENTS,{name,alias}];
+  const prev=orig&&CLIENTS.find(c=>c.name===orig),row=prev?{...prev,name,alias}:{name,alias};
+  const list=prev?CLIENTS.map(c=>c===prev?row:c):[...CLIENTS,row];
   EDIT=null;SEL=name;
   saveClients(list);
-  toast(name+' saved');
+  /* item 114: Undo puts the client back as it was, or takes a new one off the list */
+  undoToast(name+' saved',()=>whenSaved(row,()=>{if(!leaveEdit())return;
+    const at=c=>c===row||(row.spId&&c.spId===row.spId);
+    if(prev){SEL=prev.name;saveClients(CLIENTS.map(c=>at(c)?{...prev,spId:c.spId}:c));}
+    else{if(SEL===row.name)SEL=null;saveClients(CLIENTS.filter(c=>!at(c)));}}));
 }
+/* item 114: an Undo waits for the save it reverses to reach SharePoint, so a new row has its ID
+   (or the save has failed and the row never left the screen). */
+function whenSaved(row,fn){const go=()=>row.spId||!SAVING?fn():setTimeout(go,150);go();}
+/* item 114: one Undo toast at a time. The shared toast would fold a second one into "2 changes", but
+   each Office Undo reverses only its own save, so the newer toast replaces the older. */
+function undoToast(msg,fn){const p=document.querySelector("#toasts .toast:last-child");if(p&&p._undo)p.remove();toast(msg,null,fn);}
 function removeClient(){
   const r=EDIT;if(!r||r._new)return;
   const orig=r._orig,c=CLIENTS.find(x=>x.name===orig),n=c?projectsOf(c).length:0;
@@ -501,7 +530,15 @@ function removeClient(){
   if(!confirm(warn))return;
   EDIT=null;SEL=null;
   saveClients(CLIENTS.filter(x=>x.name!==orig));
-  toast(orig+' removed');
+  /* item 114: Undo adds it back (a new list row), and points its past projects at the new row */
+  undoToast(orig+' removed',()=>whenSaved({},()=>{if(!c||!leaveEdit())return;
+    /* the removal never reached SharePoint (parked for a retry): the row is still there, so put it back as it is */
+    if(PENDING&&PENDING.old.includes(c)){SEL=c.name;saveClients([...CLIENTS,c]);return;}
+    const row={name:c.name,alias:c.alias};SEL=row.name;saveClients([...CLIENTS,row]);
+    whenSaved(row,()=>{if(!row.spId||!c.spId)return;
+      for(const y of PAST.filter(y=>y.clientId===String(c.spId))){y.clientId=String(row.spId);
+        runPast(()=>store.update('past',y.spId,pastToFields(y)));}
+      paint();});}));
 }
 
 /* ===================== HOOKS FOR common/ ===================== */

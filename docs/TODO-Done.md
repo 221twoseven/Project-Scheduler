@@ -7,6 +7,40 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **113. People: a person's projects, listed.** Shipped v1.66.0 (PR #259, 2026-12-02).
+      Today a person shows only "On N phases across M projects". List the projects they
+      are assigned to, each linking to the project in Timeline. *Projects only* (owner,
+      2026-12-01): no list of phases, tasks or milestones. Medium.
+      - *The change:* under "On the schedule", the unfinished projects they have phases on, A–Z,
+        with their codes, each linking to Timeline. Finished projects stay out of the list.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **114. Office: Undo after saving or removing.** Shipped v1.66.0 (PR #259, 2026-12-02).
+      For a client and a past project, as Timeline offers (style guide §8). Today a
+      "saved" message has no Undo. Medium.
+      - *The change:* clients and past projects, on save and on removal. An Undo waits for its save
+        to reach SharePoint. A removed client comes back as a new list row, and its past projects
+        are pointed at that row; Timeline projects still match it by name.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **115. People and Office on a phone.** Shipped v1.66.0 (PR #259, 2026-12-02).
+      Office: the list, then the record with "Back to clients" (style guide §9). People:
+      fewer columns below 650px so the list fits without scrolling sideways. Medium.
+      - *The change:* below 650px, Office shows the list, then the record with "Back to clients"
+        (the selection and the search are kept); People keeps Name, Title and Status.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **117. Systems page: a "Get help or request access" link,** Shipped v1.66.0 (PR #259, 2026-12-02).
+      as the wireframe's footer has. Small.
+      - *Goes to the feedback form* (owner, 2026-12-01): Timeline's Report a Bug or Request a
+        Feature form, `timeline/#/issues`. Timeline signs the person in first if needed.
+      - *The change:* under the tiles, linking to `timeline/#/issues`.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
 - [x] **111. People and Office: Back and Reload keep what you had open.** Shipped v1.65.5 (PR #258, 2026-12-02).
       Each person and client gets its own link, so coming back from Timeline, pressing
       Back or reloading reopens the same record. Small to medium.

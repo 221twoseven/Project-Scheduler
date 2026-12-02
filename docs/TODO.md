@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-01:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.65.5**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.66.0**. The Systems page sits at the
   root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
@@ -36,9 +36,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 ## Now — the launch, in order
 
 1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - Polish Claude builds: a person's projects, listed (item 113);
-     Undo in Office (item 114); People and Office on a phone (item 115); "Get help or
-     request access" on the Systems page, to the feedback form (item 117).
+   - The polish Claude builds is done (items 107 to 115 and 117, v1.65.4 to v1.66.0).
    - Your answers first: the Systems page's tile wording (item 116); what non-admins see
      on the Office tile (item 118).
    - Your decisions: whether employment status and permission badges stay visible to
@@ -62,6 +60,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 | Project Director, you | Enter the pilot projects; set the pilot's size and end date (item 18) | The pilot |
 | Project Director | The AMPM columns of the Master Project Tracker (item 22) | The Meeting Sheet as the AMPM handout |
 | Project Director, the Outlook flows' owner | Name the master record for events; find who owns the flows (item 12) | Shop calendars that stop drifting |
+| You | Where the 27 calendars live and who can see them; Outlook or 27 Events as the record; the project tag in an event's title (item 123) | Outlook calendar events in Timeline, People and Office |
 | Project Director, Bookkeeper | Write down the cost-code workbook's rules (item 13) | Cost codes in Office |
 | Project Director | The Current Projects and 27 Events schemas (item 14) | Choosing the company's one project list, and with it all of Office |
 | HR, Project Director | Which employee details are private (item 26) | HR fields in People; splitting the staff list |
@@ -74,10 +73,12 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- The launch polish, items 113 to 115 and 117 (in "Now", above), small ones bundled into one PR (owner, 2026-12-02).
 
 ## Later — waits on other work
 
+- **Outlook calendar events in Timeline, People and Office** — meetings, deliveries,
+  shipping, site surveys, installs and time off, kept in step as people add them in Outlook
+  (item 123). Waits on your answers in "Waiting on someone" and a calendar permission.
 - **Office's Projects register and project record**, read-only, after the launch (item
   103). Waits on the launch.
 - **Client contacts and details in Office** (item 105). Waits on the launch and your field
@@ -123,35 +124,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 
 ## The launch
 
-- [ ] **113. People: a person's projects, listed.**
-      Today a person shows only "On N phases across M projects". List the projects they
-      are assigned to, each linking to the project in Timeline. *Projects only* (owner,
-      2026-12-01): no list of phases, tasks or milestones. Medium.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **114. Office: Undo after saving or removing.**
-      For a client and a past project, as Timeline offers (style guide §8). Today a
-      "saved" message has no Undo. Medium.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **115. People and Office on a phone.**
-      Office: the list, then the record with "Back to clients" (style guide §9). People:
-      fewer columns below 650px so the list fits without scrolling sideways. Medium.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
 - [ ] **116. Systems page: full-sentence descriptions on the product tiles,**
       as the wireframe has. The wording is shown to the owner before it is built. Small.
       - *Waits on:* the owner's OK on the wording.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **117. Systems page: a "Get help or request access" link,**
-      as the wireframe's footer has. Small.
-      - *Goes to the feedback form* (owner, 2026-12-01): Timeline's Report a Bug or Request a
-        Feature form, `timeline/#/issues`. Timeline signs the person in first if needed.
       [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
        built pages to `design/wireframes/`]
 
@@ -373,6 +348,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         (unknown, "Material to gather" in TODO.md).
       - *App:* nothing until the project-list decision / the departments-as-data decision decide whether Timeline's own
         `ShopTimeline_Events` merges into 27 Events.
+      - *2026-12-02:* item 123 reads events from Outlook, where people add them today.
+        That makes Outlook the record, the opposite of this item's plan. The owner picks one,
+        and the two items are then planned together.
       [brief §7.1, §9 P0 "Calendar drift", §15]
 
 - [ ] **13. Inventory the cost-code workbook's guardrails.** Before the workbook can be
@@ -476,6 +454,66 @@ What we still need from people: schemas, rules and examples, not screenshots. St
 Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines point to their items.
 
 ## Later
+
+- [ ] **123. Outlook calendar events in Timeline, People and Office** (owner, 2026-12-02).
+      People add events in Outlook, on calendars sorted by type: 27 Meetings, 27 Deliveries,
+      27 Incoming Cargo, 27 Shipping, 27 Site Survey, 27 Installation, Employee Out. Systems
+      shows them where they belong — a project's events in Timeline and on the client's
+      record in Office, time off in People — and keeps up as they change. Outlook stays
+      where events are made; Systems only reads them and records which project each one
+      is for.
+      - *Where the data lives:* each calendar is a folder in an Exchange Online mailbox.
+        Systems reads it through Microsoft Graph, the API it already uses. It isn't in a
+        SharePoint list or in Azure.
+      - *The problem:* the calendars say what kind of event it is, not which project it's
+        for. Systems needs a reliable project link on each event.
+      - *Categories can't be the link.* Exchange can't restrict which categories people
+        use: each mailbox keeps its own list, and anyone can type a new name. Systems could
+        only flag unknown names after the fact. One category per project would also put
+        hundreds of names in everyone's list. Categories can still mark something
+        optional, such as "tentative".
+      - *Proposed link, in layers:*
+        1. *A tag in the event's title:* the job code in brackets, e.g.
+           `[ABC-1042] Install`. It works from any Outlook, phone included, with nothing to
+           install. Systems matches the tag to the Projects list, and the calendar gives the
+           event type. Catch: `jobCode` is free text with no duplicate check today (items
+           13, 42), so a duplicate code is flagged and never guessed.
+        2. *A "Not linked to a project" tray* in Timeline for events whose tag is missing or
+           unknown. Someone picks the project once. Its wording is shown to the owner
+           before it's built.
+        3. *A hidden project ID on the event:* once an event is linked, Systems writes the
+           project's ID into a Graph "extended property". That's a field only apps can see
+           or change, and it survives edits to the event, so renaming the event later
+           doesn't break the link. Systems trusts it over the title.
+        4. *Later, if typos still get through:* an Outlook add-in, deployed by the tenant
+           admin, that puts a "Systems project" picker in the event window. It writes the
+           same hidden ID, so only real projects can be picked. It works in new Outlook,
+           classic Outlook and Outlook on the web; support on phones is limited.
+      - *Keeping up with changes:* the app's existing 90-second poll asks Graph for only
+        what changed since the last read (a "delta" query), so edits made in Outlook show up
+        within about a minute and a half. Instant updates (Graph change notifications) need a
+        server to receive them, so they come only with the Azure API (item 51).
+      - *Who sees what:* the app signs in as the person using it, so each person sees only
+        the calendars Outlook already shares with them. If some of these calendars aren't
+        shared with everyone, every user needs access, or the read moves to the Azure API.
+      - *Steps:*
+        1. *Facts (the owner):* which mailbox holds each calendar (a shared mailbox, a
+           Microsoft 365 group, or a person's own) and who can see it; whether the 27 Events
+           → Outlook flows write to these calendars (item 12); a week of sample event titles,
+           with names removed.
+        2. *Decisions (the owner):* Outlook or 27 Events as the record (item 12); the title
+           tag's format; what each calendar means in Systems (Employee Out against People's
+           typed time off and the PTO list, item 19).
+        3. *A read-only trial on preview (Claude):* one calendar, delta reads, and how many
+           real titles the tag would match. ⚠ Entra: delegated `Calendars.Read.Shared`,
+           admin-consented.
+        4. *Build:* show events on Timeline's project page and Gantt, People's availability
+           and Office's client record; the tray; writing the hidden ID. ⚠ Entra: writing
+           the ID needs `Calendars.ReadWrite.Shared` instead of `Calendars.Read.Shared`.
+        5. *Later:* the add-in; instant updates through the Azure API.
+      - *Waits on:* the facts and decisions above; the owner's go for each ⚠ Entra
+        permission (`CLAUDE.md`: no new Graph scopes without explicit instruction).
+      [owner, 2026-12-02]
 
 - [ ] **103. Office's Projects register and project record** (owner, 2026-11-25, item
       102: "Approve all"; after the launch). Office's main object becomes the project

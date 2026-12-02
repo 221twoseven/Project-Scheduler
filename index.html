@@ -19,7 +19,7 @@ else if(/^#(\/|view=)/.test(location.hash))location.replace('timeline/'+location
 <!-- A Timeline tab opened before the move still checks this page for a newer build, so this
      page names the move's release for it: APP_VER='1.56.0' (fixed; only pre-move tabs read it). -->
 <!-- The suite tokens and the shell's header come from the shared stylesheet (item 52 step 4). -->
-<link rel="stylesheet" href="common/common.css?v=1.65.5">
+<link rel="stylesheet" href="common/common.css?v=1.66.0">
 <style>
 /* The look of the owner's Portal Option 1 wireframe (design/wireframes/), in the target
    guide's tokens and normalised values (design/TwoSeven-Application-Style-Guide.md §2–§5, §10). */
@@ -44,6 +44,8 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 /* Not built yet: no link, no arrow, no panel fill, a dashed edge, muted text. */
 .app-link.off{background:transparent;border-style:dashed}
 .app-link.off .app-head,.app-link.off .icon,.app-link.off .app-foot{color:var(--ts-muted)}
+.help{margin-top:24px;font-size:12px}
+.help a{color:var(--ts-link)}
 @media (max-width:760px){main{padding:24px 20px}.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:500px){.app-grid{grid-template-columns:1fr}.app-link{min-height:125px}.app-description{min-height:0}}
 </style>
@@ -64,6 +66,8 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
     <li><a class="app-link" href="office/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/></svg></span><span class="app-name">Office</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Clients and their projects</span><span class="app-foot">Open Office · admins only</span></a></li>
     <li><a class="app-link" href="people/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg></span><span class="app-name">People</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Staff, contact details and time off</span><span class="app-foot">Open People</span></a></li>
   </ul>
+  <!-- item 117: the wireframe's footer link; it opens Timeline's Report a Bug or Request a Feature form (owner, 2026-12-01). -->
+  <p class="help"><a href="timeline/#/issues">Get help or request access</a></p>
 </main>
 </body>
 </html>

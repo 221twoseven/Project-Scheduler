@@ -14,7 +14,7 @@
      import. Merging two people moves the duplicate's names on projects, phases and to-dos to the
      kept person (the owner's pick, 2026-11-19): it changes names and refs only, and creates and
      deletes nothing there. Everyone signed in reads the roster; admins edit it. -->
-<link rel="stylesheet" href="../common/common.css?v=1.65.5">
+<link rel="stylesheet" href="../common/common.css?v=1.66.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -110,6 +110,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cdd-f dd{font-size:12.5px;color:#33415A}
 .cdd-ooo{display:flex;gap:8px;font-size:12px;color:#33415A;padding:2px 0}
 .cdd-ooo .n{color:var(--ts-muted)}
+.cdd-projs{list-style:none;margin:6px 0 0;padding:0}
+.cdd-projs li{padding:3px 0;font-size:12.5px}
+.cdd-projs a{color:var(--ts-link);font-weight:600;text-decoration:none}
+.cdd-projs a:hover{text-decoration:underline}
+.cdd-projs .n{font-family:var(--mono);font-size:11.5px;color:var(--ts-muted);margin-left:6px}
 .cdd-foot{display:flex;gap:8px;align-items:center;margin-top:20px;padding-top:12px;border-top:1px solid #EDF2F7}
 .cd-fg{margin-top:12px}
 .cd-fg>label{display:block;font-size:var(--fs-micro);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts-muted);margin-bottom:3px}
@@ -135,6 +140,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .modal h3{font-size:15px;font-weight:600;margin-bottom:8px}
 .modal p{color:var(--ts-muted);margin-bottom:16px}
 .modal .foot{display:flex;justify-content:flex-end}
+/* item 115 (style guide §9): on a phone, Name, Title and Status — the rest are in the record */
+@media(max-width:650px){
+  .cd-cols,.cd-row.pp7{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);width:auto}
+  .cd-cols>span:nth-child(n+3):not(:nth-child(8)),.cd-row.pp7>:nth-child(n+3):not(:nth-child(8)),.cd-grip{display:none}
+  .cd-tools{flex-wrap:wrap}.cd-tools input{flex:1 1 100%}
+  .cd-head{padding:12px 16px 10px}.cd-detail{padding:16px}}
 @media(max-width:900px){.cd-body{flex-direction:column;overflow:auto}.cd-list{width:auto!important;max-width:none;border-right:none;border-bottom:1px solid #E2E8F0;max-height:45vh}#cd-split{display:none}#who{display:none}}
 </style>
 </head>
@@ -164,9 +175,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.5"></script>
+<script src="../common/common.js?v=1.66.0"></script>
 <script>
-const APP_VER='1.65.5'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.66.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SAVING=0,PENDING=null,RETRY=[];
@@ -256,7 +267,11 @@ function cdAssignments(name){
   if(!PROJ_OK)return null;
   const t0=fmtDate(today());
   const mine=TASKS.filter(x=>barCrew(x).includes(name));
-  return{phases:mine.length,projects:new Set(mine.map(x=>x.projectId)).size,
+  const ids=new Set(mine.map(x=>x.projectId));
+  /* item 113 (owner, 2026-12-01: projects only, no phases): the projects they're on that aren't finished */
+  const current=PROJECTS.filter(p=>ids.has(p.id)&&statusOf(p,TASKS.filter(x=>x.projectId===p.id),today())!=='complete')
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  return{phases:mine.length,projects:ids.size,current,
     active:mine.filter(x=>x.startDate<=t0&&t0<=x.endDate).length};
 }
 
@@ -787,7 +802,9 @@ function cdPaintRows(){
     const pick=()=>{
       if(CD_EDIT&&!confirm('Discard the changes to this record?'))return;
       CD_EDIT=null;CD_SEL=r.dataset.id;
-      cdPaintRows();cdPaintDetail();};
+      cdPaintRows();cdPaintDetail();
+      /* item 115: stacked (900px and under), the record sits below the list; bring it into view */
+      if(window.matchMedia&&matchMedia("(max-width:900px)").matches){const d=document.getElementById("cd-detail");if(d.scrollIntoView)d.scrollIntoView({block:"start"});}};
     r.addEventListener('click',pick);
     r.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();}});
   });
@@ -836,6 +853,8 @@ function cdPaintDetail(){
    +'</dd></div>'
    +'<div class="cdd-f"><dt>On the schedule</dt><dd>'
      +(!asn?'Couldn\'t read the projects from SharePoint.':asn.phases?('On '+asn.phases+' phase'+(asn.phases===1?'':'s')+' across '+asn.projects+' project'+(asn.projects===1?'':'s')+(asn.active?' · '+asn.active+' running today':'')):'No phases assigned')
+     +(asn&&asn.current.length?'<ul class="cdd-projs" aria-label="Current projects">'+asn.current.map(p=>'<li><a href="../timeline/#/project/'+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'
+       +(p.jobCode?'<span class="n">'+esc(p.jobCode)+'</span>':'')+'</li>').join('')+'</ul>':'')
    +'</dd></div>'
    +(permsLive()?'<div class="cdd-f"><dt>Permissions</dt><dd>'
      +([per.admin?'Admin':'',per.feedbackRecipient?'Receives feedback':''].filter(Boolean).join(' · ')||'—')
