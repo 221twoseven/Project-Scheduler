@@ -7,6 +7,13 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **116. Systems page: full-sentence descriptions on the product tiles,** Shipped v1.66.0 (PR #259, 2026-12-02).
+      as the wireframe has. The owner approved the wording on 2026-12-02. Timeline and People
+      take the wireframe's sentences. Office's says what it does today: the wireframe's lines
+      name setup, closeout and contacts, which aren't built yet (items 11, 105).
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
 - [x] **113. People: a person's projects, listed.** Shipped v1.66.0 (PR #259, 2026-12-02).
       Today a person shows only "On N phases across M projects". List the projects they
       are assigned to, each linking to the project in Timeline. *Projects only* (owner,

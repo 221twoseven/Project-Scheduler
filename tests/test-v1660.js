@@ -1,4 +1,4 @@
-/* v1.66.0 — the launch polish, third batch: items 113, 114, 115 and 117.
+/* v1.66.0 — the launch polish, third batch: items 113 to 117.
    Item 113, a person's projects, listed (owner, 2026-12-01: projects only, no phases):
    R1 a person's record lists the unfinished projects they're on, A–Z, each linking to Timeline
       with its code; a finished one and a project they're not on are left out; no phases listed
@@ -13,6 +13,8 @@
    R7 People: below 650px the list keeps Name, Title and Status, and the grips go
    Item 117, the Systems page's help link:
    R8 "Get help or request access" opens Timeline's Report a Bug or Request a Feature form
+   Item 116, the tile sentences:
+   R9 each Systems page tile says in a sentence what its product is for, as the owner approved
    Run: node tests/test-v1660.js timeline/index.html  (or via tests/run.js) */
 const fs=require('fs'),path=require('path');
 const {boot,bootPeople,suite}=require('./harness');
@@ -112,4 +114,9 @@ async function run(){
   sec('Item 117: the help link');
   {const m=/<a href="([^"]+)">Get help or request access<\/a>/.exec(sysSrc);
     ok('R8 the Systems page links "Get help or request access" to Timeline\'s feedback form', !!m&&m[1]==='timeline/#/issues', m&&m[1]);}
+
+  sec('Item 116: the tile sentences');
+  {const d=[...sysSrc.matchAll(/<span class="app-name">([^<]+)<\/span>[\s\S]*?<span class="app-description">([^<]+)<\/span>/g)].map(m=>m[1]+': '+m[2]).join('|');
+    ok('R9 each tile says in a sentence what its product is for, in the approved wording',
+      d==='Timeline: Plan schedules, assignments and production.|Office: Find clients, their cost codes and their full project history.|People: Find colleagues, roles and availability.', d);}
 }

@@ -1,10 +1,9 @@
 # Launch polish, third batch — v1.66.0
 
-**Date:** 2026-12-02 · **Version:** v1.66.0 · **Items:** 113, 114, 115, 117 · **PR:** #259
+**Date:** 2026-12-02 · **Version:** v1.66.0 · **Items:** 113 to 117 · **PR:** #259
 
-This finishes the launch polish Claude can build (items 107 to 115 and 117). What's left before
+This finishes the launch polish Claude can build (items 107 to 117). What's left before
 the launch waits on the owner:
-- the tile wording (item 116);
 - the Office tile for people who aren't admins (item 118);
 - two decisions (items 26 and 105).
 
@@ -29,10 +28,23 @@ the launch waits on the owner:
   - Checked at 375px in the browser's phone emulation: nothing scrolls sideways on either page.
 - **Get help or request access (item 117).** A link under the Systems page's tiles opens
   Timeline's Report a Bug or Request a Feature form (`timeline/#/issues`), as the owner chose.
+- **Tile sentences (item 116).** Each Systems page tile says in a sentence what its product is
+  for, with the wording the owner approved:
+  - Timeline: "Plan schedules, assignments and production."
+  - Office: "Find clients, their cost codes and their full project history."
+  - People: "Find colleagues, roles and availability."
+
+  Timeline and People use the wireframe's sentences. Office's describes what it does today,
+  because the wireframe's lines name setup, closeout and contacts, which aren't built yet.
 
 ## Screenshot
 
 ![A person's current projects](screenshots/after-people-projects.png)
+
+The Systems page tiles, before and after item 116:
+
+![Before](screenshots/before-systems-tile-sentences.png)
+![After](screenshots/after-systems-tile-sentences.png)
 
 Fictional seed data, stubbed sign-in. Headless Chrome won't lay a page out below about 500px, so
 the phone layouts were checked in the app's browser at 375px rather than saved as files.

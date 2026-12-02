@@ -14,6 +14,7 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 - Office: saving or removing a client or a past project now offers Undo.
 - People and Office fit a phone: Office shows the client list, then the record with "Back to clients"; People's list keeps Name, Title and Status.
 - The Systems page has a "Get help or request access" link to the Report a Bug or Request a Feature form.
+- The Systems page's tiles say in a sentence what each product is for.
 
 ## v1.65.5 — Dec 2, 2026
 - People and Office: the person or client you have open stays open when you reload the page or come back from Timeline, and you can copy the address to share that record.

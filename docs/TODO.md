@@ -36,9 +36,8 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 ## Now — the launch, in order
 
 1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - The polish Claude builds is done (items 107 to 115 and 117, v1.65.4 to v1.66.0).
-   - Your answers first: the Systems page's tile wording (item 116); what non-admins see
-     on the Office tile (item 118).
+   - The polish Claude builds is done (items 107 to 117, v1.65.4 to v1.66.0).
+   - Your answer first: what non-admins see on the Office tile (item 118).
    - Your decisions: whether employment status and permission badges stay visible to
      everyone in People (item 26); whether client contacts come before the launch (item
      105).
@@ -123,12 +122,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## The launch
-
-- [ ] **116. Systems page: full-sentence descriptions on the product tiles,**
-      as the wireframe has. The wording is shown to the owner before it is built. Small.
-      - *Waits on:* the owner's OK on the wording.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
 
 - [ ] **118. Systems page: what people who aren't admins see on the Office tile.**
       Office is for admins; today its tile is an ordinary link that opens "Office is for
