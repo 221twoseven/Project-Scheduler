@@ -1,6 +1,6 @@
 # Launch polish, second batch — v1.65.5
 
-**Date:** 2026-12-02 · **Version:** v1.65.5 · **Items:** 111, 112 · **PR:** #258
+**Date:** 2026-12-02 · **Version:** v1.65.5 · **Items:** 111, 112 (and 108–110 from the first batch, see its record) · **PR:** #258
 
 ## What changed
 

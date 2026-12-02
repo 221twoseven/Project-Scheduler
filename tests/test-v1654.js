@@ -1,4 +1,4 @@
-/* v1.65.4 — the launch polish, first batch: items 107 to 110.
+/* The launch polish, first batch: item 107 shipped v1.65.4 (PR #257); items 108 to 110 shipped v1.65.5 (PR #258).
    Item 107, People's availability colours easy to read (style guide: 4.5:1 for text):
    R1 "Available" (teal) reads at 4.5:1 or better on the list, a hovered row and the selected row
    R2 "Away until …" (amber) does too

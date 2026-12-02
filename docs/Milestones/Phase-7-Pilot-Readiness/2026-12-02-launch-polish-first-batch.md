@@ -1,6 +1,8 @@
 # Launch polish, first batch — v1.65.4
 
-**Date:** 2026-12-02 · **Version:** v1.65.4 · **Items:** 107, 108, 109, 110 · **PR:** #257
+**Date:** 2026-12-02 · **Versions:** v1.65.4 (item 107, PR #257); v1.65.5 (items 108–110, PR #258) · **Items:** 107, 108, 109, 110
+
+*Built as one batch for #257, but #257 was merged before the second commit (items 108–110) was pushed, so those three reached `development` with #258 and ship in v1.65.5.*
 
 The first four pieces of the polish before the Systems launch, in one PR. The owner asked on
 2026-12-02 for small items to be bundled rather than given a PR each, because each PR costs a
