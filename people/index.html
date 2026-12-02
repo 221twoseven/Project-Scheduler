@@ -14,7 +14,7 @@
      import. Merging two people moves the duplicate's names on projects, phases and to-dos to the
      kept person (the owner's pick, 2026-11-19): it changes names and refs only, and creates and
      deletes nothing there. Everyone signed in reads the roster; admins edit it. -->
-<link rel="stylesheet" href="../common/common.css?v=1.65.4">
+<link rel="stylesheet" href="../common/common.css?v=1.65.5">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -67,6 +67,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-sched.off{opacity:.45}
 .cd-sched .n{color:var(--ts-muted);font-size:11.5px}
 .cd-cols{position:sticky;top:0;z-index:1;background:var(--ts-panel)}
+.cd-sort{all:unset;display:inline-block;vertical-align:bottom;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cd-sort:hover{color:var(--ts-text)}
+.cd-sort:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:2px}
+.cd-sort[data-dir="up"]::after{content:' ▲';font-size:.85em}
+.cd-sort[data-dir="down"]::after{content:' ▼';font-size:.85em}
+.cd-sort[data-dir="up"],.cd-sort[data-dir="down"]{color:var(--ts-text)}
 .cd-cols span,.cd-row.pp7>*{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cd-grip{position:absolute;top:0;bottom:0;width:11px;cursor:col-resize;z-index:2}
 .cd-grip::after{content:'';position:absolute;left:5px;top:3px;bottom:3px;width:1px;background:#D8E2EF}
@@ -147,7 +153,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
     <span id="who" title="Who you're signed in as"></span>
   </span>
 </header>
-<main id="main"></main>
+<main id="main"><p class="cd-empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
 <datalist id="cd-dl"></datalist>
 <div id="toasts" aria-live="polite"></div>
 <div id="auth-overlay" class="overlay hidden">
@@ -158,9 +164,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.4"></script>
+<script src="../common/common.js?v=1.65.5"></script>
 <script>
-const APP_VER='1.65.4'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.65.5'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SAVING=0,PENDING=null,RETRY=[];
@@ -169,6 +175,22 @@ let PROJ_OK=false; /* the projects and phases were read: until then no phase cou
 let IMPORTING=false; /* an import is running: a repaint mid-import keeps its button disabled */
 let SPIDS={},RAW_PHONE={}; /* a person's SharePoint item id, and the phone their row holds on the list */
 let CD_Q='',CD_DEPT='all',CD_PF='all',CD_SEL=null,CD_EDIT=null;
+/* item 112: sortable columns. A key per column (Perms has none); blanks always sort last, then by name. */
+let CD_SORT={k:'name',dir:1};
+const CD_COLS=[['name','Name'],['role','Title'],['phone','Phone'],['ext','Office Extension'],['email','Email'],[null,'Perms'],
+  ['driver','Driver'],['status','Status'],['sched','Schedule']];
+const cdSortVal=(p,k)=>k==='role'?cdTitle(p.role):k==='driver'?(p.driver?'✓':''):k==='status'?cdAvail(p).txt:k==='sched'?schedTxt(p):String(p[k]||'');
+function cdCmp(a,b){
+  const k=CD_SORT.k,x=cdSortVal(a,k).trim(),y=cdSortVal(b,k).trim();
+  if(!x!==!y)return x?-1:1;
+  return (x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'})*CD_SORT.dir)||a.name.localeCompare(b.name);
+}
+function cdSortMarks(){
+  document.querySelectorAll('.cd-sort').forEach(b=>{const on=b.dataset.k===CD_SORT.k;
+    b.dataset.dir=on?(CD_SORT.dir>0?'up':'down'):'';
+    const st=on?(CD_SORT.dir>0?', sorted A to Z':', sorted Z to A'):'';
+    b.setAttribute('aria-label','Sort by '+b.textContent+st);b.title='Sort by '+b.textContent+st;});
+}
 
 /* ===================== RULES ===================== */
 /* Timeline's, unchanged: the roster's admin rule (common/), the permission columns, a private
@@ -651,7 +673,7 @@ function paintHead(){
   const n=PEOPLE.length,el=document.getElementById('cd-head');if(!el)return;
   el.innerHTML='<h1>People</h1>'
    +'<span class="cd-sub">The company roster — roles, departments and availability</span>'
-   +'<span class="cd-src" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
+   +'<span class="cd-src" id="cd-count" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
    +(isAdmin()?'<button class="btn" id="cd-import"'+(IMPORTING?' disabled':'')+' title="Mirror the HR Employee Contacts list into this roster — adds active employees, refreshes titles and phone numbers. The HR list is never changed.">Import from Employee Contacts</button>':'')
    /* v1.43.0 (9c): the one-time tidy — offered only while a row on the list still holds another format */
    +(isAdmin()&&phoneUntidy().length?'<button class="btn" id="cd-tidy" title="Rewrite the phone column on the list in the one format, 555-555-5555 — the app already shows them that way">Tidy '+phoneUntidy().length+' phone number'+(phoneUntidy().length===1?'':'s')+'</button>':'')
@@ -682,7 +704,8 @@ function paintFrame(){
       +'<option value="viewer">Viewers</option></select>':'')
    +'</div>'
    +'<div class="cd-rows" id="cd-rows">'
-   +'<div class="cd-cols"><span>Name</span><span>Title</span><span>Phone</span><span>Office Extension</span><span>Email</span><span>Perms</span><span class="cd-drv">Driver</span><span>Status</span><span>Schedule</span></div>'
+   +'<div class="cd-cols">'+CD_COLS.map(([k,l])=>'<span'+(k==='driver'?' class="cd-drv"':'')+'>'
+      +(k?'<button class="cd-sort" data-k="'+k+'">'+l+'</button>':l)+'</span>').join('')+'</div>'
    +'<div id="cd-rows-in"></div></div></div>'
    +'<div id="cd-split" title="Drag to resize the two panes"></div>'
    +'<div class="cd-detail" id="cd-detail" aria-live="polite"></div>'
@@ -695,6 +718,10 @@ function paintFrame(){
   const pf=document.getElementById('cd-perm');
   if(pf){pf.value=CD_PF;pf.addEventListener('change',()=>{CD_PF=pf.value;cdPaintRows();});}
   document.getElementById('cd-split').addEventListener('mousedown',cdSplitDrag);
+  document.querySelectorAll('.cd-sort').forEach(b=>b.addEventListener('click',()=>{
+    CD_SORT=CD_SORT.k===b.dataset.k?{k:b.dataset.k,dir:-CD_SORT.dir}:{k:b.dataset.k,dir:1};
+    cdSortMarks();cdPaintRows();}));
+  cdSortMarks();
   const hdr=document.querySelector('.cd-cols');
   [...hdr.children].filter(el=>el.tagName==='SPAN').forEach((sp,i)=>{
     const g=document.createElement('i');g.className='cd-grip';g.title='Drag to resize this column · double-click to fit it';
@@ -719,7 +746,7 @@ function cdPaintRows(){
   const box=document.getElementById('cd-rows-in');if(!box)return;
   const qq=CD_Q.trim().toLowerCase();
   /* v1.14.0 (owner): at-a-glance columns — title, phone, email, permissions. */
-  const rows=[...PEOPLE].sort((a,b)=>a.name.localeCompare(b.name))
+  const rows=[...PEOPLE].sort(cdCmp)
    .filter(p=>CD_DEPT==='all'||(p.depts||[]).map(pdCanon).includes(CD_DEPT))
    /* v1.17.0: the permission slice — admins include developers; viewer = no admin flag */
    .filter(p=>CD_PF==='all'||!permsLive()
@@ -742,7 +769,18 @@ function cdPaintRows(){
       +'<span class="cd-drv">'+(p.driver?'✓':'')+'</span>'
       +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.txt)+'</span>'
       +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span></div>';});
-  box.innerHTML=rows.join('')||'<div class="cd-empty">'+(qq||CD_DEPT!=='all'||CD_PF!=='all'?'No matches.':'Nothing here yet — add the first one.')+'</div>';
+  /* item 108: a miss names the search and offers Clear (search and filters) */
+  const fl=CD_DEPT!=='all'||(CD_PF!=='all'&&permsLive());
+  box.innerHTML=rows.join('')||'<div class="cd-empty">'
+    +(qq||fl?'No one matches '+(qq?'“'+esc(CD_Q.trim())+'”'+(fl?' with these filters':''):'these filters')+'. <button class="btn" id="cd-clear">Clear</button>'
+      :'Nothing here yet — add the first one.')+'</div>';
+  const clr=document.getElementById('cd-clear');
+  if(clr)clr.addEventListener('click',()=>{CD_Q='';CD_DEPT='all';CD_PF='all';
+    for(const [id,v] of [['cd-q',''],['cd-dept','all'],['cd-perm','all']]){const e=document.getElementById(id);if(e)e.value=v;}
+    cdPaintRows();document.getElementById('cd-q').focus();});
+  /* item 109: the count follows the search and filters */
+  const cnt=document.getElementById('cd-count'),n=PEOPLE.length;
+  if(cnt)cnt.textContent=(rows.length<n?rows.length+' of ':'')+n+(n===1?' person':' people')+' · SharePoint';
   /* v1.26.3 (#13): a cut-off value shows in full on hover (permission chips carry their own) */
   box.querySelectorAll('.cd-row.pp7>b,.cd-row.pp7>.cd-mut,.cd-row.pp7>.cd-avail').forEach(c=>{c.title=c.textContent;});
   box.querySelectorAll('.cd-row').forEach(r=>{
@@ -756,8 +794,24 @@ function cdPaintRows(){
 }
 
 /* The detail pane: the record read-first, with Edit as the one intentional way into the form. */
+/* item 111: the open person is in the address (#/person/<id>), so Reload, Back from Timeline and
+   a shared link reopen them. replaceState: picking people adds no Back steps. A sign-in reply's
+   hash is left alone. */
+const cdRoute=()=>{const m=/^#\/person\/([^/?#]+)/.exec(location.hash);return m?decodeURIComponent(m[1]):null;};
+function cdSyncHash(){
+  if(/[#&](code|error)=/.test(location.hash))return;
+  const h=CD_SEL&&PEOPLE.some(p=>p.id===CD_SEL)?'#/person/'+encodeURIComponent(CD_SEL):'';
+  if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
+}
+function cdFollowHash(){
+  const r=cdRoute(),id=r&&PEOPLE.some(p=>p.id===r)?r:null;
+  if(id===CD_SEL)return;
+  if(CD_EDIT&&!confirm('Discard the changes to this record?')){cdSyncHash();return;}
+  CD_EDIT=null;CD_SEL=id;cdPaintRows();cdPaintDetail();
+}
 function cdPaintDetail(){
   const el=document.getElementById('cd-detail');if(!el)return;
+  cdSyncHash();
   if(CD_EDIT){cdPaintEditor(el);return;}
   const per=PEOPLE.find(p=>p.id===CD_SEL);
   if(!per){el.innerHTML='<div class="cd-empty">Select a person to see their record.</div>';return;}
@@ -1050,6 +1104,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||RETRY.length||CD
     setSync('busy','loading…');
     await loadAll();
     LOADED=true;
+    {const r=cdRoute();if(r&&PEOPLE.some(p=>p.id===r))CD_SEL=r;} /* item 111 */
+    window.addEventListener('hashchange',cdFollowHash);
     setSync('ok','synced '+stamp());
   }catch(e){
     console.error(e);

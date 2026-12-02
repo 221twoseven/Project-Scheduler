@@ -44,7 +44,7 @@ function main(){
     sec('the index: seven columns, stripped titles, driver checks');
     ok('on the People page', !!doc.getElementById('cd-rows'));
     const v22=src.indexOf('cde-sched')>=0; /* v1.22.0 added Schedule after Status */
-    const v43=src.indexOf('<span>Office Extension</span>')>=0; /* v1.43.0 added Office Extension after Phone */
+    const v43=src.indexOf('Office Extension')>=0; /* v1.43.0 added Office Extension after Phone */
     ok('header names the seven columns',
        [...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent).join(',')==='Name,Title,Phone,'+(v43?'Office Extension,':'')+'Email,Perms,Driver,Status'+(v22?',Schedule':''));
     ok('rows carry seven cells', doc.querySelector('.cd-row.pp7').children.length===(v43?9:v22?8:7));

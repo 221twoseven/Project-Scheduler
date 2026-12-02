@@ -85,7 +85,7 @@ async function run(){
   type(q('#cd-q'),'5550102');
   ok('a phone number finds its person however it\'s typed', rows().length===1&&/Pat Doe/.test(txt(rows()[0])));
   type(q('#cd-q'),'zzz');
-  ok('no match: "No matches."', txt(q('#cd-rows-in .cd-empty'))==='No matches.');
+  ok('no match names the search, with Clear (item 108)', /^No one matches “zzz”\.\s*Clear$/.test(txt(q('#cd-rows-in .cd-empty'))), txt(q('#cd-rows-in .cd-empty')));
   type(q('#cd-q'),'');
   q('#cd-dept').value='td';q('#cd-dept').dispatchEvent(new W.Event('change',{bubbles:true}));
   ok('the department filter', rows().length===1&&/Alex Reyes/.test(txt(rows()[0])));

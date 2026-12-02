@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-01:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.65.4**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.65.5**. The Systems page sits at the
   root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
@@ -36,9 +36,7 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 ## Now — the launch, in order
 
 1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - Polish Claude builds: "No matches" says what you searched for (item 108); the people count follows the filters (item
-     109); "Loading…" in Office (item 110); Back and Reload keep what you had open (item
-     111); sortable columns in People (item 112); a person's projects, listed (item 113);
+   - Polish Claude builds: a person's projects, listed (item 113);
      Undo in Office (item 114); People and Office on a phone (item 115); "Get help or
      request access" on the Systems page, to the feedback form (item 117).
    - Your answers first: the Systems page's tile wording (item 116); what non-admins see
@@ -76,7 +74,7 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- The launch polish, items 108 to 115 and 117 (in "Now", above), smallest first.
+- The launch polish, items 113 to 115 and 117 (in "Now", above), small ones bundled into one PR (owner, 2026-12-02).
 
 ## Later — waits on other work
 
@@ -124,33 +122,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## The launch
-
-- [ ] **108. "No matches" says what you searched for, with a Clear button,**
-      in People and Office (style guide §6, §8). Today they say only "No matches." or "No
-      matching clients." Small.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **109. People: the "N people" count follows the search and filters.**
-      Today it always shows the whole roster. Small.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **110. Office: "Loading…" while the page loads.**
-      Today the page stays blank and only the sync pill says loading. Small.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **111. People and Office: Back and Reload keep what you had open.**
-      Each person and client gets its own link, so coming back from Timeline, pressing
-      Back or reloading reopens the same record. Small to medium.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
-- [ ] **112. People: sortable column headers that show the direction.**
-      Today the list is always A to Z (style guide §6). Small to medium.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
 
 - [ ] **113. People: a person's projects, listed.**
       Today a person shows only "On N phases across M projects". List the projects they
