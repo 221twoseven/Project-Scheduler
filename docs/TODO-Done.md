@@ -7,6 +7,26 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **124. The Systems page signs in.** Shipped v1.67.0 (PR #260, 2026-12-02).
+      Owner, 2026-12-02: "why doesn't the portal require a login? that seems baseline", then
+      "add sign in". The page used to be links only (item 49 left sign-in out to keep it
+      small). It now signs in with the products' shared sign-in and shows the tiles once
+      you're in, with your name in the header. A blocked popup shows a Sign in button. The
+      owner added the `/Systems/preview/` redirect URI the same day; `/Systems/` and
+      `/Systems/preview/` now stay after the rename (items 88, 91). The wireframe's Apps
+      menu, avatar, "Recently opened" and signed-in footer are not built; each would be an
+      item of its own.
+      [owner, 2026-12-02]
+
+- [x] **118. Systems page: what people who aren't admins see on the Office tile.** Shipped v1.67.0 (PR #260, 2026-12-02).
+      Office is for admins; its tile was an ordinary link that opened "Office is for
+      admins." The owner chose the wireframe's locked tile (2026-12-02). Someone who isn't an
+      admin sees "Request access · admins only" with ↗, and the tile opens the Report a Bug
+      or Request a Feature form. It's only the look: Office still turns them away itself.
+      Built on the page's sign-in (item 124), which reads the staff list's admin column.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
 - [x] **116. Systems page: full-sentence descriptions on the product tiles,** Shipped v1.66.0 (PR #259, 2026-12-02).
       as the wireframe has. The owner approved the wording on 2026-12-02. Timeline and People
       take the wireframe's sentences. Office's says what it does today: the wireframe's lines

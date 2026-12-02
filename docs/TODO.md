@@ -14,10 +14,10 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-01:
+As of 2026-12-02:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.66.0**. The Systems page sits at the
-  root; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
+- **Preview** (`development`, at `/preview/`): **v1.67.0**. The Systems page sits at the
+  root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
@@ -36,8 +36,8 @@ What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 ## Now — the launch, in order
 
 1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - The polish Claude builds is done (items 107 to 117, v1.65.4 to v1.66.0).
-   - Your answer first: what non-admins see on the Office tile (item 118).
+   - The polish Claude builds is done (items 107 to 118, v1.65.4 to v1.67.0), and the
+     Systems page signs in (item 124, v1.67.0).
    - Your decisions: whether employment status and permission badges stay visible to
      everyone in People (item 26); whether client contacts come before the launch (item
      105).
@@ -123,13 +123,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 
 ## The launch
 
-- [ ] **118. Systems page: what people who aren't admins see on the Office tile.**
-      Office is for admins; today its tile is an ordinary link that opens "Office is for
-      admins." The wireframe shows a locked tile with "Request access". Small.
-      - *Waits on:* the owner: a locked tile, or no tile.
-      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
-       built pages to `design/wireframes/`]
-
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately
       before the launch's promotion to `main`, so users get the new address with the new
       apps, once. The Pages address carries the repository's name: today Timeline is at
@@ -141,11 +134,13 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       - *The owner, before the rename:* add the SPA redirect URIs for the new paths, one
         per product that signs in: `/Systems/timeline/`, `/Systems/office/`,
         `/Systems/people/`, and the same three under `/Systems/preview/` (corrected
-        2026-11-30: Clients is now Office, and the Systems page never signs in). Keep the
+        2026-11-30: Clients is now Office). Keep the
         `/Project-Scheduler/…` ones until the new address has run on production for a
         working day. *The six were added 2026-12-01* (owner). Also add `/Systems/` for the
         hours between the rename and the promotion: until then it serves the live Timeline
         (v1.55.3), which signs in from the root.
+        *2026-12-02:* the Systems page signs in too (item 124), so `/Systems/` stays after the
+        promotion, and `/Systems/preview/` was added the same day (owner).
       - *The owner:* rename it (Settings ▸ General ▸ Repository name). The tracker
         `Project-Scheduler-issues` keeps its name unless the owner says otherwise.
       - *Old addresses: a stub at the old name* (owner, 2026-12-01: "Build the stub").
@@ -176,8 +171,8 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       (2026-11-18), with item 88's old addresses.
       - *The owner:* remove the redirect URIs nothing uses any more: every one under
         `/Project-Scheduler/` once the rename (item 88) is live, including the root `/` and
-        `/preview/` ones Timeline used before v1.56.0, and the `/Systems/` root one added for
-        the rename's first hours. The stub at the old name (item 88) stays, for bookmarks.
+        `/preview/` ones. Keep `/Systems/` and `/Systems/preview/`: the Systems page signs in
+        from them (2026-12-02, item 124). The stub at the old name (item 88) stays, for bookmarks.
       - *Claude:* delete the two MSAL copies kept at the old paths for cached pages
         (`msal-browser.min.js` and `timeline/msal-browser.min.js`, v1.56.1) and drop their
         lines and `fonts/BrNStdBd.otf` from the deploy workflow's lists (on both branches).

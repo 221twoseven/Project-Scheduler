@@ -23,9 +23,9 @@ global.Date=shiftDate(Date,TODAY);
 const COMMON=path.join(__dirname,'..','common');
 function inlineCommon(html){
   return html
-    .replace(/<link rel="stylesheet" href="\.\.\/common\/common\.css(?:\?v=[^"]*)?">/,
+    .replace(/<link rel="stylesheet" href="(?:\.\.\/)?common\/common\.css(?:\?v=[^"]*)?">/, /* item 124: the Systems page's are common/ */
       ()=>'<style>'+fs.readFileSync(path.join(COMMON,'common.css'),'utf8')+'</style>')
-    .replace(/<script src="\.\.\/common\/common\.js(?:\?v=[^"]*)?"><\/script>/,
+    .replace(/<script src="(?:\.\.\/)?common\/common\.js(?:\?v=[^"]*)?"><\/script>/,
       ()=>'<script>'+fs.readFileSync(path.join(COMMON,'common.js'),'utf8')+'</script>');
 }
 
@@ -33,7 +33,7 @@ function boot(file,opts){
   opts=opts||{};
   let html=inlineCommon(fs.readFileSync(file,'utf8'));
   // strip the external msal script tag; we inject a stub instead
-  html=html.replace(/<script src="(?:\.\.\/common\/)?msal-browser\.min\.js"><\/script>/,()=>'<script>'+msalStub()+'</script>');
+  html=html.replace(/<script src="(?:(?:\.\.\/)?common\/)?msal-browser\.min\.js"><\/script>/,()=>'<script>'+msalStub()+'</script>');
 
   const dom=new JSDOM(html,{
     runScripts:'dangerously',
@@ -52,6 +52,7 @@ function boot(file,opts){
       /* REV74: the first-run coach-mark tour would otherwise auto-open inside every
          suite and swallow keyboard events. Suites that test it pass coachFirstRun. */
       if(!opts.coachFirstRun)win.localStorage.setItem('shopTimelineCoachSeen','1');
+      if(opts.signedOut)win.__msalSignedOut=win.__msalBlockPopup=true; /* item 124 */
       /* V4: suites can pre-seed localStorage to test what a reload picks up */
       if(opts.localStorage)for(const k in opts.localStorage)win.localStorage.setItem(k,opts.localStorage[k]);
       /* items 77, 80: the app's clock starts on the suite's day (opts.now) or the shared
@@ -65,9 +66,11 @@ function boot(file,opts){
 function msalStub(){
   return `window.msal={PublicClientApplication:function(cfg){
     this.cfg=cfg;
-    this.getAllAccounts=()=>[{username:'user@example.com',name:'Sam'}];
+    /* item 124: opts.signedOut starts with no account and a blocked popup; a suite clears
+       window.__msalBlockPopup to let the next popup through */
+    this.getAllAccounts=()=>window.__msalSignedOut?[]:[{username:'user@example.com',name:'Sam'}];
     this.setActiveAccount=()=>{};
-    this.loginPopup=async()=>({account:{username:'user@example.com'}});
+    this.loginPopup=async()=>{if(window.__msalBlockPopup)throw new Error('popup_window_error');return {account:{username:'user@example.com'}};};
     this.acquireTokenSilent=async()=>({accessToken:'tok'});
     this.acquireTokenPopup=async()=>({accessToken:'tok'});
     this.ssoSilent=async()=>({account:{username:'user@example.com'}}); /* v1.51.3: the silent heal */

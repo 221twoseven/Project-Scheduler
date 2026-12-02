@@ -25,7 +25,7 @@ ok('…and loads nothing else', !/\ssrc=/.test(fwd));
 
 sec('R3: Office on the Systems page and in the Apps menu');
 ok('the Systems page has an Office card that opens office/, and no Clients card',
-  /<a class="app-link" href="office\/">/.test(portal)&&!/href="clients\/"/.test(portal)&&!/app-name">Clients</.test(portal));
+  /<a class="app-link"(?: id="tile-office")? href="office\/">/.test(portal) /* v1.67.0: the id item 118 locks it by */&&!/href="clients\/"/.test(portal)&&!/app-name">Clients</.test(portal));
 ok('the Apps menu lists Office at office/, admins only, and no Clients',
   common.includes("{name:'Office',href:'office/',note:'admins only'}")&&!/name:'Clients'/.test(common));
 

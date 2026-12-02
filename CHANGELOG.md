@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.67.0 — Dec 2, 2026
+- The Systems page now asks you to sign in with your company account before it shows your apps, and shows who's signed in.
+- If you aren't an admin, the Office tile on the Systems page reads "Request access" and opens the Report a Bug or Request a Feature form instead.
+
 ## v1.66.0 — Dec 2, 2026
 - People: a person's record lists the unfinished projects they're on, each linking to the project in Timeline.
 - Office: saving or removing a client or a past project now offers Undo.
