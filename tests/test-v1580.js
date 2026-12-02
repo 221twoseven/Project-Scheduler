@@ -96,7 +96,7 @@ async function run(){
   type(q('#q'),'fwm');
   ok('search finds an alias', rows().length===1&&/Fieldwork/.test(txt(rows()[0])));
   type(q('#q'),'zzz');
-  ok('no match: "No matching clients."', txt(q('#list .empty'))==='No matching clients.');
+  ok('no match names the search, with Clear (item 108)', /^No clients match “zzz”\.\s*Clear$/.test(txt(q('#list .empty'))), txt(q('#list .empty')));
   type(q('#q'),'');
   ok('nothing selected: "Select a client to see its record."', txt(q('#rec'))==='Select a client to see its record.');
 

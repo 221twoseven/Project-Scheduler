@@ -126,7 +126,7 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
     <span id="who" title="Who you're signed in as"></span>
   </span>
 </header>
-<main id="main"></main>
+<main id="main"><p class="empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
 <div id="toasts" aria-live="polite"></div>
 <div id="auth-overlay" class="overlay hidden">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-h">
@@ -314,7 +314,10 @@ function paintList(){
   box.innerHTML=rows.map(c=>'<li><button class="row" data-name="'+esc(c.name)+'"'+(SEL===c.name?' aria-current="true"':'')+'>'
       +'<b>'+esc(c.name)+'</b>'+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')
       +'<div class="mut">'+esc(currentLine(c))+'</div></button></li>').join('')
-    ||'<li class="empty">'+(qq?'No matching clients.':'No clients yet. Add the first one.')+'</li>';
+    ||'<li class="empty">'+(qq?'No clients match “'+esc(Q.trim())+'”. <button class="btn" id="clear">Clear</button>' /* item 108 */
+      :'No clients yet. Add the first one.')+'</li>';
+  const clr=document.getElementById('clear');
+  if(clr)clr.addEventListener('click',()=>{Q='';const q=document.getElementById('q');q.value='';paintList();q.focus();});
   box.querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>{
     if(!leaveEdit())return;
     SEL=b.dataset.name;EDIT=null;VIEW=null;paintList();paintRecord();}));

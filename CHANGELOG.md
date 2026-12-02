@@ -9,8 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
-## v1.65.4 — Dec 1, 2026
+## v1.65.4 — Dec 2, 2026
 - People: "Available" and "Away until …" are now in darker green and amber, so they are easier to read.
+- People and Office: when a search finds nothing, the message repeats what you typed and has a Clear button that brings the whole list back.
+- People: the count at the top follows your search and filters, for example "2 of 14 people".
+- People and Office show "Loading…" while they open, instead of a blank page.
 
 ## v1.65.3 — Dec 1, 2026
 - A person's time off is back across their whole row on the Departments view, now drawn over the project bars in see-through stripes so you can still read the projects underneath. My Dashboard shows it the same way.

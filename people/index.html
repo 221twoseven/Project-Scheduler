@@ -147,7 +147,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
     <span id="who" title="Who you're signed in as"></span>
   </span>
 </header>
-<main id="main"></main>
+<main id="main"><p class="cd-empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
 <datalist id="cd-dl"></datalist>
 <div id="toasts" aria-live="polite"></div>
 <div id="auth-overlay" class="overlay hidden">
@@ -651,7 +651,7 @@ function paintHead(){
   const n=PEOPLE.length,el=document.getElementById('cd-head');if(!el)return;
   el.innerHTML='<h1>People</h1>'
    +'<span class="cd-sub">The company roster — roles, departments and availability</span>'
-   +'<span class="cd-src" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
+   +'<span class="cd-src" id="cd-count" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
    +(isAdmin()?'<button class="btn" id="cd-import"'+(IMPORTING?' disabled':'')+' title="Mirror the HR Employee Contacts list into this roster — adds active employees, refreshes titles and phone numbers. The HR list is never changed.">Import from Employee Contacts</button>':'')
    /* v1.43.0 (9c): the one-time tidy — offered only while a row on the list still holds another format */
    +(isAdmin()&&phoneUntidy().length?'<button class="btn" id="cd-tidy" title="Rewrite the phone column on the list in the one format, 555-555-5555 — the app already shows them that way">Tidy '+phoneUntidy().length+' phone number'+(phoneUntidy().length===1?'':'s')+'</button>':'')
@@ -742,7 +742,18 @@ function cdPaintRows(){
       +'<span class="cd-drv">'+(p.driver?'✓':'')+'</span>'
       +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.txt)+'</span>'
       +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span></div>';});
-  box.innerHTML=rows.join('')||'<div class="cd-empty">'+(qq||CD_DEPT!=='all'||CD_PF!=='all'?'No matches.':'Nothing here yet — add the first one.')+'</div>';
+  /* item 108: a miss names the search and offers Clear (search and filters) */
+  const fl=CD_DEPT!=='all'||(CD_PF!=='all'&&permsLive());
+  box.innerHTML=rows.join('')||'<div class="cd-empty">'
+    +(qq||fl?'No one matches '+(qq?'“'+esc(CD_Q.trim())+'”'+(fl?' with these filters':''):'these filters')+'. <button class="btn" id="cd-clear">Clear</button>'
+      :'Nothing here yet — add the first one.')+'</div>';
+  const clr=document.getElementById('cd-clear');
+  if(clr)clr.addEventListener('click',()=>{CD_Q='';CD_DEPT='all';CD_PF='all';
+    for(const [id,v] of [['cd-q',''],['cd-dept','all'],['cd-perm','all']]){const e=document.getElementById(id);if(e)e.value=v;}
+    cdPaintRows();document.getElementById('cd-q').focus();});
+  /* item 109: the count follows the search and filters */
+  const cnt=document.getElementById('cd-count'),n=PEOPLE.length;
+  if(cnt)cnt.textContent=(rows.length<n?rows.length+' of ':'')+n+(n===1?' person':' people')+' · SharePoint';
   /* v1.26.3 (#13): a cut-off value shows in full on hover (permission chips carry their own) */
   box.querySelectorAll('.cd-row.pp7>b,.cd-row.pp7>.cd-mut,.cd-row.pp7>.cd-avail').forEach(c=>{c.title=c.textContent;});
   box.querySelectorAll('.cd-row').forEach(r=>{

@@ -7,7 +7,27 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
-- [x] **107. People: availability colours easy to read.** Shipped v1.65.4 (PR #257, 2026-12-01).
+- [x] **108. "No matches" says what you searched for, with a Clear button,** Shipped v1.65.4 (PR #257, 2026-12-02).
+      in People and Office (style guide §6, §8). Today they say only "No matches." or "No
+      matching clients." Small.
+      - *The change:* People: No one matches “…” (or "these filters", or both); Office: No clients
+        match “…”. Clear empties the search (and People's filters) and returns to the search box.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **109. People: the "N people" count follows the search and filters.** Shipped v1.65.4 (PR #257, 2026-12-02).
+      Today it always shows the whole roster. Small.
+      - *The change:* "2 of 14 people · SharePoint" while anything is hidden.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **110. Office: "Loading…" while the page loads.** Shipped v1.65.4 (PR #257, 2026-12-02).
+      Today the page stays blank and only the sync pill says loading. Small.
+      - *The change:* People shows it too; both pages were blank until the lists arrived.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **107. People: availability colours easy to read.** Shipped v1.65.4 (PR #257, 2026-12-02).
       The teal and amber availability text is about 3:1 and 3.6:1 against the page; the
       style guide asks for 4.5:1. Darker shades of the same colours. Small.
       - *The change:* "Available" is `#11756F` and "Away until …" `#8F5E08`, both about 5:1
