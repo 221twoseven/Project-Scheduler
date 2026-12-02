@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.65.4">
+<link rel="stylesheet" href="../common/common.css?v=1.65.5">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -136,9 +136,9 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.65.4"></script>
+<script src="../common/common.js?v=1.65.5"></script>
 <script>
-const APP_VER='1.65.4'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.65.5'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null;
@@ -322,8 +322,30 @@ function paintList(){
     if(!leaveEdit())return;
     SEL=b.dataset.name;EDIT=null;VIEW=null;paintList();paintRecord();}));
 }
+/* item 111: the open client (and past project) is in the address, #/client/<id>[/past/<id>], so
+   Reload, Back from Timeline and a shared link reopen it. The list item's ID, or the name before
+   it has one. replaceState: picking clients adds no Back steps. A sign-in reply's hash is left alone. */
+const ckey=c=>String(c.spId||c.name);
+function route(){
+  const m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(location.hash);if(!m)return {sel:null,view:null};
+  const k=decodeURIComponent(m[1]),c=CLIENTS.find(x=>ckey(x)===k)||CLIENTS.find(x=>x.name===k);
+  const v=c&&m[2]?decodeURIComponent(m[2]):null;
+  return {sel:c?c.name:null,view:v&&PAST.some(y=>y.spId===v)?v:null};
+}
+function syncHash(){
+  if(/[#&](code|error)=/.test(location.hash))return;
+  const c=SEL&&CLIENTS.find(x=>x.name===SEL);
+  const h=c?'#/client/'+encodeURIComponent(ckey(c))+(VIEW&&PAST.some(y=>y.spId===VIEW)?'/past/'+encodeURIComponent(VIEW):''):'';
+  if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
+}
+function followHash(){
+  const r=route();if(r.sel===SEL&&r.view===VIEW)return;
+  if(!leaveEdit()){syncHash();return;}
+  SEL=r.sel;VIEW=r.view;EDIT=null;paintList();paintRecord();
+}
 function paintRecord(){
   const el=document.getElementById('rec');
+  syncHash();
   if(EDIT){paintEditor(el);return;}
   const c=CLIENTS.find(x=>x.name===SEL);
   if(!c){el.innerHTML='<div class="empty">Select a client to see its record.</div>';return;}
@@ -518,6 +540,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
     setSync('busy','loading…');
     await loadAll();
     LOADED=true;
+    {const r=route();SEL=r.sel;VIEW=r.view;} /* item 111 */
+    window.addEventListener('hashchange',followHash);
     setSync('ok','synced '+stamp());
   }catch(e){
     console.error(e);

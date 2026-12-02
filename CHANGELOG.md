@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.65.5 — Dec 2, 2026
+- People and Office: the person or client you have open stays open when you reload the page or come back from Timeline, and you can copy the address to share that record.
+- People: click a column heading to sort by it; click again to reverse. An arrow shows the direction.
+
 ## v1.65.4 — Dec 2, 2026
 - People: "Available" and "Away until …" are now in darker green and amber, so they are easier to read.
 - People and Office: when a search finds nothing, the message repeats what you typed and has a Clear button that brings the whole list back.

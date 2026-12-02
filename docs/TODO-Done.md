@@ -7,6 +7,21 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **111. People and Office: Back and Reload keep what you had open.** Shipped v1.65.5 (PR #258, 2026-12-02).
+      Each person and client gets its own link, so coming back from Timeline, pressing
+      Back or reloading reopens the same record. Small to medium.
+      - *The change:* `people/#/person/<id>` and `office/#/client/<id>`, plus `/past/<id>` for a
+        past project. The address is replaced, not added to, so picking records adds no Back steps.
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
+- [x] **112. People: sortable column headers that show the direction.** Shipped v1.65.5 (PR #258, 2026-12-02).
+      Today the list is always A to Z (style guide §6). Small to medium.
+      - *The change:* every column but Perms; a second click reverses; blanks always sort last.
+        The sort resets on reload (not remembered).
+      [the launch list, owner 2026-12-01: "Put all parts in draft"; from comparing the
+       built pages to `design/wireframes/`]
+
 - [x] **108. "No matches" says what you searched for, with a Clear button,** Shipped v1.65.4 (PR #257, 2026-12-02).
       in People and Office (style guide §6, §8). Today they say only "No matches." or "No
       matching clients." Small.
