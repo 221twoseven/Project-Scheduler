@@ -883,8 +883,15 @@ The root `index.html`, built to the owner's Portal Option 1 wireframe
 surface on the new chrome. A 56px header (wordmark, divider, the page's name), a page title
 with one line under it, and a three-up grid of app cards, two-up under 760px and one-up under
 500px. A built product's card is a link with an icon tile, a → and an "Open …" line; one not
-built yet is greyed (no fill, a dashed edge, muted text) and has no link and no arrow. The
-wireframe's avatar, recent work and signed-in footer wait for a page that signs in.
+built yet is greyed (no fill, a dashed edge, muted text) and has no link and no arrow.
+
+**Signed in (v1.67.0, items 124 and 118).** The page signs in; until then a muted line
+(`.gate`) reads "Signing in…", or offers a primary **Sign in** button when the popup was
+blocked, and the cards are hidden. The signed-in name sits at the header's right (`#who`,
+11px, white at 75%). A card the person can't use is **locked** (`.app-link.locked`): a ↗
+instead of the →, the foot in `--ts-muted` reading "Request access · admins only", and the
+card opens the request form. The wireframe's avatar, Apps menu, recent work and signed-in
+footer aren't built yet.
 
 **The shell (v1.57.0, item 52 step 4).** The header pieces moved into `common/common.css`
 as `.ts-top`, `.ts-brand` and `.ts-app`, with the Brauer Neue `@font-face`; the Systems page
@@ -913,6 +920,7 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 .icon{width:30px;height:30px;border-radius:6px;background:var(--ts-sidebar)}   /* 16px line icon, stroke 1.5 */
 .app-description{min-height:35px;font-size:12px;color:var(--ts-muted)}   .app-foot{margin-top:auto;font-size:11px;color:var(--ts-link)}
 .app-link.off{background:transparent;border-style:dashed}   /* head, icon and foot in --ts-muted */
+.app-link.locked .app-foot{color:var(--ts-muted)}   /* and ↗ in .go; item 118 */
 ```
 
 New literal: `#B7C7DF`, the header's page name, from the wireframe (6.9:1 or better across the header gradient). The

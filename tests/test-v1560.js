@@ -44,7 +44,9 @@ sec('R2: the cards\' links');
 want.forEach((w,i)=>w[3]
   ?ok(w[0]+' links to '+w[3]+', with the → arrow', tiles[i]&&tiles[i].tagName==='A'&&tiles[i].getAttribute('href')===w[3]&&part(tiles[i],'.go')==='→')
   :ok(w[0]+' is greyed, not a link, and has no arrow', !!tiles[i]&&tiles[i].tagName!=='A'&&tiles[i].classList.contains('off')&&!tiles[i].closest('a')&&!tiles[i].querySelector('.go')));
-ok('the page loads no script file and no MSAL: it never signs in', !/\ssrc=/.test(portal)&&!/msal/i.test(portal.replace(/<!--[\s\S]*?-->/g,'')));
+/* v1.67.0 (item 124, owner 2026-12-02: "add sign in"): the page signs in, with the shared core
+   from common/ and no other script file (test-v1670 checks the sign-in). */
+ok('the page loads only the shared sign-in: common/msal-browser.min.js and common/common.js', [...portal.matchAll(/\ssrc="([^"?]+)/g)].map(m=>m[1]).join()==='common/msal-browser.min.js,common/common.js');
 
 sec('R3: old links go on to timeline/');
 const fwd=(portal.match(/<script>([\s\S]*?)<\/script>/)||[])[1]||'';
@@ -107,8 +109,9 @@ async function run(){
   /* v1.56.1 (item 85): MSAL moved on from timeline/ into common/, shared by every product */
   ok('its MSAL file loads from common/, and is there', raw.includes('<script src="../common/msal-browser.min.js"></script>')&&fs.existsSync(path.join(ROOT,'common','msal-browser.min.js')));
   /* v1.56.1: the root keeps an MSAL copy for one release, for a page cached from before the move
-     (test-v1561 checks it's identical); the Systems page itself never loads it. */
-  ok('the root no longer holds the app, and the Systems page loads no MSAL', !/const APP_VER=/.test(portal)&&!/msal-browser/.test(portal));
+     (test-v1561 checks it's identical). v1.67.0 (item 124): the Systems page signs in, with
+     the copy in common/, never the root's. */
+  ok('the root no longer holds the app, and the Systems page loads common/\'s MSAL, not the root\'s', !/const APP_VER=/.test(portal)&&!/src="msal-browser/.test(portal)&&/src="common\/msal-browser/.test(portal));
   const font=(/url\('([^']*BrNStdBd\.otf)'\)/.exec(src)||[])[1];
   ok('the wordmark font is one folder up, and there', font==='../design/fonts/BrNStdBd.otf'&&fs.existsSync(path.join(ROOT,'timeline',font)), font);
   /* v1.57.0 (item 52 step 4): both pages read the font through common/common.css */

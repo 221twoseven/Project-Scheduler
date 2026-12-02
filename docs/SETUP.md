@@ -12,7 +12,7 @@ client ID, or tenant ID; only add/adjust redirect URIs with care (see `CLAUDE.md
 ## Live app
 
 - **URL:** https://221twoseven.github.io/Project-Scheduler/ is the Systems page (product
-  tiles, no sign-in); Timeline is https://221twoseven.github.io/Project-Scheduler/timeline/
+  tiles; it signs in since v1.67.0, item 124); Timeline is https://221twoseven.github.io/Project-Scheduler/timeline/
   (since v1.56.0, item 49).
 - **Hosting:** GitHub Pages, published by `.github/workflows/deploy-pages.yml`: `main`
   at the root, `development` at `/preview/` (same sign-in, same lists), each with the
@@ -51,10 +51,8 @@ https://221twoseven.github.io/Project-Scheduler/preview/
 
 One line per product, production and `/preview/`: Timeline, Clients since v1.58.0 (item
 86: added before that PR merged; Office since v1.61.0, item 94), and People since v1.62.0
-(item 87: added 2026-11-19, before that PR merged). The Systems page never signs in. The last
-two are where Timeline lived before v1.56.0: a tab opened before the move still signs in
-from there, so keep them until v1.56.0 has been on production for a working day, then they
-can go. (`/test/` was registered for item 72 on 2026-10-16 and retired 2026-10-19; its URI
+(item 87: added 2026-11-19, before that PR merged). The last two are the Systems page's: it
+signs in since v1.67.0 (item 124), and Timeline lived there before v1.56.0. Keep them. (`/test/` was registered for item 72 on 2026-10-16 and retired 2026-10-19; its URI
 can be removed.)
 
 Rules:

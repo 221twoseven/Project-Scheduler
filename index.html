@@ -8,8 +8,9 @@
 <!-- The Systems page (item 49, D4): one card per product, laid out as the owner's Portal
      Option 1 wireframe. Timeline lives in timeline/, Office in office/ (item 86 built it as
      Clients, v1.58.0; item 94 renamed it Office, v1.61.0), People in people/ (item 87, v1.62.0).
-     The wireframe's Apps menu, avatar, recent
-     work and signed-in footer wait for a page that signs in. -->
+     It signs in like the products (item 124, v1.67.0): the tiles show once you're signed in,
+     and someone who isn't an admin sees Office's tile locked (item 118). The wireframe's Apps
+     menu, avatar, recent work and signed-in footer are still to come. -->
 <script>
 /* Old links and bookmarks: a #/… route or a #view= link belonged to Timeline when it lived
    here. Send it on to timeline/ with the route intact. A sign-in reply (#code=…) stays put. */
@@ -19,7 +20,7 @@ else if(/^#(\/|view=)/.test(location.hash))location.replace('timeline/'+location
 <!-- A Timeline tab opened before the move still checks this page for a newer build, so this
      page names the move's release for it: APP_VER='1.56.0' (fixed; only pre-move tabs read it). -->
 <!-- The suite tokens and the shell's header come from the shared stylesheet (item 52 step 4). -->
-<link rel="stylesheet" href="common/common.css?v=1.66.0">
+<link rel="stylesheet" href="common/common.css?v=1.67.0">
 <style>
 /* The look of the owner's Portal Option 1 wireframe (design/wireframes/), in the target
    guide's tokens and normalised values (design/TwoSeven-Application-Style-Guide.md §2–§5, §10). */
@@ -44,6 +45,18 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 /* Not built yet: no link, no arrow, no panel fill, a dashed edge, muted text. */
 .app-link.off{background:transparent;border-style:dashed}
 .app-link.off .app-head,.app-link.off .icon,.app-link.off .app-foot{color:var(--ts-muted)}
+/* item 118: Office for someone who isn't an admin — the wireframe's locked tile, which asks for access. */
+.app-link.locked .app-foot{color:var(--ts-muted)}
+/* item 124: who's signed in (as in the products' headers), and the line shown until then. */
+.grow{flex:1}
+#who{font-size:11px;color:rgba(255,255,255,.75);white-space:nowrap}
+@media (max-width:760px){#who{display:none}} /* as in Office: the header has no room for it on a phone */
+.gate{display:flex;align-items:center;gap:12px;color:var(--ts-muted)}
+[hidden]{display:none!important} /* the grid's and the line's own display would beat the attribute */
+/* Office's button, for Sign in */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:var(--ts-radius-control);border:1px solid var(--ts-line);background:var(--ts-panel);font:inherit;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--ts-action);border-color:var(--ts-action);color:var(--ts-on-action)}
+.btn.primary:hover{background:var(--ts-action-hover)}
 .help{margin-top:24px;font-size:12px}
 .help a{color:var(--ts-link)}
 @media (max-width:760px){main{padding:24px 20px}.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -54,6 +67,8 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 <header class="ts-top">
   <span class="ts-brand">TWOSEVEN INC.</span>
   <span class="ts-app">Systems</span>
+  <span class="grow"></span>
+  <span id="who" title="Who you're signed in as"></span>
 </header>
 <main>
   <div class="intro">
@@ -61,13 +76,49 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
     <p>Open an app to get started.</p>
   </div>
   <!-- Icons: the wireframe's line icons (Lucide shapes), inline. -->
-  <ul class="app-grid">
+  <p id="gate" class="gate" role="status">Signing in…</p>
+  <ul class="app-grid" hidden>
     <li><a class="app-link" href="timeline/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 16h8"/></svg></span><span class="app-name">Timeline</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Plan schedules, assignments and production.</span><span class="app-foot">Open Timeline</span></a></li>
-    <li><a class="app-link" href="office/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/></svg></span><span class="app-name">Office</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find clients, their cost codes and their full project history.</span><span class="app-foot">Open Office · admins only</span></a></li>
+    <li><a class="app-link" id="tile-office" href="office/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/></svg></span><span class="app-name">Office</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find clients, their cost codes and their full project history.</span><span class="app-foot">Open Office · admins only</span></a></li>
     <li><a class="app-link" href="people/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg></span><span class="app-name">People</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find colleagues, roles and availability.</span><span class="app-foot">Open People</span></a></li>
   </ul>
   <!-- item 117: the wireframe's footer link; it opens Timeline's Report a Bug or Request a Feature form (owner, 2026-12-01). -->
   <p class="help"><a href="timeline/#/issues">Get help or request access</a></p>
 </main>
+<script src="common/msal-browser.min.js"></script>
+<script src="common/common.js?v=1.67.0"></script>
+<script>
+/* Item 124 (owner, 2026-12-02: "add sign in"): the Systems page signs in with the products'
+   shared sign-in, which returns to this page's own address. The tiles show once you're in.
+   Item 118 (owner, 2026-12-02: "Locked tile"): someone who isn't an admin sees Office's tile
+   locked, and it opens the request form. Only the look: Office still turns them away itself. */
+const GATE=document.getElementById('gate'),GRID=document.querySelector('.app-grid');
+function lockOffice(){
+  const a=document.getElementById('tile-office');
+  a.classList.add('locked');a.setAttribute('href','timeline/#/issues');
+  a.querySelector('.go').textContent='↗';
+  a.querySelector('.app-foot').textContent='Request access · admins only';
+}
+async function systemsBoot(clicked){
+  GATE.textContent='Signing in…';
+  try{await store.signIn();}
+  catch(e){ /* a blocked or closed popup: a click on Sign in opens it (popup blockers allow a click) */
+    console.error(e);
+    GATE.innerHTML='Sign in with your company account to open your apps. <button class="btn primary" id="signin">Sign in</button>';
+    document.getElementById('signin').addEventListener('click',()=>systemsBoot(true));
+    return;
+  }
+  const w=store.who();document.getElementById('who').textContent=w?w.name:'';
+  /* The admin rule is Office's own (rosterAdmin). The staff list unreachable: the roster
+     Timeline keeps in this browser decides, as it does in Office. */
+  let people;
+  try{people=(await store.list('staff')).map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin)}));}
+  catch(e){try{people=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(_){people=[];}}
+  if(!rosterAdmin(people))lockOffice();
+  GATE.hidden=true;GRID.hidden=false;
+  if(clicked)GRID.querySelector('a').focus(); /* the Sign in button is gone: keyboard users land on the first tile */
+}
+if(!/^#(\/|view=)/.test(location.hash))systemsBoot(); /* an old link is on its way to timeline/ */
+</script>
 </body>
 </html>

@@ -35,8 +35,9 @@ Project rules and context for working in this repository. Read this before makin
   rewrites the duplicate's names on Timeline's records (owner, 2026-11-19). It carries
   Timeline's `APP_VER`; `tests/test-v1620.js` boots it, and `bootPeople` in `tests/harness.js`
   boots it beside Timeline for the older suites.
-- **`index.html` at the root — the Systems page**: a static page of product tiles, no
-  sign-in. It forwards old `#/…` and `#view=` links to `timeline/`. A new product gets a tile
+- **`index.html` at the root — the Systems page**: the product tiles, shown once you sign
+  in (item 124, v1.67.0: the shared sign-in from `common/`; Office's tile is locked for
+  someone who isn't an admin, item 118). It forwards old `#/…` and `#view=` links to `timeline/`. A new product gets a tile
   here and a folder of its own (`people/`, `office/`; see "One folder per product" in `docs/Decisions.md`).
 - **`design/Design-Language.md` — the design system. Read it before any change that
   touches appearance or interaction.** If a change contradicts it, either follow the
