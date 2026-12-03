@@ -42,17 +42,22 @@ Project rules and context for working in this repository. Read this before makin
 - **`design/Design-Language.md` — the design system. Read it before any change that
   touches appearance or interaction.** If a change contradicts it, either follow the
   doc or update the doc in the same PR — never silently diverge.
-- **`design/wireframes/` — the owner's portal, People and Clients wireframes: the aesthetic
-  target.** `design/TwoSeven-Application-Style-Guide.md` distils them. New or migrated
-  chrome (the Systems page, the shell, People, Clients) is built to them, not to the
-  as-built style guide below.
+- **`design/wireframes/` — the owner's portal, People, Clients and Office wireframes: the
+  build target.** A wireframe is what gets built, in function as well as look, never a
+  discussion paper (owner, 2026-12-03: Office and People are built to their whole
+  wireframes for v2). `design/TwoSeven-Application-Style-Guide.md` distils their look. New
+  or migrated chrome (the Systems page, the shell, People, Office) is built to them, not to
+  the as-built style guide below.
 - **`design/Style-Guide.md` — the tokens, values and component recipes as shipped** (the
   *what* to Design-Language's *why*), and the spec another Systems product or the future
   shared `common.css` copies from. A PR that adds a token, a recurring colour, or a component
   style updates its tables in the same PR.
 - **`docs/TODO.md` — the work, as a one-screen summary** (item 89, 2026-11-18): where we
-  stand, the launch in order ("Now"), who each open item waits on, what's next, later and
-  on hold — then each open item's notes, in the same order. **Its order is the owner's
+  stand, the build of v2 in order ("Now"), who each open item waits on, what's next, later and
+  on hold — then each open item's notes, in the same order. **v2 is a complete, functional
+  People and Office, not a date** (owner, 2026-12-03; `docs/Decisions.md`, "What v2.0.0
+  means"): work that builds it comes before polish, and `main` gets v2.0.0 only when its
+  tests pass. **Its order is the owner's
   approval:** take the top item Claude can do ("Now", then "Next"), or the one the owner
   names, and don't ask "what's next". Only ⚠ schema items and architectural changes still
   need an explicit go (see "Change discipline"). **Plain names, not codes** (owner,

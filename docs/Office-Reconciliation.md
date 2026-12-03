@@ -9,6 +9,15 @@ reviewed is `TwoSeven-Office-Wireframe.html` (Concept 01, the owner's desktop; n
 repository). Its records, sums, JavaScript state and permissions are illustrative and are
 not read as a specification, schema or implementation reference.
 
+**Superseded in part, 2026-12-03 (owner; item 125).** The wireframe is now the build target
+for v2, in full, and it is in the repository
+([`TwoSeven-Office-Wireframe.html`](../design/wireframes/TwoSeven-Office-Wireframe.html)).
+Refinement 4 ("leads and estimates are built once, on the chosen platform") is replaced:
+Office's non-money records are built now on temporary SharePoint lists. Refinement 3 stands,
+and a field that needs the Azure database is drawn locked. "The launch is untouched" and
+"after the launch" below no longer hold; §6's sequence is replaced by "Now" in `TODO.md`.
+The business questions in §4 and the inconsistencies in §8 still apply as each part is built.
+
 Read with: [`TODO.md`](TODO.md), [`Decisions.md`](Decisions.md),
 [`Architecture-Review-Backend.md`](Architecture-Review-Backend.md),
 [`TwoSeven-Application-Style-Guide.md`](../design/TwoSeven-Application-Style-Guide.md).

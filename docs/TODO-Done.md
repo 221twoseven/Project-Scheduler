@@ -7,6 +7,30 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **125. Say what v2 is, and reorder the work to build it** (owner, 2026-12-03).
+      Done 2026-12-03, docs only (PR #261). The owner: "We are not launching v2 right
+      now, we are building it. We need a comprehensive definition of what v2 is; it is not
+      simply a time marker", and "We have a wireframe for the office app that you have not
+      built our Office app to match. Why not?"
+      - *The definition* (Decisions.md, "What v2.0.0 means"): a complete, functional People
+        and Office, tested by one pilot job run from lead to closeout with nothing typed
+        twice. It replaces the 2026-12-01 entry, "v2.0.0 is the Systems launch".
+      - *Rulings the same day:* Office is built to the whole Office wireframe and People to
+        the whole People wireframe; a field that needs the Azure database is drawn locked;
+        everything else saves now, in temporary SharePoint lists; Timeline's list is the
+        company's one project list; the pilot is one new job, from the lead; v2 replaces the
+        Master Project Tracker's shared columns, the Master Cost Code List, the client
+        master workbook and the estimate and forecast sheets.
+      - *Why Office didn't match its wireframe:* Office is the Clients app, built to the
+        Clients wireframe a week before the Office wireframe existed. When that arrived it
+        was reconciled on paper (item 102), under two rules that put nearly all of it behind
+        the Azure database, and the launch came first.
+      - *The work:* "Now" in TODO.md is the build. New items 126 to 132; items 103, 105, 45,
+        44, 42, 43, 11, 10, 104 and 18 re-scoped and moved into it. The Office wireframe is
+        in `design/wireframes/`. Item 26's 2026-12-02 ruling is recorded with it.
+      - *Record:* `docs/Milestones/Phase-7-Pilot-Readiness/2026-12-03-v2-definition.md`.
+      [owner, 2026-12-03]
+
 - [x] **124. The Systems page signs in.** Shipped v1.67.0 (PR #260, 2026-12-02).
       Owner, 2026-12-02: "why doesn't the portal require a login? that seems baseline", then
       "add sign in". The page used to be links only (item 49 left sign-in out to keep it
