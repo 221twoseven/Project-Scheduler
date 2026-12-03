@@ -926,6 +926,34 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 New literal: `#B7C7DF`, the header's page name, from the wireframe (6.9:1 or better across the header gradient). The
 "Open …" line uses `--ts-link`, not `--ts-action`, so it keeps 4.5:1 on the hover tint.
 
+### 7.15 Locked field (v1.68.0, item 126; `common/common.css`)
+
+A field whose data belongs in the Systems database, which is waiting on approval: every
+dollar figure in Office, People's private HR fields. Drawn only through `lockedField()` and
+`lockedNote(what, tail)` in `common/common.js`; a product never writes the words or the
+markup itself (`test-v1680`). The label keeps its normal style; the value is replaced.
+
+```css
+.ts-locked{display:inline-flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--ts-muted)}   /* 14px lock, stroke 1.4 */
+.ts-locked-note{margin-top:14px;padding:10px 14px;background:var(--ts-soft);border-left:2px solid var(--ts-line);font-size:12px;color:var(--ts-muted)}
+```
+
+| Part | Words (owner, 2026-12-03) |
+|---|---|
+| The value | "Available with the Systems database" |
+| Under a panel that holds any | "*What* are kept in the Systems database, which is waiting on approval." plus one sentence for the place ("Nothing is missing from this project.") |
+
+No new colour: `--ts-muted` on `--ts-panel` is 5.5:1, on `--ts-soft` 5.2:1. Never a figure,
+a zero or a dash in a locked field, and never `disabled` styling on a real control: nothing
+here is a control.
+
+Also v1.68.0, in `office/` only (the Office wireframe's recipes, on suite tokens): the left
+rail `.rail` (168px, `--ts-sidebar`, current page on `--ts-selected` in `--ts-link`), stage
+buttons `.stagebar`, the register table `.reg` (header row on `--ts-soft`, 11px), record tabs
+`.tabs` (2px `--ts-action` underline on the selected tab), and stage chips `.chip`
+(`data-k="good|warn|blue"` on the success, warning and selected pairs). They move to
+`common.css` when People takes the same rail and tabs.
+
 ---
 
 ## 8. Print

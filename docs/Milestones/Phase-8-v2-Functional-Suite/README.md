@@ -32,7 +32,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 
 | # | What it builds | Items | Record |
 |---|---|---|---|
-| 1 | A locked field, drawn one way; Office's rail, Projects register and project record | 126, 103 | |
+| 1 | A locked field, drawn one way; Office's rail, Projects register and project record | 126, 103 | [v1.68.0](2026-12-03-office-register-and-record.md) |
 | 2 | Client details and contacts; the temporary lists' spec | 105, 127 | |
 | 3 | A job lead, and Office's Overview page | 45 | |
 | 4 | The estimate record | 44 | |

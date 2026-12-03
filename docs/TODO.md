@@ -16,16 +16,18 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-03:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.67.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.68.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
-  its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
+  its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
+  and a record for each project, with dollar figures drawn locked; People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **We are building v2, not launching it** (owner, 2026-12-03). v2 is a complete,
   functional People and Office, ready to hand to management or to a pilot on one job: a
   single hub for the company's data, each fact entered once. Its full definition and each
   product's test are in Decisions.md, "What v2.0.0 means". Office and People as they stand
-  on preview are not that: Office is a client list, People a roster.
+  on preview are not that yet: Office reads and shows, but can't yet take a lead, an
+  estimate, an opening or a closeout; People is a roster.
 - **Nothing goes to `main` until v2's tests pass on preview** and the owner says so; the
   repository is renamed to `Systems` with that release. Polish waits.
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
@@ -42,27 +44,27 @@ Office is built to the whole Office wireframe and People to the whole People wir
 SharePoint lists; a field that needs the Azure database is drawn locked (owner,
 2026-12-03).
 
-1. **A locked field, drawn one way everywhere** — how a field that waits on the backend
-   looks and reads; you approve the wording first (item 126).
-2. **Office's rail, Projects register and project record** — the wireframe's pages and
-   tabs, over the data Office already reads (item 103).
-3. **Client details and contacts**, with archive instead of delete (item 105).
-4. **The temporary lists**, as one spec you apply once (item 127).
-5. **A job lead, and Office's Overview page** (item 45).
-6. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
-7. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
+Built so far, on preview: the locked field, and Office's rail, Projects register and
+project record. Each build's record, with its version, is in
+[`Milestones/Phase-8-v2-Functional-Suite/`](Milestones/Phase-8-v2-Functional-Suite/README.md).
+
+1. **Client details and contacts**, with archive instead of delete (item 105).
+2. **The temporary lists**, as one spec you apply once (item 127).
+3. **A job lead, and Office's Overview page** (item 45).
+4. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
+5. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
    "schedule this job" (items 42, 43).
-8. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
-9. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-10. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-    organization, checklists; HR-private fields locked (item 129). Can run beside 5 to 9.
-11. **Each fact in one place** — Timeline stops creating staff rows; one client link
+6. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+7. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+8. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 3 to 7.
+9. **Each fact in one place** — Timeline stops creating staff rows; one client link
     everywhere (item 130).
-12. **The Systems page says what each product does** (item 131).
-13. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-14. **The backend's case for management** — what each locked field needs, the Azure cost
+10. **The Systems page says what each product does** (item 131).
+11. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+12. **The backend's case for management** — what each locked field needs, the Azure cost
     and who runs it (item 132).
-15. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+13. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -92,7 +94,6 @@ The rest of what's still to be gathered from people is under "Material to gather
 details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
-
 
 ## Later — waits on other work
 
@@ -134,46 +135,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **126. A locked field, drawn one way everywhere** (owner, 2026-12-03: "fields are
-      locked/greyed out until the backend can support them. It needs to present as
-      done/just waiting for management sign off on backend efforts"). One shared pattern in
-      `common/` for a field, a column, a tile or a whole panel whose data belongs in the
-      Azure database: the label stays, the value is greyed, and one line says why.
-      - The wording and the look are shown to the owner before anything is built.
-      - Never a zero and never a made-up number: a locked value shows no figure.
-      - Readable by a screen reader as unavailable, with the reason (Design-Language §9).
-      - Used by Office's dollar figures (items 44, 11, 103, 104) and People's HR-private
-        fields (item 129).
-      - *Done when:* one helper draws every locked field; a test fails if a product draws
-        one any other way, and another fails if any save sends a dollar value to SharePoint.
-      - *Waits on:* the owner's OK on the wording.
-      [owner, 2026-12-03]
-
-- [ ] **103. Office's Projects register and project record** (owner, 2026-11-25, item
-      102: "Approve all"; after the launch). Office's main object becomes the project
-      (Decisions.md, "What we're building", Office's shape).
-      - *Part 1, the register:* a read-only list of every project Office reads today —
-        Timeline's projects and past projects (item 95) — with search, client and PM
-        filters, and groups worked out from today's facts (forecast, current, finished,
-        before Timeline). Office's rail gains Projects beside Clients. No new writes, no
-        money, no new columns.
-      - *Part 2, the record:* a row opens one project record with only the tabs that have
-        data: Overview (item 95's panel), Schedule (read from Timeline, with its link), and
-        Documents once item 95's folder location exists. A past project shows no estimate,
-        opening or closeout tab. The client's record links to the same records.
-      - *Grows with:* items 45, 44, 43 and 11 each add their group and tab; item 104 adds
-        Financials. Groups are always worked out, never stored.
-      - *Done when:* every project appears once; the harness records no write from the
-        register; a client's record and the register agree on counts; Design-Language §9
-        checked (tabs with tab panels and arrow keys).
-      - *v2 (owner, 2026-12-03):* no longer read-only or after the launch. Built now, to the
-        Office wireframe: the rail (Overview, Projects, Clients, Reports, Administration)
-        and the record's eight tabs (Overview, Estimate, Project open, Schedule, Financials,
-        Closeout, Documents, Activity). A tab whose item isn't built yet says so; it isn't
-        hidden. The Value column and the Commercial Summary are locked fields (item 126).
-        Waits on nothing.
-      [`Office-Reconciliation.md` §3, item A]
 
 - [ ] **105. Client contacts and details in Office** (owner, 2026-11-25, item 102). A
       client is a name and a cost-code alias today. Add its contacts (name, role, email,

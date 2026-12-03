@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.68.0 — Dec 3, 2026
+- Office has a Projects page: every project in one list, Timeline's and the ones from before Timeline, each with its stage, cost code, PM and date. Search it, or filter by stage, client or PM.
+- Office: a project opens its own record, with tabs for its details, schedule and financials. Tabs that aren't built yet say so.
+- Office: dollar figures read "Available with the Systems database" until that database is approved.
+- Office has a menu down the left side to switch between Projects and Clients.
+
 ## v1.67.0 — Dec 2, 2026
 - The Systems page now asks you to sign in with your company account before it shows your apps, and shows who's signed in.
 - If you aren't an admin, the Office tile on the Systems page reads "Request access" and opens the Report a Bug or Request a Feature form instead.
