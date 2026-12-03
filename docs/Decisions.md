@@ -37,7 +37,24 @@ projects (`ShopTimeline_PastProjects`) are Office's data.
    decision), so those features wait for it.
 4. *Leads and estimates are built once, on the chosen platform* (the data-platform
    decision's gate: rows move at most once). Items 45 and 44 aren't started on SharePoint
-   lists.
+   lists. **Replaced 2026-12-03**, below.
+
+**Office in v2** (owner, 2026-12-03; "What v2.0.0 means"). Three rulings, which replace
+ruling 4 and keep ruling 3:
+1. *Office is built to the whole Office wireframe*
+   ([`TwoSeven-Office-Wireframe.html`](../design/wireframes/TwoSeven-Office-Wireframe.html),
+   Concept 01), money pages included: Overview, Projects, Clients, Reports, Administration,
+   and the project record's eight tabs.
+2. *A field whose data belongs in the Azure database is drawn but locked.* "v2 is complete
+   with fields representing azure-held data, but fields are locked/greyed out until the
+   backend can support them. It needs to present as done/just waiting for management sign
+   off on backend efforts." Every dollar figure is such a field: money is still never kept
+   in a SharePoint list.
+3. *Everything else really works and saves now*, in temporary SharePoint lists: "we will
+   create a temporary sharepoint list to demonstrate functionality but that will not be the
+   production data store." Leads, estimate records (number, revision, state, approval), cost
+   codes, the opening, closeout steps, contacts and activity are built on them (item 127).
+   The production store is the Azure database; rows move there once.
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|
@@ -96,19 +113,20 @@ start. It already exists, as Office's first part (item 86, renamed by item 94).
    that. (The principle holds on any platform: protection is enforced below the UI. If
    the data-platform decision moves the registries behind an API, the enforcement is the API's server-side
    authorization instead of each user's token; see the permissions decision.)
-5. **Then Timeline runs on the shared registries** — the first `ShopTimeline_*` master
-   retired in favour of a shared one, as v2.x. v2.0.0 itself is the Systems launch (ruled
-   2026-12-01, "What v2.0.0 means").
+5. **v2 is the suite doing this for one real job**: a job goes from lead to closeout
+   through Office, People and Timeline with no fact typed twice ("What v2.0.0 means", ruled
+   2026-12-03). Moving the registries to the Azure database follows it.
 
 **Where the open work lands** (product → items and this file decisions):
 
-- **People** — items 4, 9, 19, 26, 27; the employee-directory decision, the worker-types decision, the integrations decision (the ADP connection).
+- **People** — item 129 (People to its wireframe, v2); items 4, 9, 19, 26, 27; the employee-directory decision, the worker-types decision, the integrations decision (the ADP connection).
 - **Office** (the client list included, 2026-11-19) — items 94 (the rename) and 95 (more
-  detail on past projects); after the launch, 103 (the Projects register and project
-  record) and 105 (client contacts); then 45, 44, 42, 43 in that order, with 13 and 14 as
-  inputs, then 11, then 104 (project financials and reports) last; item 28 (client IDs; person IDs with People); the stable-IDs ruling;
-  the project-list decision, the departments-as-data decision, the integrations decision.
-- **Timeline** — items 1–3, 5–8, 10, 12, 18, 20, 22, 23, 25, 29, 32–41; the polling-budget decision, the shop-terminal idea.
+  detail on past projects); for v2, in order: 126 (the locked-field pattern), 103 (the
+  Projects register and project record), 105 (client contacts), 127 (the temporary lists),
+  then 45, 44, 42, 43, then 11, then 104 and 128 (financials, reports and administration,
+  dollars locked), with 13 as an input; item 28 (client IDs; person IDs with People); the stable-IDs ruling;
+  the project-list ruling, the departments-as-data decision, the integrations decision.
+- **Timeline** — items 1–3, 5–8, 10, 12, 18, 20, 22, 23, 25, 29, 32–41, 130; the polling-budget decision, the shop-terminal idea.
 - **Systems as a whole** (portal, shared module, sign-in, hosting) — items 15–17, 21, 24,
   30, 31, 48–52; the permissions decision, the one-folder-per-product ruling, the what-v2.0.0-means decision, the Company Data ruling, the integrations decision, the data-platform decision. The design-resources question is tabled.
 
@@ -120,7 +138,12 @@ four products and is tabled — owner, 2026-09-29, the design-resources question
 
 ## The roadmap
 
-Three phases. Phase 7 is the one running now.
+Three phases. **Reordered 2026-12-03 (owner):** the work running now is **v2, the
+functional suite** ("What v2.0.0 means"): Office and People built to their wireframes, and
+one pilot job run from lead to closeout. It takes Office and People from the Phase 8 row and
+closeout from the Phase 9 row, on SharePoint lists. The rest of Phase 8 (the move to the
+Azure database, the registries) follows v2. The rows below are as written before that
+ruling; where they say "after the Systems launch", read "after v2".
 
 | Phase | Versions | Goal | Done when |
 |---|---|---|---|
@@ -129,25 +152,6 @@ Three phases. Phase 7 is the one running now.
 | **9 — Systems: the portal and the products** | v2.x → v3 | The Systems portal at `/` (shipped early: v1.56.0, item 49); Clients as its own product (Office and People arrived in Phase 8); Office's closeout screen (item 11), the last step of the cycle; Timeline moved to `/timeline/` (also v1.56.0); one shared code module and design language, with each product keeping its own identity; permission sets per audience | Each audience (PM, HR, Accounting, Purchasing, Operations, Management) has its own product over the same records; records are created and deleted only in the product that owns them; nothing is typed in twice; a finished job can't slip through without its balance invoice [vision; brief §8.4–8.5, §9 P2–P3] |
 
 ## Open questions
-
-### Which list becomes the company's one project list (was D1)
-
-*Open.* Which list becomes the company's one project
-registry: Current 2-7 Projects, extended (brief §6.7), or `ShopTimeline_Projects`,
-promoted?
-*Recommend:* run item 14's schema comparison first. Whichever wins, the other becomes a
-read-only mirror for one parallel period, then is retired — never a permanent two-way
-sync between two editable masters. Moving off `ShopTimeline_Projects` is no longer
-blocked by the colleague app (the colleague-app ruling), but the migration record still names what changes.
-Whichever list wins, Office (Phase 8) edits its setup fields and Timeline its
-operational ones (owner, 2026-09-29).
-*The business rule and the storage, separated (2026-10-08):* the ruling the project-list decision needs is
-**exactly one authoritative Project record per job, and no permanent two-master sync**.
-That holds on any platform. *Which store holds it* follows the data-platform decision: on SharePoint, one of
-the two lists above; on Dataverse or Azure SQL, possibly a new `Projects` table that
-neither list becomes. Item 14's comparison is needed either way, because both lists hold
-business knowledge that has to migrate and dependents that have to be re-pointed.
-[brief §6.7, §14]
 
 ### Which list is the employee directory (was D5)
 
@@ -292,6 +296,11 @@ once. Backend guardrails entered `CLAUDE.md` on 2026-11-19, when the Azure test 
 *Office on the platform (owner, 2026-11-25, item 102):* money is never kept in a list, and
 leads and estimates are built only on the chosen platform ("What we're building", Office's
 shape). Item 44's scope answer still settles how much of Office that is.
+*Azure doesn't gate v2 (owner, 2026-12-03):* the second half of that is replaced. Office's
+non-money records are built now on temporary SharePoint lists, behind the `store` layer,
+and move to the Azure database once; fields that need the database are drawn locked
+("What we're building", Office in v2). The Azure test (item 51) becomes the evidence for
+management's sign-off of the backend (item 132).
 [owner and the backup maintainer 2026-10-08; `docs/Architecture-Review-Backend.md`]
 
 ### Worker types (employee, freelance and so on) (was D9)
@@ -384,14 +393,53 @@ and no TV redesign in the pilot.
 
 ### What v2.0.0 means (was D7)
 
-*Ruled 2026-12-01 (owner): v2.0.0 is the Systems launch.* The People app, the Office app
-and the Systems page go to production together, complete, with the repository renamed to
-`Systems` the same evening (item 88): "the name change should be a part of that, and can
-be a signifier of the v2 significance." The first number moves because the launch breaks
-things people rely on: the address, Timeline's People and Clients pages, the home page.
-The shared registries ("What we're building" point 5, the earlier recommendation) arrive
-later as v2.x. Until the launch, development keeps v1.x numbers; the launch release is
-numbered v2.0.0 when it is cut.
+*Ruled 2026-12-03 (owner): v2 is a complete, functional suite, not a date.* "v2 means we
+have a wholly complete and functional People and Office app that is ready for production,
+or at least a pilot rollout for a single project… The core function and reason for the
+Systems suite of apps altogether is a single hub for all of the company's data, with zero
+redundancies and multiple touchpoints for each datapoint." And: "We are not launching v2
+right now, we are building it… v2 must refer to a complete and functional suite of apps
+that is ready to hand to management to review."
+
+**v2 is met when** one real job can go from lead to closeout through Systems with no fact
+typed twice, management can open every page of People and Office and see a finished
+product, and the only locked fields are those waiting on the backend's approval. One rule
+across the suite: each fact is created in one product and read everywhere else.
+
+| Product | What it must do | Owns | Its test |
+|---|---|---|---|
+| **Office** | The whole Office wireframe ("What we're building", Office in v2): clients and contacts; a lead; its estimate record, revisions and approval; opening the project with a cost code nobody types; the schedule read from Timeline; closeout from the PM's checklist to the Bookkeeper's invoice; documents; activity; the Overview's queues; the Projects register; Financials, Reports and Administration, with every dollar figure locked | Clients, contacts, leads, estimates, cost codes, a project's setup fields, closeout and billing status, past projects | The pilot job: entered once as a lead; estimated, sent, approved; opened with a code no one typed, and two openings at the same moment can't share a code; scheduled in Timeline without re-entry; closed out through all three roles. The Master Project Tracker and the cost-code workbook weren't opened for it |
+| **People** | The whole People wireframe: the directory; a person's record with its tabs; reports-to, skills, engagement; the week's availability; the organization; onboarding and offboarding checklists; the Employee Contacts import. HR-private fields are drawn locked until HR names them and a protected store exists | The roster. HR's Employee Contacts stays the identity master: read, never written | A new hire is added once, then is pickable in Timeline and Office with nothing re-typed; time off entered once shows on the week grid and in Timeline; an archived person leaves every picker and keeps their history |
+| **Timeline** | As today, except New Project becomes "schedule this job": pick a job Office opened; its name, client, cost code and PM arrive filled | Phases, work periods, assignments, milestones, notes, production status. It no longer creates a project's identity, a cost code or a Staff row | The pilot job is scheduled without typing its name, client or code; the Meeting Sheet prints it with its closeout state |
+| **The Systems page** | Sign in once; a tile per product that says what it really does; recently opened; help and access requests | Nothing | A manager reaches any product in one click |
+
+- *What v2 replaces* (owner, 2026-12-03): the Master Project Tracker's shared columns, the
+  Master Cost Code List, the client master workbook, and the estimate and forecast sheets as
+  the place a quote's status is tracked.
+- *The pilot* (owner, 2026-12-03): one new job, from the lead (item 18).
+- *The release:* `main` gets v2.0.0 only when every test above passes on preview and the
+  owner says so. Until then `development` keeps v1.x numbers and `main` gets hotfixes
+  only. The repository's rename to `Systems` (item 88) stays with that release. Polish
+  waits.
+- *What this replaces.* 2026-12-01: "v2.0.0 is the Systems launch", the People app, the
+  Office app and the Systems page going to production together with the rename, and the
+  shared registries arriving later. The owner's words that day were about the rename only
+  ("the name change should be a part of that, and can be a signifier of the v2
+  significance"); reading them as "v2 is the launch" was Claude's inference, and it turned
+  the work queue into a polish checklist. Before that, v2.0.0 was reserved for the
+  single-source-of-truth cutover (2026-08-28), then for the shared-registries cutover
+  (2026-09-24). Today's ruling returns to that intent.
+
+### The company's one project list is Timeline's list (was D1)
+
+*Ruled 2026-12-03 (owner): `ShopTimeline_Projects`.* Office opens each job there (item
+43), and Timeline schedules it from there. Systems doesn't write Current 2-7 Projects;
+whether it is retired or mirrored is decided after the pilot, and item 14's comparison is
+still wanted then, because that list holds business knowledge and has dependents (27
+Events, Teams). The business rule is unchanged: **exactly one authoritative Project record
+per job, and no permanent two-master sync** between two editable lists (2026-10-08). When
+the data moves to the Azure database, the one list becomes one table.
+[brief §6.7, §14]
 
 ### Who can see what: the permission model (was D3)
 

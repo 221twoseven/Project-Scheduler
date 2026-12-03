@@ -14,18 +14,20 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-02:
+As of 2026-12-03:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
 - **Preview** (`development`, at `/preview/`): **v1.67.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
-- **The next release is the launch:** the People app, the Office app (formerly Clients) and the Systems page
-  go live together, complete and polished (owner, 2026-11-18). Nothing goes to `main` until
-  then, however long the polish takes. The repository is renamed to `Systems` the same
-  evening, and the release is **v2.0.0** (owner, 2026-12-01: the rename is "a signifier of
-  the v2 significance"; Decisions.md, "What v2.0.0 means").
+- **We are building v2, not launching it** (owner, 2026-12-03). v2 is a complete,
+  functional People and Office, ready to hand to management or to a pilot on one job: a
+  single hub for the company's data, each fact entered once. Its full definition and each
+  product's test are in Decisions.md, "What v2.0.0 means". Office and People as they stand
+  on preview are not that: Office is a client list, People a roster.
+- **Nothing goes to `main` until v2's tests pass on preview** and the owner says so; the
+  repository is renamed to `Systems` with that release. Polish waits.
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
   `main`'s deploy workflow lists `clients/` but not `office/` or `people/` (found 2026-11-19),
   so a push to `main` takes `/preview/office/` and `/preview/people/` offline until the next
@@ -33,36 +35,55 @@ As of 2026-12-02:
 
 What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
-## Now — the launch, in order
+## Now — build v2, in order
 
-1. **Finish what's left before the launch** (owner, 2026-12-01: "Put all parts in draft"):
-   - The polish Claude builds is done (items 107 to 118, v1.65.4 to v1.67.0), and the
-     Systems page signs in (item 124, v1.67.0).
-   - Your decisions: whether employment status and permission badges stay visible to
-     everyone in People (item 26); whether client contacts come before the launch (item
-     105).
-2. **Rename the repository to `Systems`**, just before the release: you add the new
-   sign-in addresses, then rename; Claude updates every reference. (item 88)
-3. **Release the launch** to `main`, as v2.0.0.
-4. **A working day later, tidy up:** remove the old sign-in addresses and leftover files.
-   (item 91)
+Office is built to the whole Office wireframe and People to the whole People wireframe
+(`design/wireframes/`). What isn't a dollar figure really works and saves, in temporary
+SharePoint lists; a field that needs the Azure database is drawn locked (owner,
+2026-12-03).
+
+1. **A locked field, drawn one way everywhere** — how a field that waits on the backend
+   looks and reads; you approve the wording first (item 126).
+2. **Office's rail, Projects register and project record** — the wireframe's pages and
+   tabs, over the data Office already reads (item 103).
+3. **Client details and contacts**, with archive instead of delete (item 105).
+4. **The temporary lists**, as one spec you apply once (item 127).
+5. **A job lead, and Office's Overview page** (item 45).
+6. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
+7. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
+   "schedule this job" (items 42, 43).
+8. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+9. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+10. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+    organization, checklists; HR-private fields locked (item 129). Can run beside 5 to 9.
+11. **Each fact in one place** — Timeline stops creating staff rows; one client link
+    everywhere (item 130).
+12. **The Systems page says what each product does** (item 131).
+13. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+14. **The backend's case for management** — what each locked field needs, the Azure cost
+    and who runs it (item 132).
+15. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+    `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
+| You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
+| You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Closeout; opening Office beyond admins |
+| You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
+| You | Create the temporary lists from Claude's spec, once delivered (item 127) | Leads, estimates, cost codes, opening and closeout saving |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
-| You, leadership | Name the Azure billing owner, a second administrator and the alert recipient; install the Azure CLI; create the database's Entra admin group; apply the Entra registrations from Claude's spec; pick free or paid tiers for staging (item 51) | Deploying the read-only Azure test, after the launch work (its code is merged) |
+| You, leadership | Name the Azure billing owner, a second administrator and the alert recipient; install the Azure CLI; create the database's Entra admin group; apply the Entra registrations from Claude's spec; pick free or paid tiers for staging (item 51) | Deploying the read-only Azure test (its code is merged), and with it the backend's case for management (item 132). It doesn't hold up v2 |
 | Project Director | Rules for tentative, confirmed and TBD dates (item 5) | Showing how firm a date is |
-| Project Director, you | Enter the pilot projects; set the pilot's size and end date (item 18) | The pilot |
 | Project Director | The AMPM columns of the Master Project Tracker (item 22) | The Meeting Sheet as the AMPM handout |
 | Project Director, the Outlook flows' owner | Name the master record for events; find who owns the flows (item 12) | Shop calendars that stop drifting |
 | You | Where the 27 calendars live and who can see them; Outlook or 27 Events as the record; the project tag in an event's title (item 123) | Outlook calendar events in Timeline, People and Office |
-| Project Director, Bookkeeper | Write down the cost-code workbook's rules (item 13) | Cost codes in Office |
-| Project Director | The Current Projects and 27 Events schemas (item 14) | Choosing the company's one project list, and with it all of Office |
-| HR, Project Director | Which employee details are private (item 26) | HR fields in People; splitting the staff list |
+| Project Director, Bookkeeper | Write down the cost-code workbook's rules (item 13) | Freezing the workbook once Office issues the codes |
+| Project Director | The Current Projects and 27 Events schemas (item 14) | What happens to Current 2-7 Projects after the pilot |
+| HR, Project Director | Which employee details are private (item 26) | Unlocking People's HR fields; splitting the staff list |
 | HR, you | Which list is the employee directory (see Decisions.md) | Splitting the staff list |
 | Operations manager | A session on the PTO approvals list and the nightly 27 Employees automation (item 19) | Part-day time off |
 | Backup maintainer | A GitHub account (item 16) | Code access for a second maintainer |
@@ -78,27 +99,18 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 - **Outlook calendar events in Timeline, People and Office** — meetings, deliveries,
   shipping, site surveys, installs and time off, kept in step as people add them in Outlook
   (item 123). Waits on your answers in "Waiting on someone" and a calendar permission.
-- **Office's Projects register and project record**, read-only, after the launch (item
-  103). Waits on the launch.
-- **Client contacts and details in Office** (item 105). Waits on the launch and your field
-  picks.
-- **Office's next steps**, on the project's record (owner, 2026-11-25), built in the order
-  a job moves: job lead (item 45), estimate (item 44), cost-code generation (item 42), job
-  creation with the QuickBooks / TCP hand-off (item 43), closeout and billing (item 11), and
-  last, project financials and reports (item 104). Waits on the company's project list
-  being chosen, the cost-code rules, and the Azure test and data-platform ruling: leads and
-  estimates are built only on the chosen platform.
+- **Real dollar figures in Office, and the move to the Azure database.** Waits on
+  management's sign-off of the backend (item 132) and the Azure test (item 51).
 - **Split the staff list** into a public roster and a restricted HR record (item 27).
   Waits on which details are private and which list is the employee directory.
 - **The employee import's last steps** (item 9). Waits on which details are private.
 - **Shared views by role** — leadership, department, PM (item 30). Waits on the
   permission roles.
-- **"Automatic" status vs closeout** (item 10). Waits on closeout existing (item 11).
 - **The storage review's follow-ups** (item 50). Waits on the data platform being chosen.
 - **The Azure test, steps 4–6** (item 51): deploy to staging, Timeline reading from it in
-  preview, and the cost report. Steps 1–3 (the code) are merged. Picked up after item 52
-  and more of the launch work (owner, 2026-11-20), and once the Azure setup in "Waiting on
-  someone" is done.
+  preview, and the cost report. Steps 1–3 (the code) are merged. Picked up once the Azure
+  setup in "Waiting on someone" is done; it feeds the backend's case (item 132).
+- **Polish** — contrast, type sizes, wording passes. Waits until v2's tests pass.
 
 ## On hold — you paused these
 
@@ -121,7 +133,339 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 **[tracker #N]** = a ticket in the private feedback tracker; **[vision]** = the owner's
 2026-09-24 direction for Systems.
 
-## The launch
+## Now — build v2
+
+- [ ] **126. A locked field, drawn one way everywhere** (owner, 2026-12-03: "fields are
+      locked/greyed out until the backend can support them. It needs to present as
+      done/just waiting for management sign off on backend efforts"). One shared pattern in
+      `common/` for a field, a column, a tile or a whole panel whose data belongs in the
+      Azure database: the label stays, the value is greyed, and one line says why.
+      - The wording and the look are shown to the owner before anything is built.
+      - Never a zero and never a made-up number: a locked value shows no figure.
+      - Readable by a screen reader as unavailable, with the reason (Design-Language §9).
+      - Used by Office's dollar figures (items 44, 11, 103, 104) and People's HR-private
+        fields (item 129).
+      - *Done when:* one helper draws every locked field; a test fails if a product draws
+        one any other way, and another fails if any save sends a dollar value to SharePoint.
+      - *Waits on:* the owner's OK on the wording.
+      [owner, 2026-12-03]
+
+- [ ] **103. Office's Projects register and project record** (owner, 2026-11-25, item
+      102: "Approve all"; after the launch). Office's main object becomes the project
+      (Decisions.md, "What we're building", Office's shape).
+      - *Part 1, the register:* a read-only list of every project Office reads today —
+        Timeline's projects and past projects (item 95) — with search, client and PM
+        filters, and groups worked out from today's facts (forecast, current, finished,
+        before Timeline). Office's rail gains Projects beside Clients. No new writes, no
+        money, no new columns.
+      - *Part 2, the record:* a row opens one project record with only the tabs that have
+        data: Overview (item 95's panel), Schedule (read from Timeline, with its link), and
+        Documents once item 95's folder location exists. A past project shows no estimate,
+        opening or closeout tab. The client's record links to the same records.
+      - *Grows with:* items 45, 44, 43 and 11 each add their group and tab; item 104 adds
+        Financials. Groups are always worked out, never stored.
+      - *Done when:* every project appears once; the harness records no write from the
+        register; a client's record and the register agree on counts; Design-Language §9
+        checked (tabs with tab panels and arrow keys).
+      - *v2 (owner, 2026-12-03):* no longer read-only or after the launch. Built now, to the
+        Office wireframe: the rail (Overview, Projects, Clients, Reports, Administration)
+        and the record's eight tabs (Overview, Estimate, Project open, Schedule, Financials,
+        Closeout, Documents, Activity). A tab whose item isn't built yet says so; it isn't
+        hidden. The Value column and the Commercial Summary are locked fields (item 126).
+        Waits on nothing.
+      [`Office-Reconciliation.md` §3, item A]
+
+- [ ] **105. Client contacts and details in Office** (owner, 2026-11-25, item 102). A
+      client is a name and a cost-code alias today. Add its contacts (name, role, email,
+      phone) and sector, so a lead, an estimate and a past project (item 95) can name the
+      client's contact for the job. Contacts hold no money, so a list is allowed (Office's
+      shape, ruling 3). ⚠ a new list or columns, from an exact spec once the owner picks the
+      fields. Contact details in examples and tests use reserved domains only.
+      - *Waits on:* the owner's OK on the fields, in item 127's spec.
+      - *v2 (owner, 2026-12-03):* built now. It also adds the Clients wireframe's fields:
+        status (active, prospect, inactive) with its filter, an account owner picked from
+        People, and a relationship note. Remove becomes Archive: an archived client leaves
+        the pickers and keeps its history. The columns and the contacts list are in item
+        127's spec.
+      [`Office-Reconciliation.md` §3, item C]
+
+- [ ] **127. The temporary lists for v2, as one spec** ⚠ (owner, 2026-12-03: "we will
+      create a temporary sharepoint list to demonstrate functionality but that will not be
+      the production data store"). One document the owner applies once: each list and
+      column, with its internal name, type and values.
+      - *Lists:* leads; estimates and their revisions; cost codes (the code column unique);
+        hand-offs; client contacts; a project's activity; People's checklists (item 129).
+      - *Columns:* on `ShopTimeline_Clients`, status, sector, account owner and note (item
+        105); on `ShopTimeline_Projects`, the closeout and billing columns (item 11), date
+        certainty (item 5) and document links; on `ShopTimeline_Staff`, reports-to, skills
+        and engagement (item 129).
+      - *No money:* no column holds a price, cost, budget or invoice amount.
+      - *Temporary means:* the names say so; the apps reach them only through `store`, so
+        the move to the Azure database changes one layer; rows move once, by script, or are
+        discarded if the owner prefers a clean start.
+      - The apps probe each list and column and cope when one is missing (the tristate
+        pattern), so the spec can be applied in parts.
+      - *Waits on:* nothing to write it; the owner creates the lists.
+      [owner, 2026-12-03]
+
+- [ ] **45. Job lead and forecast in Office.** Cycle step 1 (Phase 8).
+      - *Today:* a forecast is a Timeline project with the `forecast` status — a real
+        project record, pencilled in grey, created on New Project.
+      - *In Office:* a lead is a record that exists *before* the job: the client (from
+        Clients), the scope, the expected install window, and who is chasing it. It
+        becomes a job at creation (item 43). Timeline shows a lead as a forecast bar only
+        once it has dates worth scheduling.
+      - Existing Forecast-status projects become leads when Office ships; until then they
+        show under Leads in item 103's register.
+      - *Added 2026-11-25 (item 102):* a lead's outcome (open, won, lost, cancelled,
+        postponed) and who owns its follow-up. Office's Overview page is created with this
+        item, holding its first queue (leads needing follow-up); each later item adds its
+        queue, and every queue row names the project, who is responsible, what's missing and
+        the next action. Built on the chosen platform, never a list (Office's shape).
+      - *Waits on:* the project-list decision (the registry), the Clients registry, item 51
+        and the data-platform ruling.
+      - *v2 (owner, 2026-12-03):* built now on a temporary SharePoint list (item 127), not on
+        the chosen platform. `+ New lead`: project name, client (picked), PM, target date,
+        location, scope. Waits on item 127's lists only.
+      [vision; brief §7 Early dates]
+
+- [ ] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
+      lead from item 45 — number, revision, sent and approved dates; a client revision
+      creates a new revision; unbilled scope later blocks Ready at closeout — plus budget
+      views per project. Nothing beyond that is specified: scope it with the Project
+      Director and the Bookkeeper before design.
+      - *Reference material (2026-10-08):* a colleague's estimator, a working Next.js /
+        TypeScript tool on a relational database, is item 44's domain-discovery artifact.
+        It is not a schema to port. Concepts to validate:
+        - labor / material / install pricing, flat-rate vs per-item rules, and shared
+          costs allocated across locations;
+        - catalog and rate data, exact decimal money, and pricing tested against real
+          estimates;
+        - locked historical versions with change highlighting, one section model feeding
+          several outputs, templates and saved line bundles;
+        - fuzzy catalog search, keyboard speed, bulk markup changes, and client-facing
+          print.
+
+        Limits Office must not inherit: a shared team password, an incomplete audit
+        trail, hard deletes, manual backups, and its own client and project records
+        (duplicate masters, the project-list decision).
+      - *Discovery before any schema is canonized:*
+        - several PMs each re-enter two or three recent estimates of different shapes in
+          its model, so the question answered is whether it models TwoSeven's estimating,
+          not one estimator's practice;
+        - ask, don't assume, whether the cost taxonomy needs subcontracting, freight,
+          rentals, travel, engineering, specialty vendors, contingency, PM / design time,
+          rush / overtime, client-supplied items or allowances;
+        - ask whether internal cost → contingency → markup / margin → client price are
+          separate layers per line (the basis for estimate vs actual, variance and margin
+          later, and for the permissions decision's tiers);
+        - pin down revision and lock semantics, catalog ownership, and the hand-off to
+          items 42 / 43.
+      - *Added 2026-11-25 (item 102):* visible revision states (draft, sent, approved,
+        superseded), with sending a separate event from creating; the evidence of client
+        approval and who recorded it; the approved revision is the locked commercial
+        baseline and is never overwritten. Open: whether a change order is a new revision
+        or its own record. Prices and costs are never kept in a list (Office's shape). Its
+        queue joins Office's Overview.
+      - *Its scope answer is an input to the data-platform decision:* line-item estimating in Office, or only an
+        estimate reference. Also open: adopt the estimator's concepts, absorb a hardened
+        estimator, or keep it external (`docs/Architecture-Review-Backend.md` §F).
+      - *Waits on:* item 45; the Master Project Tracker material ("Material to gather" in TODO.md); the estimator
+        walkthrough and PM samples ("Material to gather" in TODO.md).
+      - *v2 (owner, 2026-12-03):* v2 builds the estimate *record* on a temporary list:
+        number, revision, state, sent and approved dates, who recorded the approval, the
+        revision history and the wireframe's Estimate Structure panel. Client price and
+        estimated cost are locked fields (item 126). Line-item pricing stays with the
+        discovery above and the backend. Waits on items 45 and 127, and on the estimate and
+        forecast sheets' names and headers from the owner.
+      [brief §8.6; vision]
+
+- [ ] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
+      43.
+      - *Today:* `jobCode` is free text typed on New Project, with no format, duplicate or
+        lifecycle check (item 13).
+      - *In Office:* generate the next code from the cost-code registry — the client's
+        alias from Clients plus the next sequence number — enforcing the workbook's format
+        and duplicate rules (item 13's inventory) at creation. Timeline and every other
+        product only pick from the registry; nobody types a code.
+      - *Added 2026-11-25 (item 102):* a rule for changing a job's client once its code
+        exists, since the code carries the client's alias: blocked, or re-coded under
+        control. Never a free edit.
+      - *Waits on:* item 13's inventory (the rules), the project-list decision (the registry), item 28 (client
+        IDs).
+      - *v2 (owner, 2026-12-03):* built now on a temporary list with a unique code column:
+        allocate alias + next number and retry on a collision, so two openings at the same
+        moment can't share a code. The workbook's fuller rules (item 13) are applied when
+        the owner supplies the workbook. Waits on item 127.
+      [brief §6, §9 P0 "Before integrations"; vision]
+
+- [ ] **43. Job creation in Office, with the cost code and the QuickBooks / TCP
+      hand-off.** Cycle step 3 (Phase 8).
+      - *Today:* a project is created on Timeline's New Project page: name, client, cost
+        code, install date, team, departments.
+      - *In Office* (the ownership rule, Decisions.md, "What we're building"): Office creates the job from the lead and the
+        estimate (items 45, 44) — name, client from Clients, cost code from item 42,
+        install date and its certainty (item 5), the PM. It hands the code to QuickBooks
+        and TCP (the integrations decision: CSV first, APIs through Power Automate). Then Timeline schedules it.
+      - Office gets a create screen over the Projects registry.
+      - Timeline's New Project becomes "schedule this job": it loses the setup fields and
+        gains a picker of unscheduled jobs. The draft page's scheduler
+        (`generateSchedule`) doesn't change.
+      - Until Office exists, New Project stays in Timeline unchanged.
+      - *Added 2026-11-25 (item 102):* opening happens on the project's record (item 103)
+        and is one transaction: the code, the job, its commercial baseline, the PM, client,
+        dates and certainty (item 5), and the audit row. The QuickBooks and TCP hand-offs
+        are tracked separately, outside that transaction: per hand-off, its system, state
+        (pending, sent, confirmed, failed), the external ID once known, attempts, last
+        error, and the person who resolves a failure; a retry never makes a duplicate. The
+        opening checklist holds only what can be true before a code exists. Who may open a
+        job is the Project Director's answer ("Material to gather"). Its queue ("approved,
+        awaiting opening") joins Office's Overview.
+      - *Waits on:* the project-list decision, item 28 (client IDs), items 42, 44, 45; the integrations decision for the hand-off.
+      - *v2 (owner, 2026-12-03):* built now. Office creates the job in
+        `ShopTimeline_Projects` (the project-list ruling, Decisions.md). On SharePoint the
+        opening can't be one transaction: the code is allocated first, then the job is
+        created, and a failed second step leaves a reserved code that the retry reuses.
+        Hand-offs are recorded by hand (pending / recorded); no export yet. Timeline's New
+        Project becomes "schedule this job" in the same release. Waits on items 42, 44, 45
+        and 127.
+      [vision; brief §6, §7 New Project layout]
+
+- [ ] **11. Closeout and billing states.** Cycle step 7, the last (Phase 9). Not planned
+      further until the steps before it exist. What's known so far: project status,
+      closeout status and billing status stay three separate fields.
+      - ⚠ Two Projects columns: `closeoutStatus` (`submitted` / `returned` / `ready` /
+        `hold` / empty) and `billingStatus` (`invoiced` / `exception` / empty), plus
+        `closeoutBy` / `closeoutAt` if the change log's who and when isn't enough.
+      - *The flow:* the PM submits a one-minute checklist (no budget or line items). The
+        Project Director verifies it: Returned, Ready for balance invoice, or Hold for
+        revision. The Bookkeeper marks Invoice sent or Accounting exception.
+      - *Screens:* a **Needs closeout** queue in Office, aged from the last scheduled work
+        date. Overdue items stay visible until resolved. Reminders go by email through
+        the already-approved `Mail.Send` permission. The Meeting Sheet's AMPM section
+        stays in Timeline and reads the same columns.
+      - *Open questions:* how the Bookkeeper signs in (remote, in another state — a
+        viewer with a `closeout` grant?), and whether the Project Director's verification
+        belongs to a role or a named person (the permissions decision).
+      - Moved out of the pilot 2026-09-29 (owner).
+      - *Added 2026-11-25 (item 102):* closeout happens on the project's record (item 103);
+        Office's Overview gets its queues (PM to submit, Director to verify, ready to
+        invoice, exceptions). The PM checklist's lines are confirmations, never data entry.
+        Open: whether administrative closure (costs reconciled) is a step after "invoice
+        sent" ("Material to gather"); payment received stays separate from closure either
+        way. The words in the Office wireframe ("Needs submission", "Invoiced", "Closed")
+        are reconciled with `closeoutStatus` and `billingStatus` before any column or table
+        exists.
+      - *v2 (owner, 2026-12-03):* part of v2, no longer Phase 9. Built to the wireframe's
+        Closeout tab on the columns above (item 127's spec carries them). Invoice amounts
+        are locked fields (item 126). The Meeting Sheet gains its closeout column with this
+        item (item 22). Waits on item 43, and on who verifies and how the Bookkeeper signs in
+        ("Waiting on someone").
+      [brief §8.4–8.5, §9 "Business control"]
+
+- [ ] **10. Automatic status vs closeout.** A project set to Automatic marks itself
+      Complete when its last install *or shipping* bar ends (v1.20.6). Under item 11,
+      "work finished" and "closed out" are different states. Keep the automatic switch to
+      Complete as the trigger that starts the closeout clock, never as something that
+      hides a job from the closeout queue. [brief §7 Closeout Response, §8.4]
+      - *v2 (owner, 2026-12-03):* built with item 11.
+
+- [ ] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
+      item 102; the last step, after item 11). Office shows money; it never becomes a
+      ledger.
+      - *Per project (a Financials tab on item 103's record):* the approved baseline from
+        the locked estimate (item 44); actual costs, invoices and payments imported from
+        QuickBooks; labor hours from TimeClock+; open commitments from wherever they live.
+        Every figure shows its source and when it was last imported; a missing value is
+        never shown as zero.
+      - *Then, portfolio reports:* pipeline by stage, closeout aging, outstanding billing,
+        estimate against actual. Quoted pipeline, approved contract value, invoiced and
+        collected are kept apart.
+      - *Before any of it:* the definitions — how a commitment becomes an actual, labor
+        cost basis, change orders against the budget, which margin — and who may see each
+        figure (item 26). The Office wireframe's forecast (actual + commitments + cost to
+        finish) holds only if those amounts never overlap.
+      - Behind the Systems API only (Office's shape, ruling 3).
+      - *Waits on:* items 44, 11, 26; the integrations decision (the formats); the
+        Bookkeeper's and Purchasing's answers ("Material to gather"); item 51 and the
+        data-platform ruling.
+      - *v2 (owner, 2026-12-03):* v2 builds the Financials tab and the Reports page to the
+        wireframe now, with every dollar figure a locked field (item 126) and the counts
+        live (projects per stage, needs closeout, closeout exceptions). Real figures still
+        wait on the Systems API, as below.
+      [`Office-Reconciliation.md` §3, item B]
+
+- [ ] **128. Office's Administration page** (owner, 2026-12-03: the whole Office
+      wireframe). Three panels: the cost-code registry (each client's alias and the codes
+      issued, read from items 105 and 42); integrations (QuickBooks, TimeClock+, Timeline,
+      SharePoint, the Azure API, each with its real state today); who does what (the roles
+      and their authority, as the owner rules them). Read-only in v2.
+      - *Waits on:* items 42 and 105; the owner's answer on who uses Office ("Waiting on
+        someone").
+      [owner, 2026-12-03; the Office wireframe]
+
+- [ ] **129. People, to its wireframe** (owner, 2026-12-03: "Whole wireframe; private HR
+      fields greyed"). People is Timeline's old page moved as it was (item 87). v2 builds
+      `design/wireframes/TwoSeven-People-Wireframe.html` in full:
+      - *The rail:* Directory, Availability, Organization, Administration, Settings.
+      - *Directory:* search by name, role or skill; department, availability and engagement
+        columns.
+      - *A person's record, in tabs:* Overview (work email, reports-to, engagement,
+        schedule, skills, availability, profile note), Assignments (from Timeline, built as
+        item 113), Administration, Activity.
+      - *Availability:* the week, person by person: in, out or part-time.
+      - *Organization:* departments and reporting lines.
+      - *Administration:* the Employee Contacts import and its reconcile, freelancer
+        review, onboarding and offboarding checklists.
+      - *Archive instead of Remove:* an archived person leaves every picker and keeps their
+        history (the `status` column already exists).
+      - *Locked (item 126):* payroll source, company ID, pay basis, and whatever else HR
+        names private (item 26). They unlock when a protected store exists (item 27).
+      - ⚠ New columns and a checklist list, in item 127's spec.
+      - Built in parts, one PR each: the tabs and rail first (no new data), then the new
+        fields, then each page.
+      - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
+        waits on nothing.
+      [owner, 2026-12-03; the People wireframe]
+
+- [ ] **130. Each fact in one place** (owner, 2026-12-03: "zero redundancies"). What the
+      2026-12-03 review found still stored or created twice:
+      - Timeline can create Staff rows: on first run it pushes a browser's saved roster up
+        to the staff list. People owns that list; the push goes.
+      - A past project points at its client by number, a live project by name with the ID
+        beside it. One scheme for both.
+      - A past project's team is typed text. It becomes picked people where they exist.
+      - The cost code is typed in Timeline. That ends with item 43.
+      - Office and the Systems page fall back to a roster saved in the browser to decide who
+        is an admin. Decide whether that stays.
+      - *Waits on:* nothing for the first two; item 43 for the cost code.
+      [owner, 2026-12-03]
+
+- [ ] **131. The Systems page says what each product does** (owner, 2026-12-03). Office's
+      tile was reworded on 2026-12-02 to fit what was built (item 116); it goes back to
+      what Office is for once that is true. Also the wireframe's "Recently opened" and
+      signed-in footer, left out of item 124. The wording is shown to the owner first.
+      - *Waits on:* Office's steps in "Now", so the tile is true when it changes.
+      [owner, 2026-12-03; the Portal wireframe]
+
+- [ ] **18. Preload the pilot projects.** The Project Director and the owner enter the pilot
+      jobs, so PMs check them instead of re-entering them. Set the end date for parallel
+      entry up front, and limit how many projects the pilot covers. [brief §10, §10.2]
+      - *v2 (owner, 2026-12-03):* the pilot is one new job, from the lead: entered as a lead
+        in Office, estimated, opened with its cost code, scheduled in Timeline, closed out.
+        It is run on preview against each product's test (Decisions.md, "What v2.0.0
+        means"), with the owner and the Project Director watching. Waits on the steps before
+        it in "Now", and the job's name.
+
+- [ ] **132. The backend's case for management** (owner, 2026-12-03: v2 presents as "just
+      waiting for management sign off on backend efforts"). One short document for
+      management: every locked field in Office and People and what unlocks it; what the
+      Azure database and API cost a month, from the Azure test (item 51); who runs it (the
+      billing owner, a second administrator, who gets alerts); what moves from the
+      temporary lists, and how; what is asked of management.
+      - *Waits on:* v2's pages existing, so the locked fields can be listed from the apps;
+        item 51's cost report for the real figure.
+      [owner, 2026-12-03]
 
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately
       before the launch's promotion to `main`, so users get the new address with the new
@@ -166,6 +510,8 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         `git remote set-url origin https://github.com/221twoseven/Systems.git`.
       - *Rollback:* delete the stub repository (it holds the old name), then rename it
         back; the old redirect URIs are still registered.
+      - *2026-12-03:* stays with the v2.0.0 release, which now waits on v2's tests
+        (Decisions.md, "What v2.0.0 means").
 
 - [ ] **91. Tidy up a working day after the launch reaches `main`.** Moved out of item 49
       (2026-11-18), with item 88's old addresses.
@@ -319,10 +665,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       - *Waits on:* (a) and (c) are Project Director decisions. The column is additive.
       [brief §7 Early dates; §9 P0]
 
-- [ ] **18. Preload the pilot projects.** The Project Director and the owner enter the pilot
-      jobs, so PMs check them instead of re-entering them. Set the end date for parallel
-      entry up front, and limit how many projects the pilot covers. [brief §10, §10.2]
-
 - [ ] **22. Meeting Sheet as the AMPM handout.** It already prints per PM: status,
       current phase, dates, install date and workdays left. Get the AMPM columns of the
       Master Project Tracker from the Project Director and compare; add the closeout /
@@ -360,6 +702,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       Projects. The owner can do this with read access alone. The comparison is needed
       whatever the data-platform decision decides: the two lists hold the business knowledge that has to migrate,
       and their dependents are what a cutover re-points (2026-10-08). [brief §6.7, §14]
+      - *Ruled 2026-12-03 (owner):* Timeline's list, `ShopTimeline_Projects`, is the
+        company's one project list (Decisions.md). The comparison no longer holds up
+        Office; it is wanted after the pilot, to decide what happens to Current 2-7 Projects.
 
 - [ ] **26. Define the information tiers** — a decision with HR and the Project Director.
       - *The problem (owner's finding):* employee information is protected only by people
@@ -370,6 +715,11 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       - *Before the launch (2026-12-01):* People shows every person's employment status and
         permission badges to everyone; the People wireframe keeps employment details in a
         restricted section. The owner decides whether they stay visible at the launch.
+        *2026-12-02, owner:* "leave them both visible for now." The Status line (HR's
+        Employee Contacts Status column, copied by the import) and the ADMIN/DEV badges stay
+        visible to everyone. The tiers below still decide them later.
+      - *v2 (owner, 2026-12-03):* People is built to its whole wireframe (item 129); the
+        fields HR names private are drawn locked (item 126) until item 27's store exists.
       - *Proposed tiers:* **public roster** — what pickers, lanes and dashboards need:
         name, nickname, departments, title, availability, weekly schedule, driver.
         **Restricted personnel record** — work phone and email (?), employment status,
@@ -503,188 +853,6 @@ Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines 
         permission (`CLAUDE.md`: no new Graph scopes without explicit instruction).
       [owner, 2026-12-02]
 
-- [ ] **103. Office's Projects register and project record** (owner, 2026-11-25, item
-      102: "Approve all"; after the launch). Office's main object becomes the project
-      (Decisions.md, "What we're building", Office's shape).
-      - *Part 1, the register:* a read-only list of every project Office reads today —
-        Timeline's projects and past projects (item 95) — with search, client and PM
-        filters, and groups worked out from today's facts (forecast, current, finished,
-        before Timeline). Office's rail gains Projects beside Clients. No new writes, no
-        money, no new columns.
-      - *Part 2, the record:* a row opens one project record with only the tabs that have
-        data: Overview (item 95's panel), Schedule (read from Timeline, with its link), and
-        Documents once item 95's folder location exists. A past project shows no estimate,
-        opening or closeout tab. The client's record links to the same records.
-      - *Grows with:* items 45, 44, 43 and 11 each add their group and tab; item 104 adds
-        Financials. Groups are always worked out, never stored.
-      - *Done when:* every project appears once; the harness records no write from the
-        register; a client's record and the register agree on counts; Design-Language §9
-        checked (tabs with tab panels and arrow keys).
-      - *Waits on:* the launch.
-      [`Office-Reconciliation.md` §3, item A]
-
-- [ ] **105. Client contacts and details in Office** (owner, 2026-11-25, item 102). A
-      client is a name and a cost-code alias today. Add its contacts (name, role, email,
-      phone) and sector, so a lead, an estimate and a past project (item 95) can name the
-      client's contact for the job. Contacts hold no money, so a list is allowed (Office's
-      shape, ruling 3). ⚠ a new list or columns, from an exact spec once the owner picks the
-      fields. Contact details in examples and tests use reserved domains only.
-      - *Waits on:* the launch; the owner's field picks.
-      - *Before or after the launch? (2026-12-01):* without contacts a client's record is a
-        name, an alias and its projects. The owner decides whether this comes first.
-      [`Office-Reconciliation.md` §3, item C]
-
-- [ ] **45. Job lead and forecast in Office.** Cycle step 1 (Phase 8).
-      - *Today:* a forecast is a Timeline project with the `forecast` status — a real
-        project record, pencilled in grey, created on New Project.
-      - *In Office:* a lead is a record that exists *before* the job: the client (from
-        Clients), the scope, the expected install window, and who is chasing it. It
-        becomes a job at creation (item 43). Timeline shows a lead as a forecast bar only
-        once it has dates worth scheduling.
-      - Existing Forecast-status projects become leads when Office ships; until then they
-        show under Leads in item 103's register.
-      - *Added 2026-11-25 (item 102):* a lead's outcome (open, won, lost, cancelled,
-        postponed) and who owns its follow-up. Office's Overview page is created with this
-        item, holding its first queue (leads needing follow-up); each later item adds its
-        queue, and every queue row names the project, who is responsible, what's missing and
-        the next action. Built on the chosen platform, never a list (Office's shape).
-      - *Waits on:* the project-list decision (the registry), the Clients registry, item 51
-        and the data-platform ruling.
-      [vision; brief §7 Early dates]
-
-- [ ] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
-      lead from item 45 — number, revision, sent and approved dates; a client revision
-      creates a new revision; unbilled scope later blocks Ready at closeout — plus budget
-      views per project. Nothing beyond that is specified: scope it with the Project
-      Director and the Bookkeeper before design.
-      - *Reference material (2026-10-08):* a colleague's estimator, a working Next.js /
-        TypeScript tool on a relational database, is item 44's domain-discovery artifact.
-        It is not a schema to port. Concepts to validate:
-        - labor / material / install pricing, flat-rate vs per-item rules, and shared
-          costs allocated across locations;
-        - catalog and rate data, exact decimal money, and pricing tested against real
-          estimates;
-        - locked historical versions with change highlighting, one section model feeding
-          several outputs, templates and saved line bundles;
-        - fuzzy catalog search, keyboard speed, bulk markup changes, and client-facing
-          print.
-
-        Limits Office must not inherit: a shared team password, an incomplete audit
-        trail, hard deletes, manual backups, and its own client and project records
-        (duplicate masters, the project-list decision).
-      - *Discovery before any schema is canonized:*
-        - several PMs each re-enter two or three recent estimates of different shapes in
-          its model, so the question answered is whether it models TwoSeven's estimating,
-          not one estimator's practice;
-        - ask, don't assume, whether the cost taxonomy needs subcontracting, freight,
-          rentals, travel, engineering, specialty vendors, contingency, PM / design time,
-          rush / overtime, client-supplied items or allowances;
-        - ask whether internal cost → contingency → markup / margin → client price are
-          separate layers per line (the basis for estimate vs actual, variance and margin
-          later, and for the permissions decision's tiers);
-        - pin down revision and lock semantics, catalog ownership, and the hand-off to
-          items 42 / 43.
-      - *Added 2026-11-25 (item 102):* visible revision states (draft, sent, approved,
-        superseded), with sending a separate event from creating; the evidence of client
-        approval and who recorded it; the approved revision is the locked commercial
-        baseline and is never overwritten. Open: whether a change order is a new revision
-        or its own record. Prices and costs are never kept in a list (Office's shape). Its
-        queue joins Office's Overview.
-      - *Its scope answer is an input to the data-platform decision:* line-item estimating in Office, or only an
-        estimate reference. Also open: adopt the estimator's concepts, absorb a hardened
-        estimator, or keep it external (`docs/Architecture-Review-Backend.md` §F).
-      - *Waits on:* item 45; the Master Project Tracker material ("Material to gather" in TODO.md); the estimator
-        walkthrough and PM samples ("Material to gather" in TODO.md).
-      [brief §8.6; vision]
-
-- [ ] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
-      43.
-      - *Today:* `jobCode` is free text typed on New Project, with no format, duplicate or
-        lifecycle check (item 13).
-      - *In Office:* generate the next code from the cost-code registry — the client's
-        alias from Clients plus the next sequence number — enforcing the workbook's format
-        and duplicate rules (item 13's inventory) at creation. Timeline and every other
-        product only pick from the registry; nobody types a code.
-      - *Added 2026-11-25 (item 102):* a rule for changing a job's client once its code
-        exists, since the code carries the client's alias: blocked, or re-coded under
-        control. Never a free edit.
-      - *Waits on:* item 13's inventory (the rules), the project-list decision (the registry), item 28 (client
-        IDs).
-      [brief §6, §9 P0 "Before integrations"; vision]
-
-- [ ] **43. Job creation in Office, with the cost code and the QuickBooks / TCP
-      hand-off.** Cycle step 3 (Phase 8).
-      - *Today:* a project is created on Timeline's New Project page: name, client, cost
-        code, install date, team, departments.
-      - *In Office* (the ownership rule, Decisions.md, "What we're building"): Office creates the job from the lead and the
-        estimate (items 45, 44) — name, client from Clients, cost code from item 42,
-        install date and its certainty (item 5), the PM. It hands the code to QuickBooks
-        and TCP (the integrations decision: CSV first, APIs through Power Automate). Then Timeline schedules it.
-      - Office gets a create screen over the Projects registry.
-      - Timeline's New Project becomes "schedule this job": it loses the setup fields and
-        gains a picker of unscheduled jobs. The draft page's scheduler
-        (`generateSchedule`) doesn't change.
-      - Until Office exists, New Project stays in Timeline unchanged.
-      - *Added 2026-11-25 (item 102):* opening happens on the project's record (item 103)
-        and is one transaction: the code, the job, its commercial baseline, the PM, client,
-        dates and certainty (item 5), and the audit row. The QuickBooks and TCP hand-offs
-        are tracked separately, outside that transaction: per hand-off, its system, state
-        (pending, sent, confirmed, failed), the external ID once known, attempts, last
-        error, and the person who resolves a failure; a retry never makes a duplicate. The
-        opening checklist holds only what can be true before a code exists. Who may open a
-        job is the Project Director's answer ("Material to gather"). Its queue ("approved,
-        awaiting opening") joins Office's Overview.
-      - *Waits on:* the project-list decision, item 28 (client IDs), items 42, 44, 45; the integrations decision for the hand-off.
-      [vision; brief §6, §7 New Project layout]
-
-- [ ] **11. Closeout and billing states.** Cycle step 7, the last (Phase 9). Not planned
-      further until the steps before it exist. What's known so far: project status,
-      closeout status and billing status stay three separate fields.
-      - ⚠ Two Projects columns: `closeoutStatus` (`submitted` / `returned` / `ready` /
-        `hold` / empty) and `billingStatus` (`invoiced` / `exception` / empty), plus
-        `closeoutBy` / `closeoutAt` if the change log's who and when isn't enough.
-      - *The flow:* the PM submits a one-minute checklist (no budget or line items). The
-        Project Director verifies it: Returned, Ready for balance invoice, or Hold for
-        revision. The Bookkeeper marks Invoice sent or Accounting exception.
-      - *Screens:* a **Needs closeout** queue in Office, aged from the last scheduled work
-        date. Overdue items stay visible until resolved. Reminders go by email through
-        the already-approved `Mail.Send` permission. The Meeting Sheet's AMPM section
-        stays in Timeline and reads the same columns.
-      - *Open questions:* how the Bookkeeper signs in (remote, in another state — a
-        viewer with a `closeout` grant?), and whether the Project Director's verification
-        belongs to a role or a named person (the permissions decision).
-      - Moved out of the pilot 2026-09-29 (owner).
-      - *Added 2026-11-25 (item 102):* closeout happens on the project's record (item 103);
-        Office's Overview gets its queues (PM to submit, Director to verify, ready to
-        invoice, exceptions). The PM checklist's lines are confirmations, never data entry.
-        Open: whether administrative closure (costs reconciled) is a step after "invoice
-        sent" ("Material to gather"); payment received stays separate from closure either
-        way. The words in the Office wireframe ("Needs submission", "Invoiced", "Closed")
-        are reconciled with `closeoutStatus` and `billingStatus` before any column or table
-        exists.
-      [brief §8.4–8.5, §9 "Business control"]
-
-- [ ] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
-      item 102; the last step, after item 11). Office shows money; it never becomes a
-      ledger.
-      - *Per project (a Financials tab on item 103's record):* the approved baseline from
-        the locked estimate (item 44); actual costs, invoices and payments imported from
-        QuickBooks; labor hours from TimeClock+; open commitments from wherever they live.
-        Every figure shows its source and when it was last imported; a missing value is
-        never shown as zero.
-      - *Then, portfolio reports:* pipeline by stage, closeout aging, outstanding billing,
-        estimate against actual. Quoted pipeline, approved contract value, invoiced and
-        collected are kept apart.
-      - *Before any of it:* the definitions — how a commitment becomes an actual, labor
-        cost basis, change orders against the budget, which margin — and who may see each
-        figure (item 26). The Office wireframe's forecast (actual + commitments + cost to
-        finish) holds only if those amounts never overlap.
-      - Behind the Systems API only (Office's shape, ruling 3).
-      - *Waits on:* items 44, 11, 26; the integrations decision (the formats); the
-        Bookkeeper's and Purchasing's answers ("Material to gather"); item 51 and the
-        data-platform ruling.
-      [`Office-Reconciliation.md` §3, item B]
-
 - [ ] **27. Split `ShopTimeline_Staff` into a public roster and a restricted personnel
       record.** Every site member can read the whole Staff list today (item 26).
       - A new list holds only the restricted fields plus each person's stable ID. It
@@ -753,12 +921,6 @@ Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines 
         "review as" switch in production. Office stays admins-only until an access-policy
         change says otherwise.
       - *Waits on:* the permissions decision's role vocabulary. (The one-folder-per-product ruling was made 2026-09-28.)
-
-- [ ] **10. Automatic status vs closeout.** A project set to Automatic marks itself
-      Complete when its last install *or shipping* bar ends (v1.20.6). Under item 11,
-      "work finished" and "closed out" are different states. Keep the automatic switch to
-      Complete as the trigger that starts the closeout clock, never as something that
-      hides a job from the closeout queue. [brief §7 Closeout Response, §8.4]
 
 - [ ] **50. The storage review's other follow-ups** (`docs/Architecture-Review-Storage.md`
       ideas 2–4, open questions 1–3):
