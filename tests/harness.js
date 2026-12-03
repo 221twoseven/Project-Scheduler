@@ -106,6 +106,12 @@ function makeFetch(data,opts){
       if(opts.clientsList)return ok({value:(data.clients||[]).map(toItem)});
       return fail(404);
     }
+    /* item 105: a client's contacts (one of v2's temporary lists) — read when opts.contactsList,
+       else the list is missing; a new row gets an item ID, as from SharePoint */
+    if(u.includes('SystemsTemp_Contacts')){
+      if(!opts.contactsList)return fail(404);
+      return init&&init.method==='POST'?ok({id:'c'+calls.length}):ok({value:(data.contacts||[]).map(toItem)});
+    }
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){
       if(!opts.pastList)return fail(404);

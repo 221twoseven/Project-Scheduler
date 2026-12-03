@@ -111,7 +111,7 @@ async function run(){
   ok('code · dates to the due date, the status (worked out from the phases, as in Timeline) and the PM',
     txt(pr[1].querySelector('.meta'))==='ALD-026 · Nov 1 – Dec 2, 2026 (due)'&&txt(pr[1].querySelector('.st-pill'))==='Fabrication'&&txt(pr[1].querySelector('.team'))==='PM Jamie Park'
     &&txt(pr[0].querySelector('.meta'))==='ALD-031 · Nov 12, 2026 (due)'&&txt(pr[0].querySelector('.st-pill'))==='Design'&&txt(pr[0].querySelector('.team'))==='PM Jamie Park', txt(pr[1])+' / '+txt(pr[0]));
-  ok('each opens the project in Timeline', pr[1].getAttribute('href')==='../timeline/#/project/p1'&&/Open in Timeline →/.test(txt(pr[1])));
+  ok('each opens the project (its record in Office since v1.69.0, item 105; Timeline before)', pr[1].getAttribute('href')==='#/project/p1'&&/Open project →/.test(txt(pr[1])));
   ok('"3 in all" counts the finished one too', /3 in all/.test(txt(q('#rec'))));
   click(rows()[2]);
   ok('a name typed in another case still matches (one client by that name)', /Museum case/.test(txt(q('#rec')))&&/Estimating/.test(txt(q('#rec'))));

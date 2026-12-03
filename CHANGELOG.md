@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.69.0 — Dec 3, 2026
+- Office: a client's record can hold its sector, status (Active, Prospect or Inactive), account owner and a note, and a list of its contacts with one marked Primary. Each appears once its column or list has been added to SharePoint.
+- Office: filter the client list by status. A client that isn't active is marked in the list.
+- Office: an active client is archived instead of removed. An archived (inactive) client keeps its record and history, and no longer shows when you pick a project's client in Timeline.
+- Office: a project on a client's record now opens the project's record in Office, which has the way into Timeline.
+
 ## v1.68.0 — Dec 3, 2026
 - Office has a Projects page: every project in one list, Timeline's and the ones from before Timeline, each with its stage, cost code, PM and date. Search it, or filter by stage, client or PM.
 - Office: a project opens its own record, with tabs for its details, schedule and financials. Tabs that aren't built yet say so.
