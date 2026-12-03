@@ -7,6 +7,22 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **133. A folder of its own for the v2 build's records** (owner, 2026-12-03: "This
+      effort will be considered a new effort, with its own file organization and parent
+      folder"). Done 2026-12-03, docs only (PR #262), before the first build.
+      - *Checked first:* every milestone record sits in a phase folder with a dated name,
+        each folder's dates fit its row in the map, and no link to a record is broken.
+        Nothing needed moving.
+      - *Phase 7 closed* (2026-09-24 to 2026-12-03, v1.24 to v1.67.0). **Phase 8 is the
+        build of v2**, in `docs/Milestones/Phase-8-v2-Functional-Suite/`.
+      - *Its own organization* (that folder's `README.md`): one record per pull request,
+        named by date and product; screenshots beside the wireframe's view for new pages; a
+        `specs/` folder for what the owner applies; and the table of planned builds, which
+        each pull request fills in.
+      - The v2 definition's record (item 125) moved there as the effort's first record.
+        `CLAUDE.md`, the milestone map and the `ship-release` skill point at the new folder.
+      [owner, 2026-12-03]
+
 - [x] **125. Say what v2 is, and reorder the work to build it** (owner, 2026-12-03).
       Done 2026-12-03, docs only (PR #261). The owner: "We are not launching v2 right
       now, we are building it. We need a comprehensive definition of what v2 is; it is not
@@ -28,7 +44,8 @@ release-by-release record.
       - *The work:* "Now" in TODO.md is the build. New items 126 to 132; items 103, 105, 45,
         44, 42, 43, 11, 10, 104 and 18 re-scoped and moved into it. The Office wireframe is
         in `design/wireframes/`. Item 26's 2026-12-02 ruling is recorded with it.
-      - *Record:* `docs/Milestones/Phase-7-Pilot-Readiness/2026-12-03-v2-definition.md`.
+      - *Record:* `docs/Milestones/Phase-8-v2-Functional-Suite/2026-12-03-v2-definition.md`
+        (moved there by item 133).
       [owner, 2026-12-03]
 
 - [x] **124. The Systems page signs in.** Shipped v1.67.0 (PR #260, 2026-12-02).

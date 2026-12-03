@@ -78,14 +78,20 @@ git switch -c fix/<slug> origin/development          # or feat/ style/ docs/
 1. Build the stubbed preview and screenshot **before** and **after** with headless Chrome,
    per the `visual-preview-stub` memory. Get the "before" build from
    `git show origin/development:timeline/index.html`, using the same seed data.
-2. Save the PNGs to `docs/Milestones/Phase-7-Pilot-Readiness/screenshots/` as
-   `before-<slug>.png` / `after-<slug>.png`. Use the folder of the phase that's running.
+2. Save the PNGs to the running phase's `screenshots/` folder
+   (`docs/Milestones/Phase-8-v2-Functional-Suite/screenshots/` today) as
+   `before-<product>-<slug>.png` / `after-<product>-<slug>.png`. A page that is new has no
+   "before": screenshot the wireframe's view instead, as `wireframe-<product>-<slug>.png`.
+   That folder's `README.md` has the naming rules.
 3. If you touched a screen, check the accessibility checklist in
    `design/Design-Language.md` §9.
 
 ## 5. Milestone record (skip only for trivial fixes)
 
-Write `docs/Milestones/<running phase>/YYYY-MM-DD-<slug>.md`. Keep it in plain language:
+Write `docs/Milestones/<running phase>/YYYY-MM-DD-<product>-<slug>.md` (product: `office`,
+`people`, `timeline` or `systems`). In Phase 8, also fill the record's link into the
+"planned builds" or "corrections" table in that folder's `README.md`. Keep it in plain
+language:
 
 - what changed and why;
 - the version;

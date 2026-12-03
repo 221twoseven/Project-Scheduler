@@ -143,7 +143,9 @@ functional suite** ("What v2.0.0 means"): Office and People built to their wiref
 one pilot job run from lead to closeout. It takes Office and People from the Phase 8 row and
 closeout from the Phase 9 row, on SharePoint lists. The rest of Phase 8 (the move to the
 Azure database, the registries) follows v2. The rows below are as written before that
-ruling; where they say "after the Systems launch", read "after v2".
+ruling; where they say "after the Systems launch", read "after v2". Phase 7 closed on
+2026-12-03 and the v2 build is Phase 8 in the records
+(`docs/Milestones/Phase-8-v2-Functional-Suite/`, item 133).
 
 | Phase | Versions | Goal | Done when |
 |---|---|---|---|
