@@ -1,0 +1,53 @@
+# Phase 8 — v2, the functional suite
+
+The build of v2: Office and People to their whole wireframes, and one pilot job run from
+lead to closeout with nothing typed twice. Started 2026-12-03.
+
+- **What v2 is, and each product's test:** [`docs/Decisions.md`](../../Decisions.md), "What
+  v2.0.0 means".
+- **The work, in order:** [`docs/TODO.md`](../../TODO.md), "Now — build v2".
+- **How this effort began:** [`2026-12-03-v2-definition.md`](2026-12-03-v2-definition.md).
+
+Everything here ships to `development` and shows on `/preview/` only. `main` gets v2.0.0
+when v2's tests pass and the owner says so; until then it gets hotfixes only.
+
+## How this folder is organized
+
+- **One record per pull request**, flat in this folder, named
+  `YYYY-MM-DD-<product>-<slug>.md`. The product is `office`, `people`, `timeline` or
+  `systems` (the Systems page, shared code, anything across products), so a listing sorts by
+  date and reads by product.
+- **Screenshots** in `screenshots/`, named `before-<product>-<slug>.png` and
+  `after-<product>-<slug>.png`. A new page has no "before": it gets the wireframe's view
+  beside the built one, `wireframe-<product>-<slug>.png` and `after-<product>-<slug>.png`.
+- **Specs the owner applies** (lists and columns) in `specs/`, one file per spec, named like
+  a record. A spec is a deliverable of its own, so it isn't buried in a record.
+- **Each record says** which wireframe page it builds, what works, what is drawn locked and
+  why, and which of v2's tests it moves.
+
+## The build, as planned
+
+Twelve build pull requests, and up to five for corrections from the owner's reviews on
+preview (owner, 2026-12-03). The record column is filled as each one merges.
+
+| # | What it builds | Items | Record |
+|---|---|---|---|
+| 1 | A locked field, drawn one way; Office's rail, Projects register and project record | 126, 103 | |
+| 2 | Client details and contacts; the temporary lists' spec | 105, 127 | |
+| 3 | A job lead, and Office's Overview page | 45 | |
+| 4 | The estimate record | 44 | |
+| 5 | Cost codes; opening the project in Office; Timeline's "schedule this job" | 42, 43 | |
+| 6 | Closeout, with the Meeting Sheet's closeout column | 11, 10 | |
+| 7 | Financials, Reports and Administration, dollars locked | 104, 128 | |
+| 8 | People: the rail, the record's tabs, archive | 129 | |
+| 9 | People: the new fields and directory columns | 129 | |
+| 10 | People: the Availability, Organization and Administration pages; HR fields locked | 129 | |
+| 11 | Each fact in one place; the Systems page's wording | 130, 131 | |
+| 12 | The backend's case for management | 132 | |
+
+**Corrections** (up to five), newest last:
+
+| # | After which build | What it corrected | Record |
+|---|---|---|---|
+
+Then the pilot job (item 18), and the release (items 88, 91).

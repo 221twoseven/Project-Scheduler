@@ -254,9 +254,12 @@ anything worth remembering later: bandwidth/performance passes, UX/design change
 integration, schema or auth changes, a notable refactor. Skip it only for trivial fixes.
 
 - One Markdown file per milestone, named `YYYY-MM-DD-short-slug.md`, filed flat in
-  the folder of the phase that is running (`Phase-7-Pilot-Readiness/` today; releases
-  included; screenshots in that folder's `screenshots/`). See `docs/Milestones/README.md`
-  for the map and the rule for opening the next phase (2026-09-24 reorg).
+  the folder of the phase that is running (`Phase-8-v2-Functional-Suite/` today, the
+  build of v2; releases included; screenshots in that folder's `screenshots/`). Phase 8's
+  own `README.md` sets its file names (`YYYY-MM-DD-<product>-<slug>.md`), its `specs/`
+  folder and the table of planned builds, which each PR fills in. See
+  `docs/Milestones/README.md` for the map and the rule for opening the next phase
+  (2026-09-24 reorg).
 - Keep it plain-language and skimmable: what changed, why it mattered, the app REV(s), a
   pointer to the PR, and any known ceiling or follow-up. A non-developer should understand it.
 - Link any shareable artifact (explainer page, diagram) from the record.
