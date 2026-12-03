@@ -7,6 +7,69 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **103. Office's Projects register and project record.** Shipped v1.68.0 (PR #263, 2026-12-03), build 1 of 12.
+      Owner, 2026-11-25, item 102: "Approve all"; then after the launch. Office's main
+      object becomes the project (Decisions.md, "What we're building", Office's shape).
+      - *Part 1, the register:* a read-only list of every project Office reads today —
+        Timeline's projects and past projects (item 95) — with search, client and PM
+        filters, and groups worked out from today's facts (forecast, current, finished,
+        before Timeline). Office's rail gains Projects beside Clients. No new writes, no
+        money, no new columns.
+      - *Part 2, the record:* a row opens one project record with only the tabs that have
+        data: Overview (item 95's panel), Schedule (read from Timeline, with its link), and
+        Documents once item 95's folder location exists. A past project shows no estimate,
+        opening or closeout tab. The client's record links to the same records.
+      - *Grows with:* items 45, 44, 43 and 11 each add their group and tab; item 104 adds
+        Financials. Groups are always worked out, never stored.
+      - *Done when:* every project appears once; the harness records no write from the
+        register; a client's record and the register agree on counts; Design-Language §9
+        checked (tabs with tab panels and arrow keys).
+      - *v2 (owner, 2026-12-03):* no longer read-only or after the launch. Built now, to the
+        Office wireframe: the rail (Overview, Projects, Clients, Reports, Administration)
+        and the record's eight tabs (Overview, Estimate, Project open, Schedule, Financials,
+        Closeout, Documents, Activity). A tab whose item isn't built yet says so; it isn't
+        hidden. The Value column and the Commercial Summary are locked fields (item 126).
+        Waits on nothing.
+      - *As built (v1.68.0):* the rail shows the pages that exist, Projects and Clients;
+        Overview, Reports and Administration join it with their builds. Office still opens on
+        Clients until the Overview page exists (item 45). The register lists every Timeline
+        project and every project from before Timeline once, with the wireframe's columns,
+        stage buttons with counts, search, and client and PM filters. Stages today: a forecast
+        is a lead, a finished job is closed, the rest are active; Estimates, Ready to open and
+        Closing out read 0 until items 44, 43 and 11 add their facts. The record has the eight
+        tabs as real tabs. Overview, Schedule and Financials are built (Financials all locked
+        fields, ahead of item 104); Estimate, Project open, Closeout, Documents and Activity
+        say "Not built yet" for a Timeline project, and what was never recorded for a project
+        from before Timeline. Nothing is written. Suite `tests/test-v1680.js`.
+      - *Left for item 105 (build 2):* the rows on a client's record still open Timeline or
+        the past project's details, not the project's record; the client's record has an
+        "Open project register" link meanwhile.
+      [`Office-Reconciliation.md` §3, item A]
+
+- [x] **126. A locked field, drawn one way everywhere.** Shipped v1.68.0 (PR #263, 2026-12-03), build 1 of 12.
+      Owner, 2026-12-03: "fields are locked/greyed out until the backend can support them.
+      It needs to present as done/just waiting for management sign off on backend
+      efforts". One shared pattern in
+      `common/` for a field, a column, a tile or a whole panel whose data belongs in the
+      Azure database: the label stays, the value is greyed, and one line says why.
+      - The wording and the look are shown to the owner before anything is built.
+      - Never a zero and never a made-up number: a locked value shows no figure.
+      - Readable by a screen reader as unavailable, with the reason (Design-Language §9).
+      - Used by Office's dollar figures (items 44, 11, 103, 104) and People's HR-private
+        fields (item 129).
+      - *Done when:* one helper draws every locked field; a test fails if a product draws
+        one any other way, and another fails if any save sends a dollar value to SharePoint.
+      - *Waits on:* the owner's OK on the wording.
+      - *As built (v1.68.0):* `lockedField()` and `lockedNote()` in `common/common.js`, styled
+        in `common/common.css`. Wording approved by the owner, 2026-12-03: a locked field reads
+        "Available with the Systems database"; under a panel that holds any, "Dollar figures
+        are kept in the Systems database, which is waiting on approval.", with a closing
+        sentence for the place ("Nothing is missing from this project."). First used by
+        Office's register (the Value column) and a project's Commercial Summary and Financials
+        tab. `tests/test-v1680.js` fails if a page words or draws a locked field of its own,
+        if one shows a figure, or if a save from Office sends a money field to SharePoint.
+      [owner, 2026-12-03]
+
 - [x] **133. A folder of its own for the v2 build's records** (owner, 2026-12-03: "This
       effort will be considered a new effort, with its own file organization and parent
       folder"). Done 2026-12-03, docs only (PR #262), before the first build.

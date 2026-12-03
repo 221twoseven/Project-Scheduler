@@ -282,6 +282,23 @@ function parseDate(s){if(!s)return today();const[y,m,d]=s.split('-').map(Number)
 function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 const isoDay=v=>v?String(v).slice(0,10):'';
+/* ===================== LOCKED FIELDS (item 126, v1.68.0) =====================
+   A field whose data belongs in the Systems (Azure) database, which is waiting on approval:
+   every dollar figure in Office, and People's private HR fields. The label stays, the value
+   reads the one sentence below, and a panel that holds any adds lockedNote() under them.
+   Owner, 2026-12-03: "fields are locked/greyed out until the backend can support them. It
+   needs to present as done/just waiting for management sign off"; wording approved the same
+   day. Never a zero and never a made-up figure: nothing here takes a value. Every product
+   draws a locked field through these two (test-v1680 checks no page words its own). */
+const LOCKED_TEXT='Available with the Systems database';
+function lockedField(){
+  return '<span class="ts-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>'+LOCKED_TEXT+'</span></span>';
+}
+/* what = the plural it covers ("Dollar figures", "Private HR details"); tail = an optional
+   second sentence for the place it's used. */
+function lockedNote(what,tail){
+  return '<p class="ts-locked-note">'+esc(what)+' are kept in the Systems database, which is waiting on approval.'+(tail?' '+esc(tail):'')+'</p>';
+}
 function safeArr(s){if(Array.isArray(s))return s;try{const a=JSON.parse(s);return Array.isArray(a)?a:[];}catch(e){return[];}}
 const DEPTS=[
   /* 1 · OFFICE */

@@ -85,7 +85,7 @@ async function run(){
   ok('the title and its line, in the owner\'s words', txt(q('h1'))==='Clients'&&txt(q('.sub'))==='The company\'s clients and their cost-code aliases.');
   ok('+ Add client', txt(q('#add'))==='+ Add client');
   ok('the search box: "Search clients or aliases…"', q('#q').placeholder==='Search clients or aliases…');
-  ok('no left rail while Clients is the only section (owner, 2026-11-18)', !q('nav.sidebar,.rail'));
+  ok('the left rail lists the pages of Office now that Clients is no longer the only one (v1.68.0, item 103; it had none on 2026-11-18)', !!q('nav.rail a[href="#/clients"][aria-current="page"]'));
 
   sec('R2: the list');
   const rows=()=>qa('#list .row');

@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.67.0">
+<link rel="stylesheet" href="../common/common.css?v=1.68.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -108,7 +108,71 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .modal h3{font-size:15px;font-weight:600;margin-bottom:8px}
 .modal p{color:var(--ts-muted);margin-bottom:16px}
 .modal .foot{justify-content:flex-end}
-@media (max-width:760px){main{padding:24px 16px 40px}.body{grid-template-columns:1fr}.head{flex-wrap:wrap}#who{display:none}.list{position:static;max-height:40vh}}
+/* Item 103 (v1.68.0): the Office wireframe's rail, Projects register and project record. */
+.shell{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.shell.norail{grid-template-columns:minmax(0,1fr)}
+.rail{background:var(--ts-sidebar);border-right:1px solid var(--ts-line);padding:20px 10px;position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail a{display:flex;align-items:center;gap:9px;min-height:36px;padding:10px;border-radius:6px;font-size:12px;color:var(--ts-muted);text-decoration:none}
+.rail a:hover,.rail a[aria-current="page"]{background:var(--ts-selected);color:var(--ts-link)}
+.rail a[aria-current="page"]{font-weight:600}
+.rail svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.shell main{width:100%} /* a grid item with auto margins shrinks to its content otherwise */
+a.btn{color:var(--ts-text)} /* a link styled as a button keeps the button's ink, not the browser's link colours */
+a.link{display:inline-block;text-decoration:none}
+.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.stagebar button{min-height:32px;padding:0 10px;background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:6px;font-size:12px;cursor:pointer}
+.stagebar button:hover{background:var(--ts-selected)}
+.stagebar button[aria-pressed="true"]{background:var(--ts-selected);color:var(--ts-link);border-color:var(--ts-action);font-weight:600}
+.stagebar .n{font-family:var(--mono);font-size:11px;margin-left:4px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.controls input,.controls select{height:36px;padding:0 10px;border:1px solid var(--ts-control-line);border-radius:6px;background:var(--ts-panel);font:inherit;font-size:12px;color:inherit}
+.controls input{flex:1;min-width:180px}
+.controls .n{font-family:var(--mono);font-size:11px;color:var(--ts-muted)}
+.panel{background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:8px;min-width:0}
+.tablewrap{overflow:auto}
+.reg{width:100%;min-width:760px;border-collapse:collapse;font-size:12px;text-align:left} /* narrower than that, the table scrolls inside its panel */
+.reg th{padding:10px 12px;font-size:11px;font-weight:500;color:var(--ts-muted);background:var(--ts-soft);white-space:nowrap;border-bottom:1px solid var(--ts-line)}
+.reg th:first-child{border-top-left-radius:8px}.reg th:last-child{border-top-right-radius:8px}
+.reg td{padding:12px;border-bottom:1px solid var(--ts-line);vertical-align:middle}
+.reg tr:last-child td{border-bottom:0}
+.reg tbody tr:hover td{background:var(--ts-soft)}
+.reg .nm{font-weight:600;color:var(--ts-link);text-decoration:none}
+.reg .nm:hover{text-decoration:underline}
+.reg .code,.reg .day{font-family:var(--mono);font-size:11px;white-space:nowrap}
+.reg .val{width:170px}
+.chip{display:inline-flex;align-items:center;font-size:11px;padding:3px 6px;border-radius:4px;white-space:nowrap;background:var(--ts-sidebar);color:var(--ts-muted)}
+.chip[data-k="good"]{background:var(--ts-success-bg);color:var(--ts-success-text)}
+.chip[data-k="warn"]{background:var(--ts-warning-bg);color:var(--ts-warning-text)}
+.chip[data-k="blue"]{background:var(--ts-selected);color:var(--ts-link)}
+.trail{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:var(--ts-muted)}
+.trail a{color:var(--ts-link);text-decoration:none}
+.trail a:hover{text-decoration:underline}
+.rechead{display:flex;align-items:flex-start;gap:16px;padding:20px}
+.rechead h1{margin:5px 0}
+.rechead .code{font-family:var(--mono);font-size:11px;color:var(--ts-muted)}
+.tabs{display:flex;gap:20px;flex-wrap:wrap;padding:0 20px;border-bottom:1px solid var(--ts-line)}
+.tabs button{min-height:40px;padding:10px 0;background:none;border:0;border-bottom:2px solid transparent;font-size:12px;color:var(--ts-muted);cursor:pointer}
+.tabs button:hover{color:var(--ts-link)}
+.tabs button[aria-selected="true"]{color:var(--ts-link);border-bottom-color:var(--ts-action);font-weight:600}
+.pad{padding:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two+.panel,.panel+.panel.wide{margin-top:16px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ts-line)}
+.panelhead h3{font-size:13px;font-weight:600}
+.props{display:grid;grid-template-columns:150px 1fr;gap:10px 12px;font-size:12px}
+.props dt{color:var(--ts-muted)}
+.props dd{overflow-wrap:anywhere}
+.props .code{font-family:var(--mono);font-size:11px}
+.props .pre{white-space:pre-wrap}
+.props .folder{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.three .k{font-size:12px;color:var(--ts-muted);margin-bottom:4px}
+.divider{border-top:1px solid var(--ts-line);margin:16px 0}
+main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to the new page, never tabbed to */
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+@media (max-width:760px){main{padding:24px 16px 40px}.body{grid-template-columns:1fr}.head{flex-wrap:wrap}#who{display:none}.list{position:static;max-height:40vh}
+  .shell{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--ts-line)}
+  .three{grid-template-columns:1fr}.props{grid-template-columns:110px 1fr}.rechead{flex-wrap:wrap}.tabs{gap:14px;padding:0 16px}.pad{padding:16px}}
 /* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
 #back{display:none;margin-bottom:12px}
 @media (max-width:650px){.list{max-height:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
@@ -129,7 +193,10 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
     <span id="who" title="Who you're signed in as"></span>
   </span>
 </header>
-<main id="main"><p class="empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
+<div class="shell norail" id="shell">
+  <nav class="rail hidden" id="rail" aria-label="Office"></nav>
+  <main id="main"><p class="empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
+</div>
 <div id="toasts" aria-live="polite"></div>
 <div id="auth-overlay" class="overlay hidden">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-h">
@@ -139,15 +206,20 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.67.0"></script>
+<script src="../common/common.js?v=1.68.0"></script>
 <script>
-const APP_VER='1.67.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.68.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
 let GEN=0; /* bumped by every save: a refresh fetched before it must not put the old list back */
 let PROJ_OK=false; /* the projects were read: until then no count is shown, so none reads as "no projects" */
 let PAST=[],PAST_OK=false,PAST_RETRY=[],PAST_COLS=new Set(),VIEW=null; /* item 93: projects from before Timeline (no list, no add button); item 95: the optional columns the list has, and the past project whose details show */
+/* Item 103 (v1.68.0): the page showing ('clients', 'projects' or 'record'), the frame painted
+   for it, the project record open (a Timeline project's ID, or 'past-<list item ID>'), its tab,
+   and the register's filters. */
+let PAGE='clients',FRAME='',REC=null,TAB='Overview';
+const REG={stage:'All projects',q:'',client:'',pm:''};
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -160,18 +232,21 @@ function clientOf(p){
 }
 /* Every client's projects, with each one's status and due date: worked out once per paint
    (a client's row and its record both read it), not once per row. */
-let IDX=new Map();
+let IDX=new Map(),LIVE=[]; /* LIVE: every Timeline project, with or without a client on the list (item 103's register) */
 function reindex(){
   const t=today(),byProj=new Map();
   for(const x of TASKS){if(!byProj.has(x.projectId))byProj.set(x.projectId,[]);byProj.get(x.projectId).push(x);}
-  IDX=new Map();
-  for(const p of PROJECTS){const c=clientOf(p);if(!c)continue;
+  IDX=new Map();LIVE=[];
+  for(const p of PROJECTS){const c=clientOf(p);
     const ts=byProj.get(p.id)||[],due=dueOf(ts);
     /* item 92: its dates run from the first phase's start to the due date (else the last phase's end) */
     const start=ts.reduce((m,x)=>x.startDate&&(!m||x.startDate<m)?x.startDate:m,'');
     const end=due?due.d:ts.reduce((m,x)=>x.endDate>m?x.endDate:m,'');
+    const x={p,ts,c,status:statusOf(p,ts,t),due:due?due.d:'',start,end};
+    LIVE.push(x);
+    if(!c)continue;
     if(!IDX.has(c))IDX.set(c,[]);
-    IDX.get(c).push({p,ts,status:statusOf(p,ts,t),due:due?due.d:'',start,end});}
+    IDX.get(c).push(x);}
 }
 const projectsOf=c=>IDX.get(c)||[];
 const plural=(n,one,many)=>n+' '+(n===1?one:many);
@@ -284,12 +359,18 @@ function paintShell(){
   const me=staffMe(PEOPLE),w=store.who(),nm=(me&&me.name)||(w&&w.name)||'';
   document.getElementById('who').innerHTML=nm?esc(nm)+(rosterAdmin(PEOPLE)&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
 }
+/* Item 103: the rail, as the Office wireframe has it. Only the pages that are built show;
+   Overview, Reports and Administration join it with their own builds. */
+const RAIL=[['projects','Projects','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/>'],
+  ['clients','Clients','<rect x="4" y="2" width="12" height="20" rx="1"/><path d="M16 8h4v14H4M8 6h4M8 10h4M8 14h4M9 22v-4h2v4"/>']];
+function paintRail(on){
+  const el=document.getElementById('rail');
+  el.classList.toggle('hidden',!on);document.getElementById('shell').classList.toggle('norail',!on);
+  if(!on)return;
+  const cur=PAGE==='record'?'projects':PAGE;
+  el.innerHTML=RAIL.map(([k,label,ico])=>'<a href="#/'+k+'"'+(cur===k?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ico+'</svg>'+label+'</a>').join('');
+}
 function paintFrame(){
-  if(!rosterAdmin(PEOPLE)){
-    M().innerHTML='<div class="note"><h2>Office is for admins.</h2><p>Ask an admin to add or change a client. You can still pick a project\'s client in Timeline.</p>'
-      +'<a class="btn primary" href="../timeline/">Open Timeline</a></div>';
-    return;
-  }
   M().innerHTML='<div class="head"><div class="grow"><h1>Clients</h1><p class="sub">The company\'s clients and their cost-code aliases.</p></div>'
     +'<button class="btn primary" id="add">+ Add client</button></div>'
     +'<input id="q" type="search" placeholder="Search clients or aliases…" aria-label="Search clients or aliases">'
@@ -312,8 +393,22 @@ function paint(){
   paintShell();
   if(!LOADED)return;
   reindex();
-  if(!document.getElementById('list')&&!document.querySelector('#main .note'))paintFrame();
-  if(document.getElementById('list')){paintList();paintRecord();}
+  if(!rosterAdmin(PEOPLE)){
+    paintRail(false);
+    if(FRAME!=='note'){FRAME='note';
+      M().innerHTML='<div class="note"><h2>Office is for admins.</h2><p>Ask an admin to add or change a client. You can still pick a project\'s client in Timeline.</p>'
+        +'<a class="btn primary" href="../timeline/">Open Timeline</a></div>';}
+    return;
+  }
+  paintRail(true);
+  if(PAGE==='clients'){
+    if(FRAME!=='clients'){FRAME='clients';paintFrame();}
+    paintList();paintRecord();
+  }else{
+    M().classList.remove('rec-open');
+    if(PAGE==='projects'){if(FRAME!=='projects'){FRAME='projects';paintRegisterFrame();}paintRegister();}
+    else{FRAME='record';paintProject();}
+  }
 }
 function paintList(){
   const qq=Q.trim().toLowerCase();
@@ -335,22 +430,41 @@ function paintList(){
    Reload, Back from Timeline and a shared link reopen it. The list item's ID, or the name before
    it has one. replaceState: picking clients adds no Back steps. A sign-in reply's hash is left alone. */
 const ckey=c=>String(c.spId||c.name);
+/* Item 103: #/projects is the register, #/project/<id>[/<tab>] a project's record; anything
+   else is the Clients page (#/clients, #/client/…, or no address at all). */
+/* A hand-edited or cut-off link can hold a broken %-sequence: read it as typed, never throw. */
+const dec=s=>{try{return decodeURIComponent(s);}catch(e){return s;}};
 function route(){
-  const m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(location.hash);if(!m)return {sel:null,view:null};
-  const k=decodeURIComponent(m[1]),c=CLIENTS.find(x=>ckey(x)===k)||CLIENTS.find(x=>x.name===k);
-  const v=c&&m[2]?decodeURIComponent(m[2]):null;
-  return {sel:c?c.name:null,view:v&&PAST.some(y=>y.spId===v)?v:null};
+  const h=location.hash;let m;
+  if(/^#\/projects(?:[/?]|$)/.test(h))return {page:'projects'};
+  if((m=/^#\/project\/([^/?#]+)(?:\/([^/?#]+))?/.exec(h))){
+    const tab=m[2]?dec(m[2]):'';
+    return {page:'record',rec:dec(m[1]),tab:TABS.includes(tab)?tab:'Overview'};}
+  m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(h);if(!m)return {page:'clients',sel:null,view:null};
+  const k=dec(m[1]),c=CLIENTS.find(x=>ckey(x)===k)||CLIENTS.find(x=>x.name===k);
+  const v=c&&m[2]?dec(m[2]):null;
+  return {page:'clients',sel:c?c.name:null,view:v&&PAST.some(y=>y.spId===v)?v:null};
+}
+function setRoute(r){
+  PAGE=r.page;
+  if(r.page==='clients'){SEL=r.sel;VIEW=r.view;EDIT=null;LISTVIEW=false;}
+  if(r.page==='record'){REC=r.rec;TAB=r.tab;}
 }
 function syncHash(){
+  if(PAGE!=='clients')return; /* the register and a record are reached by their links */
   if(/[#&](code|error)=/.test(location.hash))return;
   const c=SEL&&CLIENTS.find(x=>x.name===SEL);
   const h=c?'#/client/'+encodeURIComponent(ckey(c))+(VIEW&&PAST.some(y=>y.spId===VIEW)?'/past/'+encodeURIComponent(VIEW):''):'';
   if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
 }
 function followHash(){
-  const r=route();if(r.sel===SEL&&r.view===VIEW)return;
-  if(!leaveEdit()){syncHash();return;}
-  SEL=r.sel;VIEW=r.view;EDIT=null;LISTVIEW=false;paintList();paintRecord();
+  const r=route();
+  if(r.page===PAGE&&(r.page==='clients'?r.sel===SEL&&r.view===VIEW:r.page==='record'?r.rec===REC&&r.tab===TAB:true))return;
+  if(!leaveEdit()){syncHash();return;} /* an edit is only ever open on the Clients page, whose address this puts back */
+  setRoute(r);paint();
+  if(PAGE!=='clients'){window.scrollTo(0,0);
+    /* the link that was followed is gone with the old page: put focus on the new page's title */
+    const h1=document.querySelector('#main h1');if(h1){h1.tabIndex=-1;h1.focus();}}
 }
 function paintRecord(){
   const el=document.getElementById('rec');
@@ -376,7 +490,8 @@ function paintRecord(){
   el.innerHTML='<div class="rec-top"><h2>'+esc(c.name)+'</h2>'+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')+'</div>'
     +'<div class="sec"><div class="sec-h"><h3>Details</h3><span class="grow"></span><button class="link" id="edit">Edit client</button></div>'
     +'<dl class="kv"><dt>Client alias</dt><dd'+(c.alias?' class="alias"':'')+'>'+(c.alias?esc(c.alias):'—')+'</dd></dl></div>'
-    +'<div class="sec"><div class="sec-h"><h3>Current projects</h3><span class="grow"></span>'+(all.length?'<span class="mut">'+all.length+' in all</span>':'')+'</div>'
+    +'<div class="sec"><div class="sec-h"><h3>Current projects</h3><span class="grow"></span>'+(all.length?'<span class="mut">'+all.length+' in all</span>':'')
+    +(PROJ_OK?'<button class="link" id="to-reg">Open project register →</button>':'')+'</div>'
     +(cur.length?'<ul class="projs">'+cur.map(x=>{
         const p=x.p,dates=x.due?span(x.start,x.due)+' (due)':x.start?'from '+niceDay(x.start):'';
         const meta=[p.jobCode,dates].filter(Boolean).join(' · '),now=x.status==='on-hold'?'':nowNext(x.ts),team=teamOf(x,false);
@@ -395,9 +510,155 @@ function paintRecord(){
         +'</tbody></table></div>':'<p class="mut">No finished projects yet.</p>')+'</div>':'');
   document.getElementById('edit').addEventListener('click',()=>{EDIT={name:c.name,alias:c.alias,_orig:c.name};paintRecord();document.getElementById('ce-name').focus();});
   const ap=document.getElementById('add-past');if(ap)ap.addEventListener('click',()=>openPast(c,{_new:true}));
+  const tr=document.getElementById('to-reg'); /* item 103: the register, showing this client's projects */
+  if(tr)tr.addEventListener('click',()=>{Object.assign(REG,{stage:'All projects',q:'',client:ckey(c),pm:''});FRAME='';location.hash='#/projects';});
   el.querySelectorAll('[data-past]').forEach(b=>b.addEventListener('click',()=>{ /* no ID yet: its save is still going */
     if(b.dataset.past&&PAST.some(z=>z.spId===b.dataset.past)){VIEW=b.dataset.past;paintRecord();document.querySelector('#rec h2').focus();}}));
 }
+/* ===================== THE PROJECTS REGISTER (item 103, v1.68.0) ===================== */
+/* Every project once: Timeline's, and the ones from before Timeline. The stage is worked out
+   from what each product records, never stored (Decisions.md, Office's shape). Today that is
+   Timeline's status alone: a forecast is a lead, a finished job is closed, the rest are
+   active. Estimates, Ready to open and Closing out fill as leads, estimates, the opening and
+   closeout are built (items 45, 44, 43, 11); each adds its own fact to stageOf(). */
+const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closing out','Closed'];
+const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue'};
+const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeout','Documents','Activity'];
+const stageOf=x=>x.status==='forecast'?'Leads':x.status==='complete'?'Closed':'Active';
+const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
+const pmOf=p=>names(p.projectManager).map(disp).join(', ');
+function regRows(){
+  const live=LIVE.map(x=>{const stage=stageOf(x);
+    return {key:String(x.p.id),name:x.p.name,client:x.c?x.c.name:x.p.client,cid:x.c?ckey(x.c):'',code:x.p.jobCode||'',stage,pm:pmOf(x.p),
+      day:x.due||x.end||'',next:stage==='Leads'?'Qualify inquiry':stage==='Closed'?'Archived':STATUS_LBL[x.status]||x.status,x};});
+  const past=PAST.map(y=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===y.clientId);
+    return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y,c};});
+  /* in the order a job moves; within a stage the soonest first, and the closed ones newest first */
+  const at=r=>STAGES.indexOf(r.stage);
+  return [...live,...past].sort((a,b)=>at(a)-at(b)
+    ||(a.stage==='Closed'?String(b.day).localeCompare(String(a.day)):String(a.day||'9999').localeCompare(String(b.day||'9999')))
+    ||a.name.localeCompare(b.name));
+}
+function regFiltered(rows){
+  const q=REG.q.trim().toLowerCase();
+  return rows.filter(r=>(REG.stage==='All projects'||r.stage===REG.stage)&&(!REG.client||r.cid===REG.client)&&(!REG.pm||r.pm===REG.pm)
+    &&(!q||[r.name,r.code,r.client,r.pm].join(' ').toLowerCase().includes(q)));
+}
+const recHref=r=>'#/project/'+encodeURIComponent(r.key);
+function paintRegisterFrame(){
+  M().innerHTML='<div class="head"><div class="grow"><h1>Projects</h1><p class="sub">Search the shared project register, including opportunities and historical work.</p></div></div>'
+    +'<div class="stagebar" id="stagebar" role="group" aria-label="Stage"></div>'
+    +'<div class="controls"><input id="rq" type="search" placeholder="Search projects, cost codes or clients…" aria-label="Search projects">'
+    +'<select id="rclient" aria-label="Filter clients"></select><select id="rpm" aria-label="Filter project managers"></select>'
+    +'<span class="n" id="rcount" role="status"></span></div><div id="regtable"></div>';
+  const q=document.getElementById('rq');q.value=REG.q;
+  q.addEventListener('input',()=>{REG.q=q.value;paintRegister();});
+  for(const [id,k] of [['rclient','client'],['rpm','pm']])
+    document.getElementById(id).addEventListener('change',ev=>{REG[k]=ev.target.value;paintRegister();});
+}
+function paintRegister(){
+  const rows=regRows(),shown=regFiltered(rows);
+  const count=s=>s==='All projects'?rows.length:rows.filter(r=>r.stage===s).length;
+  const bar=document.getElementById('stagebar');
+  bar.innerHTML=STAGES.map(s=>'<button data-stage="'+esc(s)+'" aria-pressed="'+(REG.stage===s)+'">'+esc(s)+'<span class="n">'+count(s)+'</span></button>').join('');
+  bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{REG.stage=b.dataset.stage;paintRegister();
+    bar.querySelector('[aria-pressed="true"]').focus();}));
+  /* the pickers offer only the clients and PMs the register holds */
+  const opts=(id,all,pairs,cur)=>{const el=document.getElementById(id);
+    el.innerHTML='<option value="">'+all+'</option>'+pairs.map(([v,l])=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>').join('');};
+  const cl=new Map(rows.filter(r=>r.cid).map(r=>[r.cid,r.client])),pms=[...new Set(rows.map(r=>r.pm).filter(Boolean))].sort();
+  /* a filter is never on without showing: a client with no projects yet (reached from its record)
+     is added to the picker; one that has left the list, or a PM who has, is dropped */
+  if(REG.client&&!cl.has(REG.client)){const c=CLIENTS.find(x=>ckey(x)===REG.client);
+    if(c)cl.set(REG.client,c.name);else{REG.client='';return paintRegister();}}
+  if(REG.pm&&!pms.includes(REG.pm)){REG.pm='';return paintRegister();}
+  opts('rclient','All clients',[...cl].sort((a,b)=>a[1].localeCompare(b[1])),REG.client);
+  opts('rpm','All PMs',pms.map(p=>[p,p]),REG.pm);
+  document.getElementById('rcount').textContent=plural(shown.length,'record','records');
+  const any=REG.q.trim()||REG.client||REG.pm||REG.stage!=='All projects';
+  document.getElementById('regtable').innerHTML='<div class="panel tablewrap"><table class="reg"><thead><tr><th scope="col">Project / client</th><th scope="col">Cost code</th>'
+    +'<th scope="col">Lifecycle</th><th scope="col">PM</th><th scope="col">Delivery / finish</th><th scope="col">Next action</th><th scope="col" class="val">Value</th></tr></thead><tbody>'
+    +(shown.map(r=>'<tr><td>'+(r.key?'<a class="nm" href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>':'<b>'+esc(r.name)+'</b>')+'<div class="mut">'+esc(r.client||'—')+'</div></td>'
+      +'<td class="code">'+esc(r.code||'—')+'</td><td>'+chip(r.stage)+'</td><td>'+esc(r.pm||'—')+'</td>'
+      +'<td class="day">'+esc(r.day?niceDay(r.day):'—')+'</td><td>'+esc(r.next)+'</td><td class="val">'+lockedField()+'</td></tr>').join('')
+      ||'<tr><td colspan="7" class="empty">'+(!PROJ_OK&&!rows.length?'Couldn\'t read the projects from SharePoint.'
+        :any?'No projects match. <button class="btn" id="rclear">Clear</button>':'No projects yet.')+'</td></tr>')
+    +'</tbody></table></div>'+(shown.length?lockedNote('Dollar figures','Nothing is missing from these projects.'):'');
+  const clr=document.getElementById('rclear');
+  if(clr)clr.addEventListener('click',()=>{Object.assign(REG,{stage:'All projects',q:'',client:'',pm:''});const q=document.getElementById('rq');q.value='';paintRegister();q.focus();});
+}
+
+/* ===================== A PROJECT'S RECORD (item 103, v1.68.0) ===================== */
+/* One record per project, with the wireframe's eight tabs. A tab whose part of Office isn't
+   built yet says so; a project from before Timeline says what was never recorded. Office reads
+   here and writes nothing: a past project is still edited from its client's record. */
+const propsHtml=rows=>'<dl class="props">'+rows.filter(r=>r&&r[1]!=null&&r[1]!=='').map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const panelHtml=(title,body,cls)=>'<section class="panel'+(cls?' '+cls:'')+'"><div class="panelhead"><h3>'+title+'</h3></div><div class="pad">'+body+'</div></section>';
+const lockedProps=(keys)=>propsHtml(keys.map(k=>[k,lockedField()]));
+const notBuilt=what=>'<p class="mut">Not built yet. '+esc(what)+' part of the v2 build.</p>';
+function tabBody(r){
+  const x=r.x,y=r.y,client=r.cid?'<a class="link" href="#/client/'+encodeURIComponent(r.cid)+'">'+esc(r.client)+'</a>':esc(r.client||'—');
+  if(TAB==='Overview')return '<div class="two">'
+    +panelHtml('Project Details',propsHtml([['Client',client],['Cost code','<span class="code">'+esc(r.code||(y?'—':'Not allocated'))+'</span>'],
+      ['Project manager',esc(r.pm||'—')],['Delivery / finish','<span class="code">'+esc(r.day?niceDay(r.day):'—')+'</span>'],
+      y?['Venue',esc(y.venue)]:null,y?['Team',esc(y.team.trim())]:['Team',esc(teamOf(x,true))],y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null]))
+    +panelHtml('Lifecycle & Handoffs',propsHtml([['Commercial stage',chip(r.stage)],
+      ['Production status',x?'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>':'Finished before Timeline'],
+      ['Next action',esc(r.next)]])
+      +'<div class="divider"></div><a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>')
+    +'</div>'+panelHtml('Commercial Summary','<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map(k=>'<div><div class="k">'+k+'</div>'+lockedField()+'</div>').join('')+'</div>'
+      +lockedNote('Dollar figures','Nothing is missing from this project.'),'wide');
+  if(TAB==='Schedule'){
+    if(y)return '<p class="mut">No Timeline schedule for this record. It finished before Timeline.</p>';
+    const now=x.status==='on-hold'||x.status==='complete'?'':nowNext(x.ts);
+    return '<div class="two">'+panelHtml('Production Summary',propsHtml([['Status','<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'],
+        ['Dates',esc(span(x.start,x.end))],['Delivery / finish',esc(x.due?niceDay(x.due)+' (due)':'')],['Now and next',esc(now)],
+        ['PM',esc(pmOf(x.p)||'—')],['Technical designer',esc(names(x.p.drafter).map(disp).join(', '))],['Project lead',esc(names(x.p.leadFab).map(disp).join(', '))]])
+        +'<div class="divider"></div><a class="btn primary" href="../timeline/#/project/'+encodeURIComponent(x.p.id)+'">Open in Timeline ↗</a>')
+      +panelHtml('Ownership','<p>Timeline owns phases, assignments, milestones and production dates. Office reads the shared schedule; editing remains in Timeline.</p>')+'</div>';
+  }
+  if(TAB==='Financials')return '<div class="two">'
+    +panelHtml('Budget & Actuals',lockedProps(['Approved value','Original cost budget','Actual cost','Open commitments','Uncommitted cost to finish','Forecast final cost','Forecast variance','Forecast margin']))
+    +panelHtml('Billing',lockedProps(['Contract value','Invoiced','Payments received','Unbilled balance','Outstanding receivables']))
+    +'</div>'+lockedNote('Dollar figures','Nothing is missing from this project.');
+  if(TAB==='Documents'){
+    if(y&&y.folder)return panelHtml('Project Documents',propsHtml([['Project folder','<span class="folder"><span class="code" id="pv-path">'+esc(y.folder)+'</span><button class="btn" id="pv-copy">Copy</button></span>']]));
+    return y?'<p class="mut">No project folder recorded. Add its location from the client\'s record.</p>':notBuilt('Links to a project\'s folder and documents are');
+  }
+  if(TAB==='Estimate')return y?'<p class="mut">Historical record. No estimate was recorded.</p>':notBuilt('The estimate record is');
+  if(TAB==='Project open')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':notBuilt('Opening a project in Office, with its cost code, is');
+  if(TAB==='Closeout')return y?'<p class="mut">Historical record. Closeout evidence was not imported.</p>':notBuilt('Closeout is');
+  return notBuilt('A project\'s activity history is');
+}
+function paintProject(){
+  const r=regRows().find(z=>z.key===REC);
+  if(!r){M().innerHTML='<div class="note"><h2>That project isn\'t in the register.</h2><p>'
+      +(PROJ_OK?'It may have been removed, or the link is old.':'Couldn\'t read the projects from SharePoint.')+'</p><a class="btn primary" href="#/projects">Open the register</a></div>';return;}
+  const hadFocus=document.activeElement&&document.activeElement.getAttribute('role')==='tab';
+  M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.name)+'</span></nav>'
+    +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
+    +'<h1 tabindex="-1">'+esc(r.name)+'</h1>'+(r.pm?'<p class="mut">PM: '+esc(r.pm)+'</p>':'')+'</div>'+chip(r.stage)
+    +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
+      :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'
+    +'<div class="tabs" role="tablist" aria-label="Project record">'+TABS.map((t,i)=>'<button role="tab" id="tab-'+i+'" aria-controls="tabpanel" aria-selected="'+(TAB===t)+'" tabindex="'+(TAB===t?0:-1)+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
+    +'<div class="pad" id="tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-'+TABS.indexOf(TAB)+'">'+tabBody(r)+'</div></section>';
+  /* tabs: a click or an arrow key picks one (Design-Language §9); the address follows, with no Back step */
+  const pick=t=>{TAB=t;history.replaceState(history.state,'',location.pathname+location.search+recHref(r)+(t==='Overview'?'':'/'+encodeURIComponent(t)));
+    paintProject();document.querySelector('.tabs [aria-selected="true"]').focus();};
+  M().querySelectorAll('.tabs button').forEach((b,i)=>{
+    b.addEventListener('click',()=>pick(b.dataset.tab));
+    b.addEventListener('keydown',ev=>{const n=TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[ev.key];
+      if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
+  if(hadFocus)document.querySelector('.tabs [aria-selected="true"]').focus();
+  const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
+}
+/* Item 95: the folder is on the shop's server drive, which a web page can't open, so its
+   location is copied, to paste into File Explorer. */
+function copyFolder(path){
+  const pick=()=>{const s=getSelection();s.selectAllChildren(document.getElementById('pv-path'));toast('Couldn\'t copy. The location is selected: press Ctrl+C.','err');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(path).then(()=>toast('Folder location copied. Paste it into File Explorer.'),pick);else pick();
+}
+
 const openPast=(c,r)=>{EDIT={kind:'past',client:c.name,clientId:String(c.spId),name:'',code:'',start:'',end:'',team:'',desc:'',venue:'',folder:'',...r};paintRecord();document.getElementById('pe-name').focus();};
 /* Item 95: a past project's details. The folder is on the shop's server drive, which a web page
    can't open, so its location is text with a Copy button, to paste into File Explorer. */
@@ -413,9 +674,7 @@ function paintPastView(el,c,y){
   document.getElementById('pv-back').addEventListener('click',()=>{VIEW=null;paintRecord();
     const b=[...document.querySelectorAll('#rec [data-past]')].find(z=>z.dataset.past===y.spId);if(b)b.focus();});
   const cp=document.getElementById('pv-copy');
-  if(cp)cp.addEventListener('click',()=>{
-    const pick=()=>{const s=getSelection();s.selectAllChildren(document.getElementById('pv-path'));toast('Couldn\'t copy. The location is selected: press Ctrl+C.','err');};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(y.folder).then(()=>toast('Folder location copied. Paste it into File Explorer.'),pick);else pick();});
+  if(cp)cp.addEventListener('click',()=>copyFolder(y.folder));
 }
 /* Item 93: a project from before Timeline. Saved like a client: the screen changes now, and
    a failed save stays on screen, retried from the sync pill. */
@@ -577,7 +836,7 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
     setSync('busy','loading…');
     await loadAll();
     LOADED=true;
-    {const r=route();SEL=r.sel;VIEW=r.view;} /* item 111 */
+    setRoute(route()); /* item 111; item 103: the register and a project's record too */
     window.addEventListener('hashchange',followHash);
     setSync('ok','synced '+stamp());
   }catch(e){
