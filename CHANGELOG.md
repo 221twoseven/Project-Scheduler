@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.70.0 — Dec 3, 2026
+- Office: opens on a new Overview page, with counts of the jobs ready to open, active, needing closeout and in the pipeline, the list of what needs attention, and the current projects. Each count opens the project register on that stage.
+- Office: enter a job lead with "+ New lead": the project's name, its client and contact, the PM, a target date, the location, the scope and who is following up. Leads appear once their list has been added to SharePoint.
+- Office: a lead has its own record, and an outcome: open, won, lost, cancelled or postponed. A won lead reads Ready to open; a lost or cancelled one is kept under Closed.
+- Office: the client list is now the Clients page in the left rail. Old links to the client list still open it.
+
 ## v1.69.0 — Dec 3, 2026
 - Office: a client's record can hold its sector, status (Active, Prospect or Inactive), account owner and a note, and a list of its contacts with one marked Primary. Each appears once its column or list has been added to SharePoint.
 - Office: filter the client list by status. A client that isn't active is marked in the list.

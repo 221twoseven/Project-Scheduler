@@ -16,18 +16,18 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-03:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.69.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.70.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
-  and a record for each project, with dollar figures drawn locked, and a client's details and contacts (once their columns and list exist); People (the staff roster) is its own app at `/people/`;
+  and a record for each project, with dollar figures drawn locked, a client's details and contacts, and an Overview page with job leads (each once its columns or list exist); People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **We are building v2, not launching it** (owner, 2026-12-03). v2 is a complete,
   functional People and Office, ready to hand to management or to a pilot on one job: a
   single hub for the company's data, each fact entered once. Its full definition and each
   product's test are in Decisions.md, "What v2.0.0 means". Office and People as they stand
-  on preview are not that yet: Office reads and shows, but can't yet take a lead, an
-  estimate, an opening or a closeout; People is a roster.
+  on preview are not that yet: Office takes a lead, but not yet an estimate, an opening or
+  a closeout; People is a roster.
 - **Nothing goes to `main` until v2's tests pass on preview** and the owner says so; the
   repository is renamed to `Systems` with that release. Polish waits.
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
@@ -45,28 +45,28 @@ SharePoint lists; a field that needs the Azure database is drawn locked (owner,
 2026-12-03).
 
 Built so far, on preview: the locked field; Office's rail, Projects register and project
-record; client details and contacts, with archive instead of delete. Each build's record,
+record; client details and contacts, with archive instead of delete; job leads and the
+Overview page. Each build's record,
 with its version, is in
 [`Milestones/Phase-8-v2-Functional-Suite/`](Milestones/Phase-8-v2-Functional-Suite/README.md).
 The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **A job lead, and Office's Overview page** (item 45).
-2. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
-3. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
+1. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
+2. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
    "schedule this job" (items 42, 43).
-4. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
-5. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-6. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 5.
-7. **Each fact in one place** — Timeline stops creating staff rows; one client link
+3. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+4. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+5. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 4.
+6. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-8. **The Systems page says what each product does** (item 131).
-9. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-10. **The backend's case for management** — what each locked field needs, the Azure cost
-    and who runs it (item 132).
-11. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+7. **The Systems page says what each product does** (item 131).
+8. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+9. **The backend's case for management** — what each locked field needs, the Azure cost
+   and who runs it (item 132).
+10. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -77,7 +77,8 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Closeout; opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | **Apply Part A of the lists spec** (columns on `ShopTimeline_Clients`, and the new list `SystemsTemp_Contacts`): [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Unconfirmed as of 2026-12-03 | Client details and contacts showing on preview (built; hidden until the columns and the list exist) |
-| You | Apply Parts B to E of the same spec, each before its build, or all at once | Leads and estimates (B), cost codes and opening (C), closeout (D), People's new fields (E) saving |
+| You | **Apply Part B of the same spec** (the new lists `SystemsTemp_Leads` and `SystemsTemp_Estimates`). Unconfirmed as of 2026-12-03 | "+ New lead" showing on Office's Overview page (built; hidden until the list exists); the estimate record saving |
+| You | Apply Parts C to E of the same spec, each before its build, or all at once | Cost codes and opening (C), closeout (D), People's new fields (E) saving |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -138,27 +139,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **45. Job lead and forecast in Office.** Cycle step 1 (Phase 8).
-      - *Today:* a forecast is a Timeline project with the `forecast` status — a real
-        project record, pencilled in grey, created on New Project.
-      - *In Office:* a lead is a record that exists *before* the job: the client (from
-        Clients), the scope, the expected install window, and who is chasing it. It
-        becomes a job at creation (item 43). Timeline shows a lead as a forecast bar only
-        once it has dates worth scheduling.
-      - Existing Forecast-status projects become leads when Office ships; until then they
-        show under Leads in item 103's register.
-      - *Added 2026-11-25 (item 102):* a lead's outcome (open, won, lost, cancelled,
-        postponed) and who owns its follow-up. Office's Overview page is created with this
-        item, holding its first queue (leads needing follow-up); each later item adds its
-        queue, and every queue row names the project, who is responsible, what's missing and
-        the next action. Built on the chosen platform, never a list (Office's shape).
-      - *Waits on:* the project-list decision (the registry), the Clients registry, item 51
-        and the data-platform ruling.
-      - *v2 (owner, 2026-12-03):* built now on a temporary SharePoint list (item 127), not on
-        the chosen platform. `+ New lead`: project name, client (picked), PM, target date,
-        location, scope. Waits on item 127's lists only.
-      [vision; brief §7 Early dates]
 
 - [ ] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
       lead from item 45 — number, revision, sent and approved dates; a client revision

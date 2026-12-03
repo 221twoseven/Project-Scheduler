@@ -35,10 +35,14 @@ function boot(file,opts){
   // strip the external msal script tag; we inject a stub instead
   html=html.replace(/<script src="(?:(?:\.\.\/)?common\/)?msal-browser\.min\.js"><\/script>/,()=>'<script>'+msalStub()+'</script>');
 
+  /* item 45: Office opens on its Overview page. The suites written before it open the Clients
+     page, as they always did, unless they name a page (a #…) or ask for the home page. */
+  let url=opts.url||'https://example.github.io/shop-timeline/';
+  if(/office[\\/]index\.html$/.test(file)&&!url.includes('#')&&!opts.officeHome)url+='#/clients';
   const dom=new JSDOM(html,{
     runScripts:'dangerously',
     pretendToBeVisual:true,
-    url:opts.url||'https://example.github.io/shop-timeline/',
+    url,
     beforeParse(win){
       const f=makeFetch(opts.data||{projects:[],tasks:[],todos:[]},opts);
       win.fetch=f;
@@ -46,6 +50,10 @@ function boot(file,opts){
       win.requestAnimationFrame=cb=>setTimeout(()=>cb(Date.now()),0);
       win.cancelAnimationFrame=id=>clearTimeout(id);
       win.confirm=()=>true;
+      /* jsdom has no modal <dialog>: open and close it by its attribute, as a browser would */
+      {const D=win.HTMLDialogElement&&win.HTMLDialogElement.prototype;if(D&&!D.showModal){
+        D.showModal=function(){this.setAttribute('open','');};
+        D.close=function(){if(!this.hasAttribute('open'))return;this.removeAttribute('open');this.dispatchEvent(new win.Event('close'));};}}
       win.alert=()=>{};
       win.scrollTo=()=>{};
       win.getComputedStyle=win.getComputedStyle||(()=>({}));
@@ -111,6 +119,11 @@ function makeFetch(data,opts){
     if(u.includes('SystemsTemp_Contacts')){
       if(!opts.contactsList)return fail(404);
       return init&&init.method==='POST'?ok({id:'c'+calls.length}):ok({value:(data.contacts||[]).map(toItem)});
+    }
+    /* item 45: job leads (another temporary list): read when opts.leadsList, else missing */
+    if(u.includes('SystemsTemp_Leads')){
+      if(!opts.leadsList)return fail(404);
+      return init&&init.method==='POST'?ok({id:String(700+calls.length)}):ok({value:(data.leads||[]).map(toItem)});
     }
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){

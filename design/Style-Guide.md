@@ -959,6 +959,16 @@ Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>
 checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
 filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 
+Also in `office/`, v1.70.0 (item 45), the Office wireframe's Overview page: count tiles
+(`.metrics`: four columns, two under 1000px; `.metric`: a button on `--ts-panel`, 16px padding,
+8px radius, a 12px muted label, a 24px/600 count, a 12px muted caption, `--ts-action` border on
+hover), a section heading with its link on the right (`.sechead`: 14px/600), and a queue row
+(`.qline`: the project's link, then its chip). A form that opens over a page is a native
+`<dialog class="modal">` (560px, the existing modal's panel, the same dimmed backdrop), its
+fields two to a row (`.formgrid`, one under 760px, `.full` spanning both) and its error a line
+inside the form (`.formerr`, `--ts-danger-text`, `role="alert"`), since a toast sits behind a
+modal dialog.
+
 ---
 
 ## 8. Print

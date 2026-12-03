@@ -7,6 +7,43 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **45. Job lead and forecast in Office.** Shipped v1.70.0 (PR #265, 2026-12-03), build 3 of 12.
+      Cycle step 1 (Phase 8).
+      - *Today:* a forecast is a Timeline project with the `forecast` status — a real
+        project record, pencilled in grey, created on New Project.
+      - *In Office:* a lead is a record that exists *before* the job: the client (from
+        Clients), the scope, the expected install window, and who is chasing it. It
+        becomes a job at creation (item 43). Timeline shows a lead as a forecast bar only
+        once it has dates worth scheduling.
+      - Existing Forecast-status projects become leads when Office ships; until then they
+        show under Leads in item 103's register.
+      - *Added 2026-11-25 (item 102):* a lead's outcome (open, won, lost, cancelled,
+        postponed) and who owns its follow-up. Office's Overview page is created with this
+        item, holding its first queue (leads needing follow-up); each later item adds its
+        queue, and every queue row names the project, who is responsible, what's missing and
+        the next action. Built on the chosen platform, never a list (Office's shape).
+      - *Waits on:* the project-list decision (the registry), the Clients registry, item 51
+        and the data-platform ruling.
+      - *v2 (owner, 2026-12-03):* built now on a temporary SharePoint list (item 127), not on
+        the chosen platform. `+ New lead`: project name, client (picked), PM, target date,
+        location, scope. Waits on item 127's lists only.
+      - *As built (v1.70.0):* leads are kept in the temporary list `SystemsTemp_Leads` (the
+        lists spec, Part B); until the list exists Office offers no "+ New lead" and the rest
+        works from Timeline's projects. A lead holds the project's name, its client and that
+        client's contact, the PM, a target date, the location, the scope, who is following up
+        and its outcome. Open and postponed leads sit under Leads in the register, a won one
+        under Ready to open, a lost or cancelled one under Closed. A lead has a record with
+        the wireframe's tabs and an "Edit details" form. Office opens on the Overview page:
+        four counts, Needs Attention (each lead with who is following up and what it lacks),
+        Current Projects, and the Project Open and Project Close queues. The Clients page is
+        at `#/clients`. Suite `tests/test-v1700.js`.
+      - *Limits left in place, 2026-12-03:* a lead is never deleted (owner: Undo, then mark it
+        Cancelled). Timeline's existing Forecast projects still show as leads beside the new
+        ones and are not converted; they stop once a job is opened in Office (item 43). A
+        lead does not reach Timeline until it is opened as a project. The Estimates stage and
+        the Project Close queue stay empty until items 44 and 11.
+      [vision; brief §7 Early dates]
+
 - [x] **105. Client contacts and details in Office.** Shipped v1.69.0 (PR #264, 2026-12-03), build 2 of 12.
       Owner, 2026-11-25, item 102. A client was a name and a cost-code alias. Add its contacts (name, role, email,
       phone) and sector, so a lead, an estimate and a past project (item 95) can name the

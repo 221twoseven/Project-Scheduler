@@ -182,7 +182,7 @@ async function run(){
 
   sec('R8: Timeline');
   ok('Company Data no longer lists Clients, and Timeline has no Clients page', !/id="mi-clients"/.test(raw)&&!/view==='clients'/.test(raw)&&!/function cdSaveClient/.test(raw));
-  ok('an old #/clients link goes on to the Office app (v1.61.0)', /if\(h==='clients'\|\|h\.indexOf\('clients\/'\)===0\)\{location\.replace\('\.\.\/office\/'\)/.test(raw));
+  ok('an old #/clients link goes on to the Office app (v1.61.0)', /if\(h==='clients'\|\|h\.indexOf\('clients\/'\)===0\)\{location\.replace\('\.\.\/office\/#\/clients'\)/.test(raw));
   ok('the poll re-reads the client list every other tick', /if\(POLL_N%2===0&&await clientsRefresh\(\)&&relink\(\)\)dirty=true;/.test(raw));
   const tdata={projects:[{appId:'q1',Title:'Window Job',client:'Brand New Co',jobCode:'BNC-1',status:'auto',projectManager:'Sam',activeDepartments:JSON.stringify(['pm'])}],
     tasks:[],staff:[],todos:[],clients:[{Title:'Acme Corp',field_2:'ACM'}]};
@@ -190,7 +190,7 @@ async function run(){
   const tq=s=>TW.document.querySelector(s),opts=()=>[...TW.document.querySelectorAll('#pp-client option')].map(o=>o.value);
   const note=tq('#pp-client+.ins-note');
   ok('a saved project: the note links to the Clients app, in a new tab',
-    !!note&&/add it in Office ↗ first\./.test(note.textContent)&&note.querySelector('a').getAttribute('href')==='../office/'&&note.querySelector('a').target==='_blank');
+    !!note&&/add it in Office ↗ first\./.test(note.textContent)&&note.querySelector('a').getAttribute('href')==='../office/#/clients'&&note.querySelector('a').target==='_blank');
   const sel0=tq('#pp-client');
   tdata.clients.push({Title:'Brand New Co',field_2:'BNC'});
   TW.document.dispatchEvent(new TW.Event('visibilitychange'));await wait(300);

@@ -41,6 +41,9 @@ const LIST_PAST='ShopTimeline_PastProjects';
    not the production store. Columns: Title (the contact's name), clientId (number), role,
    email, phone, primary (Yes/No). Missing list = Office shows no Contacts section. */
 const LIST_CONTACTS='SystemsTemp_Contacts';
+/* Item 45 (v1.70.0): a job lead, the record that exists before the job. Office owns it. One of
+   v2's temporary lists (columns: the lists spec, Part B). Missing list = no "+ New lead". */
+const LIST_LEADS='SystemsTemp_Leads';
 /* v1.6.0 (v2 obj 2): bug reports / feature requests. App-only, owner-created
    2026-08-31. Columns (all text): Title, kind, name, email, description (multi-line),
    appVersion, appId. Screenshots go to the site's default document library (Graph
@@ -150,7 +153,7 @@ function listUrl(l){return 'https://graph.microsoft.com/v1.0/sites/'+SITE_ID+'/l
    where they are. */
 const STORE_LISTS={
   proj:LIST_PROJECTS, task:LIST_TASKS, todo:LIST_TODOS, event:LIST_EVENTS,
-  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
+  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, lead:LIST_LEADS, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
   feedback:LIST_FEEDBACK, employeeContacts:LIST_EC
 };
 /* Item 68: one page size for every list — gpageAll follows @odata.nextLink, so this is a

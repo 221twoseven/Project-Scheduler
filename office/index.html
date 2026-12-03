@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.69.0">
+<link rel="stylesheet" href="../common/common.css?v=1.70.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -176,11 +176,29 @@ a.link{display:inline-block;text-decoration:none}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .three .k{font-size:12px;color:var(--ts-muted);margin-bottom:4px}
 .divider{border-top:1px solid var(--ts-line);margin:16px 0}
+/* Item 45 (v1.70.0): the Overview page and the lead form, as the Office wireframe has them. */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.metric{text-align:left;padding:16px;background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:8px;font:inherit;color:inherit;cursor:pointer}
+.metric:hover{border-color:var(--ts-action)}
+.metric .k,.metric small{display:block;font-size:12px;color:var(--ts-muted)}
+.metric b{display:block;font-size:24px;font-weight:600;margin:6px 0 2px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}
+.sechead h2{font-size:14px;font-weight:600}
+.tablewrap+.two{margin-top:24px}
+.qline{display:flex;align-items:center;gap:10px;margin-top:8px}
+.qline a{color:var(--ts-link);font-weight:600;text-decoration:none}
+dialog.modal{width:560px;margin:auto;border:0;color:inherit} /* the page's reset zeroes the margin that centres a dialog */
+dialog.modal::backdrop{background:rgba(8,15,26,.5)}
+dialog.modal h3{margin-bottom:14px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.formgrid .full{grid-column:1/-1}
+.formerr{color:var(--ts-danger-text);margin:0 0 8px;font-size:12px}
+.formerr:empty{display:none}
 main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to the new page, never tabbed to */
-@media (max-width:1000px){.two{grid-template-columns:1fr}}
+@media (max-width:1000px){.two{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){main{padding:24px 16px 40px}.body{grid-template-columns:1fr}.head{flex-wrap:wrap}#who{display:none}.list{position:static;max-height:40vh}
   .shell{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--ts-line)}
-  .three{grid-template-columns:1fr}.props{grid-template-columns:110px 1fr}.rechead{flex-wrap:wrap}.tabs{gap:14px;padding:0 16px}.pad{padding:16px}}
+  .three,.formgrid{grid-template-columns:1fr}.props{grid-template-columns:110px 1fr}.rechead{flex-wrap:wrap}.tabs{gap:14px;padding:0 16px}.pad{padding:16px}}
 /* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
 #back{display:none;margin-bottom:12px}
 @media (max-width:650px){.list{max-height:none}main.rec-open .qrow{display:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
@@ -206,6 +224,7 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   <main id="main"><p class="empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
 </div>
 <div id="toasts" aria-live="polite"></div>
+<dialog class="modal" id="lead-dlg" aria-labelledby="lead-h"></dialog>
 <div id="auth-overlay" class="overlay hidden">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-h">
     <h3 id="auth-h">Your sign-in expired</h3>
@@ -214,9 +233,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.69.0"></script>
+<script src="../common/common.js?v=1.70.0"></script>
 <script>
-const APP_VER='1.69.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.70.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -226,12 +245,15 @@ let PAST=[],PAST_OK=false,PAST_RETRY=[],PAST_COLS=new Set(),VIEW=null; /* item 9
 /* Item 103 (v1.68.0): the page showing ('clients', 'projects' or 'record'), the frame painted
    for it, the project record open (a Timeline project's ID, or 'past-<list item ID>'), its tab,
    and the register's filters. */
-let PAGE='clients',FRAME='',REC=null,TAB='Overview';
+let PAGE='overview',FRAME='',REC=null,TAB='Overview';
 const REG={stage:'All projects',q:'',client:'',pm:''};
 /* Item 105 (v1.69.0): the columns ShopTimeline_Clients has beyond name and alias (a field shows and
    saves only once its column exists, item 127's spec), the clients' contacts (a temporary list;
    missing = no Contacts section), and the client list's status filter. */
 let CCOLS=new Set(),CONTACTS=[],CONTACTS_OK=false,CSTATUS='all';
+/* Item 45 (v1.70.0): job leads (a temporary list; missing = no "+ New lead"), and each lead's
+   list item ID by its own ID, which a save needs and a new lead gets when its save lands. */
+let LEADS=[],LEADS_OK=false;const LEAD_SP=new Map();
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -306,14 +328,26 @@ const readClients=async()=>(await store.list('client')).map(it=>({...clientFromI
 const readContacts=async()=>(await store.list('contact')).map(it=>({spId:String(it.id),clientId:String(it.fields.clientId??''),name:it.fields.Title||'',
   role:it.fields.role||'',email:it.fields.email||'',phone:it.fields.phone||'',primary:it.fields.primary===true}));
 const contactToFields=x=>({Title:x.name,clientId:Number(x.clientId),role:x.role,email:x.email,phone:x.phone,primary:!!x.primary});
-/* The list not created yet (a 404) is the quiet case: no Contacts section. Any other failure says so,
-   so a busy SharePoint never reads as "this client has no contacts". */
-async function loadContacts(){try{CONTACTS=await readContacts();CONTACTS_OK=true;}catch(e){CONTACTS_OK=false;
-  if(!/SharePoint 404/.test(String(e&&e.message)))toast('Couldn\'t read the clients\' contacts from SharePoint: '+store.explain(e)+' Reload to try again.','err',null,String(e&&e.message));}}
+/* A temporary list not created yet (a 404) is the quiet case: its part of Office doesn't show. Any
+   other failure says so, so a busy SharePoint never reads as "this client has no contacts". */
+async function readTemp(read,what){try{return await read();}catch(e){
+  if(!/SharePoint 404/.test(String(e&&e.message)))toast('Couldn\'t read '+what+' from SharePoint: '+store.explain(e)+' Reload to try again.','err',null,String(e&&e.message));return null;}}
+async function loadContacts(){const c=await readTemp(readContacts,'the clients\' contacts');CONTACTS_OK=!!c;if(c)CONTACTS=c;}
+/* Item 45: a job lead. Its outcome is open (stored empty or "open"), won, lost, cancelled or postponed. */
+const OUTCOME={'':'Open',won:'Won',lost:'Lost',cancelled:'Cancelled',postponed:'Postponed'};
+const readLeads=async()=>(await store.list('lead')).filter(it=>it.fields.appId).map(it=>{const f=it.fields,o=String(f.outcome||'').trim().toLowerCase();
+  LEAD_SP.set(f.appId,String(it.id));
+  return {id:f.appId,name:f.Title||'',clientId:String(f.clientId??''),contactId:String(f.contactId??''),pm:f.pm||'',pmId:f.pmId||'',day:isoDay(f.targetDate),
+    location:f.location||'',scope:f.scope||'',outcome:Object.hasOwn(OUTCOME,o)?o:'',follow:f.followUp||'',followId:f.followUpId||'',projectId:f.projectId||''};});
+/* No field here is a dollar figure: those wait for the Systems database. */
+const leadToFields=l=>({Title:l.name,appId:l.id,clientId:Number(l.clientId)||null,contactId:Number(l.contactId)||null,pm:l.pm,pmId:l.pmId,
+  targetDate:l.day?l.day+'T12:00:00Z':null,location:l.location,scope:l.scope,outcome:l.outcome||'open',followUp:l.follow,followUpId:l.followId,projectId:l.projectId});
+async function loadLeads(){const l=await readTemp(readLeads,'the leads');LEADS_OK=!!l;if(l)LEADS=l;}
+/* A person reads from People by ID, so a renamed person follows; the stored name is the fallback. */
+const personOf=(id,name)=>{const p=id&&PEOPLE.find(x=>x.id===id);return p?p.name:name||'';};
 /* a client's contacts, the primary one first */
 const contactsOf=c=>c.spId?CONTACTS.filter(x=>x.clientId===String(c.spId)).sort((a,b)=>(b.primary-a.primary)||a.name.localeCompare(b.name)):[];
-/* The account owner reads from People by ID, so a renamed person follows; the stored name is the fallback. */
-const ownerOf=c=>{const p=c.ownerId&&PEOPLE.find(x=>x.id===c.ownerId);return p?p.name:c.owner||'';};
+const ownerOf=c=>personOf(c.ownerId,c.owner);
 /* Projects and phases are Timeline's: read here, never written. */
 async function loadProjects(){
   const [ps,ts]=await Promise.all([store.list('proj'),store.list('task')]);
@@ -336,7 +370,7 @@ async function loadPast(){try{
   const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
   PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
 async function loadAll(){
-  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),
+  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
   /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
@@ -390,8 +424,9 @@ function paintShell(){
   document.getElementById('who').innerHTML=nm?esc(nm)+(rosterAdmin(PEOPLE)&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
 }
 /* Item 103: the rail, as the Office wireframe has it. Only the pages that are built show;
-   Overview, Reports and Administration join it with their own builds. */
-const RAIL=[['projects','Projects','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/>'],
+   Reports and Administration join it with their own build. Overview joined with item 45. */
+const RAIL=[['overview','Overview','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>'],
+  ['projects','Projects','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/>'],
   ['clients','Clients','<rect x="4" y="2" width="12" height="20" rx="1"/><path d="M16 8h4v14H4M8 6h4M8 10h4M8 14h4M9 22v-4h2v4"/>']];
 function paintRail(on){
   const el=document.getElementById('rail');
@@ -440,6 +475,7 @@ function paint(){
   }else{
     M().classList.remove('rec-open');
     if(PAGE==='projects'){if(FRAME!=='projects'){FRAME='projects';paintRegisterFrame();}paintRegister();}
+    else if(PAGE==='overview'){FRAME='overview';paintOverview();}
     else{FRAME='record';paintProject();}
   }
 }
@@ -464,8 +500,8 @@ function paintList(){
    Reload, Back from Timeline and a shared link reopen it. The list item's ID, or the name before
    it has one. replaceState: picking clients adds no Back steps. A sign-in reply's hash is left alone. */
 const ckey=c=>String(c.spId||c.name);
-/* Item 103: #/projects is the register, #/project/<id>[/<tab>] a project's record; anything
-   else is the Clients page (#/clients, #/client/…, or no address at all). */
+/* Item 103: #/projects is the register, #/project/<id>[/<tab>] a project's record; #/clients and
+   #/client/… are the Clients page. Item 45: anything else, no address included, is the Overview page. */
 /* A hand-edited or cut-off link can hold a broken %-sequence: read it as typed, never throw. */
 const dec=s=>{try{return decodeURIComponent(s);}catch(e){return s;}};
 function route(){
@@ -474,7 +510,8 @@ function route(){
   if((m=/^#\/project\/([^/?#]+)(?:\/([^/?#]+))?/.exec(h))){
     const tab=m[2]?dec(m[2]):'';
     return {page:'record',rec:dec(m[1]),tab:TABS.includes(tab)?tab:'Overview'};}
-  m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(h);if(!m)return {page:'clients',sel:null,view:null};
+  if(/^#\/clients(?:[/?]|$)/.test(h))return {page:'clients',sel:null,view:null};
+  m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(h);if(!m)return {page:'overview'};
   const k=dec(m[1]),c=CLIENTS.find(x=>ckey(x)===k)||CLIENTS.find(x=>x.name===k);
   const v=c&&m[2]?dec(m[2]):null;
   return {page:'clients',sel:c?c.name:null,view:v&&PAST.some(y=>y.spId===v)?v:null};
@@ -488,13 +525,16 @@ function syncHash(){
   if(PAGE!=='clients')return; /* the register and a record are reached by their links */
   if(/[#&](code|error)=/.test(location.hash))return;
   const c=SEL&&CLIENTS.find(x=>x.name===SEL);
-  const h=c?'#/client/'+encodeURIComponent(ckey(c))+(VIEW&&PAST.some(y=>y.spId===VIEW)?'/past/'+encodeURIComponent(VIEW):''):'';
+  const h=c?'#/client/'+encodeURIComponent(ckey(c))+(VIEW&&PAST.some(y=>y.spId===VIEW)?'/past/'+encodeURIComponent(VIEW):''):'#/clients';
   if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
 }
 function followHash(){
   const r=route();
   if(r.page===PAGE&&(r.page==='clients'?r.sel===SEL&&r.view===VIEW:r.page==='record'?r.rec===REC&&r.tab===TAB:true))return;
-  if(!leaveEdit()){syncHash();return;} /* an edit is only ever open on the Clients page, whose address this puts back */
+  if(!leaveEdit()){ /* stay: put the address back (the Clients page's, or the lead form's page) */
+    if(PAGE==='clients')syncHash();else history.replaceState(history.state,'',location.pathname+location.search+(PAGE==='record'?'#/project/'+encodeURIComponent(REC)+(TAB==='Overview'?'':'/'+encodeURIComponent(TAB)):'#/overview'));
+    return;}
+  EDIT=null;document.getElementById('lead-dlg').close(); /* an unchanged form closes with the page it was on */
   setRoute(r);paint();
   if(PAGE!=='clients'){window.scrollTo(0,0);
     /* the link that was followed is gone with the old page: put focus on the new page's title */
@@ -576,6 +616,13 @@ const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closi
 const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue'};
 const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeout','Documents','Activity'];
 const stageOf=x=>x.status==='forecast'?'Leads':x.status==='complete'?'Closed':'Active';
+/* Item 45: a lead's stage and next action follow its outcome. A won lead is ready to open; a lost
+   or cancelled one is closed, kept with its history; a postponed one stays a lead. */
+const leadStage=l=>l.outcome==='won'?'Ready to open':l.outcome==='lost'||l.outcome==='cancelled'?'Closed':'Leads';
+const LEAD_NEXT={'':'Qualify inquiry',won:'Complete setup',postponed:'Postponed',lost:'Lost',cancelled:'Cancelled'};
+/* under a lead's next action in a queue: who is chasing it, and what it still lacks */
+function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
+  return (f?'Follow-up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
 const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
 const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
@@ -585,9 +632,12 @@ function regRows(){
       day:x.due||x.end||'',next:stage==='Leads'?'Qualify inquiry':stage==='Closed'?'Archived':STATUS_LBL[x.status]||x.status,x};});
   const past=PAST.map(y=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===y.clientId);
     return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y};});
+  /* a lead opened as a project is that project's row from then on */
+  const leads=LEADS.filter(l=>!l.projectId).map(l=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===l.clientId),pm=personOf(l.pmId,l.pm);
+    return {key:'lead-'+l.id,name:l.name,client:c?c.name:'',cid:c?ckey(c):'',code:'',stage:leadStage(l),pm:pm?disp(pm):'',day:l.day,next:LEAD_NEXT[l.outcome],l};});
   /* in the order a job moves; within a stage the soonest first, and the closed ones newest first */
   const at=r=>STAGES.indexOf(r.stage);
-  return [...live,...past].sort((a,b)=>at(a)-at(b)
+  return [...live,...leads,...past].sort((a,b)=>at(a)-at(b)
     ||(a.stage==='Closed'?String(b.day).localeCompare(String(a.day)):String(a.day||'9999').localeCompare(String(b.day||'9999')))
     ||a.name.localeCompare(b.name));
 }
@@ -608,6 +658,14 @@ function paintRegisterFrame(){
   for(const [id,k] of [['rclient','client'],['rpm','pm']])
     document.getElementById(id).addEventListener('change',ev=>{REG[k]=ev.target.value;paintRegister();});
 }
+/* The register's table: the Projects page and the Overview page's queues draw the same rows. */
+const regTable=(shown,none)=>'<div class="panel tablewrap"><table class="reg"><thead><tr><th scope="col">Project / client</th><th scope="col">Cost code</th>'
+    +'<th scope="col">Lifecycle</th><th scope="col">PM</th><th scope="col">Delivery / finish</th><th scope="col">Next action</th><th scope="col" class="val">Value</th></tr></thead><tbody>'
+    +(shown.map(r=>'<tr><td>'+(r.key?'<a class="nm" href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>':'<b>'+esc(r.name)+'</b>')+'<div class="mut">'+esc(r.client||'—')+'</div></td>'
+      +'<td class="code">'+esc(r.code||'—')+'</td><td>'+chip(r.stage)+'</td><td>'+esc(r.pm||'—')+'</td>'
+      +'<td class="day">'+esc(r.day?niceDay(r.day):'—')+'</td><td>'+esc(r.next)+(r.l&&r.stage==='Leads'?'<div class="mut">'+esc(leadLine(r))+'</div>':'')+'</td><td class="val">'+lockedField()+'</td></tr>').join('')
+      ||'<tr><td colspan="7" class="empty">'+none+'</td></tr>')
+    +'</tbody></table></div>';
 function paintRegister(){
   const rows=regRows(),shown=regFiltered(rows);
   const count=s=>s==='All projects'?rows.length:rows.filter(r=>r.stage===s).length;
@@ -628,14 +686,8 @@ function paintRegister(){
   opts('rpm','All PMs',pms.map(p=>[p,p]),REG.pm);
   document.getElementById('rcount').textContent=plural(shown.length,'record','records');
   const any=REG.q.trim()||REG.client||REG.pm||REG.stage!=='All projects';
-  document.getElementById('regtable').innerHTML='<div class="panel tablewrap"><table class="reg"><thead><tr><th scope="col">Project / client</th><th scope="col">Cost code</th>'
-    +'<th scope="col">Lifecycle</th><th scope="col">PM</th><th scope="col">Delivery / finish</th><th scope="col">Next action</th><th scope="col" class="val">Value</th></tr></thead><tbody>'
-    +(shown.map(r=>'<tr><td>'+(r.key?'<a class="nm" href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>':'<b>'+esc(r.name)+'</b>')+'<div class="mut">'+esc(r.client||'—')+'</div></td>'
-      +'<td class="code">'+esc(r.code||'—')+'</td><td>'+chip(r.stage)+'</td><td>'+esc(r.pm||'—')+'</td>'
-      +'<td class="day">'+esc(r.day?niceDay(r.day):'—')+'</td><td>'+esc(r.next)+'</td><td class="val">'+lockedField()+'</td></tr>').join('')
-      ||'<tr><td colspan="7" class="empty">'+(!PROJ_OK&&!rows.length?'Couldn\'t read the projects from SharePoint.'
-        :any?'No projects match. <button class="btn" id="rclear">Clear</button>':'No projects yet.')+'</td></tr>')
-    +'</tbody></table></div>'+(shown.length?lockedNote('Dollar figures','Nothing is missing from these projects.'):'');
+  document.getElementById('regtable').innerHTML=regTable(shown,!PROJ_OK&&!rows.length?'Couldn\'t read the projects from SharePoint.'
+        :any?'No projects match. <button class="btn" id="rclear">Clear</button>':'No projects yet.')+(shown.length?lockedNote('Dollar figures','Nothing is missing from these projects.'):'');
   const clr=document.getElementById('rclear');
   if(clr)clr.addEventListener('click',()=>{Object.assign(REG,{stage:'All projects',q:'',client:'',pm:''});const q=document.getElementById('rq');q.value='';paintRegister();q.focus();});
 }
@@ -649,18 +701,21 @@ const panelHtml=(title,body,cls)=>'<section class="panel'+(cls?' '+cls:'')+'"><d
 const lockedProps=(keys)=>propsHtml(keys.map(k=>[k,lockedField()]));
 const notBuilt=what=>'<p class="mut">Not built yet. '+esc(what)+' part of the v2 build.</p>';
 function tabBody(r){
-  const x=r.x,y=r.y,client=r.cid?'<a class="link" href="#/client/'+encodeURIComponent(r.cid)+'">'+esc(r.client)+'</a>':esc(r.client||'—');
+  const x=r.x,y=r.y,l=r.l,client=r.cid?'<a class="link" href="#/client/'+encodeURIComponent(r.cid)+'">'+esc(r.client)+'</a>':esc(r.client||'—');
   if(TAB==='Overview')return '<div class="two">'
-    +panelHtml('Project Details',propsHtml([['Client',client],['Cost code','<span class="code">'+esc(r.code||(y?'—':'Not allocated'))+'</span>'],
+    +panelHtml('Project Details',propsHtml([['Client',client],l&&CONTACTS_OK?['Client contact',esc((CONTACTS.find(c=>c.spId===l.contactId)||{}).name||'None')]:null,['Cost code','<span class="code">'+esc(r.code||(y?'—':'Not allocated'))+'</span>'],
       ['Project manager',esc(r.pm||'—')],['Delivery / finish','<span class="code">'+esc(r.day?niceDay(r.day):'—')+'</span>'],
-      y?['Venue',esc(y.venue)]:null,y?['Team',esc(y.team.trim())]:['Team',esc(teamOf(x,true))],y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null]))
+      y?['Venue',esc(y.venue)]:null,l?['Location',esc(l.location)]:null,x?['Team',esc(teamOf(x,true))]:y?['Team',esc(y.team.trim())]:null,
+      y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null,l&&l.scope?['Scope','<span class="pre">'+esc(l.scope)+'</span>']:null]))
     +panelHtml('Lifecycle & Handoffs',propsHtml([['Commercial stage',chip(r.stage)],
-      ['Production status',x?pill(x):'Finished before Timeline'],
+      ['Production status',x?pill(x):y?'Finished before Timeline':'Not scheduled'],
+      l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follow-up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
       ['Next action',esc(r.next)]])
       +'<div class="divider"></div><a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>')
     +'</div>'+panelHtml('Commercial Summary','<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map(k=>'<div><div class="k">'+k+'</div>'+lockedField()+'</div>').join('')+'</div>'
       +lockedNote('Dollar figures','Nothing is missing from this project.'),'wide');
   if(TAB==='Schedule'){
+    if(l)return '<p class="mut">Not scheduled yet. A lead reaches Timeline once it\'s opened as a project.</p>';
     if(y)return '<p class="mut">No Timeline schedule for this record. It finished before Timeline.</p>';
     const now=x.status==='on-hold'||x.status==='complete'?'':nowNext(x.ts);
     return '<div class="two">'+panelHtml('Production Summary',propsHtml([['Status',pill(x)],
@@ -687,9 +742,10 @@ function paintProject(){
   if(!r){M().innerHTML='<div class="note"><h2>That project isn\'t in the register.</h2><p>'
       +(PROJ_OK?'It may have been removed, or the link is old.':'Couldn\'t read the projects from SharePoint.')+'</p><a class="btn primary" href="#/projects">Open the register</a></div>';return;}
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.name)+'</span></nav>'
-    +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
-    +'<h1 tabindex="-1">'+esc(r.name)+'</h1>'+(r.pm?'<p class="mut">PM: '+esc(r.pm)+'</p>':'')+'</div>'+chip(r.stage)
+    +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
+    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)
     +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
+      :r.l?'<button class="btn" id="lead-edit">Edit details</button>'
       :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'
     +'<div class="tabs" role="tablist" aria-label="Project record">'+TABS.map((t,i)=>'<button role="tab" id="tab-'+i+'" aria-controls="tabpanel" aria-selected="'+(TAB===t)+'" tabindex="'+(TAB===t?0:-1)+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
     +'<div class="pad" id="tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-'+TABS.indexOf(TAB)+'">'+tabBody(r)+'</div></section>';
@@ -701,6 +757,104 @@ function paintProject(){
     b.addEventListener('keydown',ev=>{const n=TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[ev.key];
       if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
   const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
+  const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
+}
+
+/* ===================== THE OVERVIEW PAGE AND A LEAD (item 45, v1.70.0) ===================== */
+/* Office's home page, as the wireframe has it: four counts, what needs attention, the current
+   projects and the two queues. Everything on it is worked out from the register; nothing is
+   stored. Closeout's rows arrive with closeout (item 11), estimates' with item 44. */
+function paintOverview(){
+  const rows=regRows(),of=(...s)=>rows.filter(r=>s.includes(r.stage));
+  const tile=(k,stage,n,d)=>'<button class="metric" data-stage="'+stage+'"><span class="k">'+k+'</span><b>'+(PROJ_OK?n:'—')+'</b><small>'+d+'</small></button>';
+  const none=t=>PROJ_OK?t:'Couldn\'t read the projects from SharePoint.';
+  const queue=(title,sub,stage,empty)=>panelHtml(title,'<p class="mut">'+sub+'</p><div class="divider"></div>'
+    +(of(stage).map(r=>'<div class="qline"><a href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a><span class="grow"></span>'+chip(r.stage)+'</div>').join('')||'<p class="mut">'+empty+'</p>'));
+  M().innerHTML='<div class="head"><div class="grow"><h1>Overview</h1><p class="sub">Project administration · from initial inquiry to financial closeout.</p></div>'
+    +(LEADS_OK?'<button class="btn primary" id="new-lead">+ New lead</button>':'')+'</div>'
+    +'<div class="metrics">'+tile('Ready to open','Ready to open',of('Ready to open').length,'Approved, awaiting setup')
+      +tile('Active projects','Active',of('Active').length,'Scheduled production work')
+      +tile('Needs closeout','Closing out',of('Closing out').length,'Finished work, open obligations')
+      +tile('Leads &amp; estimates','Leads',of('Leads','Estimates').length,'Commercial pipeline')+'</div>'
+    +'<div class="sechead"><h2>Needs Attention</h2><button class="link" data-stage="All projects">All projects →</button></div>'
+    +regTable(of('Ready to open','Closing out','Estimates','Leads'),none('Nothing needs attention.'))
+    +'<div class="sechead"><h2>Current Projects</h2><button class="link" data-stage="Active">View active projects →</button></div>'
+    +regTable(of('Active'),none('No active projects.'))
+    +'<div class="two">'
+    +queue('Project Open','Approved scope, cost code, budget and handoff to Timeline.','Ready to open','No jobs awaiting setup.')
+    +queue('Project Close','PM submission, director verification and accounting reconciliation.','Closing out','No jobs awaiting closeout.')+'</div>';
+  /* a count or a "view" link opens the register on that stage */
+  M().querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{Object.assign(REG,{stage:b.dataset.stage,q:'',client:'',pm:''});location.hash='#/projects';}));
+  const nl=document.getElementById('new-lead');if(nl)nl.addEventListener('click',()=>openLead(null));
+}
+/* A picker of the people in People; someone who has left it stays offered where they are already named. */
+function peopleOpts(id,name,none){
+  const people=PEOPLE.filter(p=>p.id).sort((a,b)=>a.name.localeCompare(b.name));
+  return '<option value="">'+none+'</option>'+(id&&!people.some(p=>p.id===id)?'<option value="'+esc(id)+'">'+esc(name||'Someone no longer in People')+'</option>':'')
+    +people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+}
+/* The lead form, a dialog over the page it was opened from. While it is open the lead is EDIT
+   (kind 'lead'), so a reload, an update and a refresh wait for it as they do for any other edit. */
+function openLead(l){
+  const d=document.getElementById('lead-dlg'),me=staffMe(PEOPLE);
+  const r=EDIT={kind:'lead',_new:!l,...(l||{id:genId(),name:'',clientId:'',contactId:'',pmId:'',pm:'',day:'',location:'',scope:'',outcome:'',followId:(me&&me.id)||'',follow:'',projectId:''})};
+  const clients=CLIENTS.filter(c=>c.spId&&(c.status!=='inactive'||String(c.spId)===r.clientId)).sort((a,b)=>a.name.localeCompare(b.name));
+  const f=(id,label,body,full)=>'<label class="field'+(full?' full':'')+'"><span>'+label+'</span>'+body.replace('>',' id="'+id+'">')+'</label>';
+  d.innerHTML='<h3 id="lead-h">'+(l?'Edit project details':'New lead')+'</h3><div class="formgrid">'
+    +f('ld-name','Project name','<input type="text" autocomplete="off">')
+    +f('ld-client','Client','<select><option value="">Pick a client</option>'+clients.map(c=>'<option value="'+esc(c.spId)+'">'+esc(c.name)+'</option>').join('')+'</select>')
+    +(CONTACTS_OK?f('ld-contact','Client contact','<select></select>'):'')
+    +f('ld-pm','Project manager','<select>'+peopleOpts(r.pmId,r.pm,'Unassigned')+'</select>')
+    +f('ld-day','Target date','<input type="date">')
+    +f('ld-loc','Location','<input type="text" autocomplete="off">')
+    +f('ld-follow','Follow-up','<select>'+peopleOpts(r.followId,r.follow,'No one')+'</select>')
+    +(l?f('ld-outcome','Outcome','<select>'+Object.keys(OUTCOME).map(k=>'<option value="'+k+'">'+OUTCOME[k]+'</option>').join('')+'</select>'):'')
+    +f('ld-scope','Scope','<textarea></textarea>',true)+'</div>'
+    +'<p class="formerr" id="ld-err" role="alert"></p>'
+    +'<div class="foot"><button class="btn" id="ld-cancel">Cancel</button><button class="btn primary" id="ld-save">Save</button></div>';
+  /* the client's contacts: offered for the client picked, and picked again when the client changes */
+  const contacts=()=>{const el=document.getElementById('ld-contact');if(!el)return;
+    const c=CLIENTS.find(c=>String(c.spId)===r.clientId),cs=c?contactsOf(c):[];
+    if(!cs.some(x=>x.spId===r.contactId))r.contactId='';
+    el.innerHTML='<option value="">None</option>'+cs.map(x=>'<option value="'+esc(x.spId)+'">'+esc(x.name)+'</option>').join('');el.value=r.contactId;};
+  for(const [id,k] of [['ld-name','name'],['ld-client','clientId'],['ld-pm','pmId'],['ld-day','day'],['ld-loc','location'],['ld-follow','followId'],['ld-outcome','outcome'],['ld-scope','scope'],['ld-contact','contactId']]){
+    const i=document.getElementById(id);if(!i)continue;
+    if(id==='ld-contact')contacts();else i.value=r[k]||'';
+    i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{r[k]=i.value;r._dirty=true;if(id==='ld-client')contacts();});
+    if(i.tagName==='INPUT')i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();saveLead();}});}
+  document.getElementById('ld-cancel').addEventListener('click',()=>{if(leaveEdit())d.close();});
+  document.getElementById('ld-save').addEventListener('click',saveLead);
+  d.showModal();document.getElementById('ld-name').focus();
+}
+/* Esc asks before it throws changes away, as Cancel does; however the form closes, the edit is over. */
+document.getElementById('lead-dlg').addEventListener('cancel',ev=>{if(!leaveEdit())ev.preventDefault();});
+document.getElementById('lead-dlg').addEventListener('close',()=>{if(EDIT&&EDIT.kind==='lead')EDIT=null;});
+/* One call per change, in the order they were made (the queue past projects and contacts use):
+   it brings the lead's row in SharePoint in line with the screen, so a retry, an Undo and an
+   Undo before the first save landed all send the right thing. */
+function pushLead(id){
+  const call=async()=>{const cur=LEADS.find(x=>x.id===id),sp=LEAD_SP.get(id);
+    if(cur&&!sp){const res=await store.create('lead',leadToFields(cur));if(res&&res.id)LEAD_SP.set(id,String(res.id));}
+    else if(cur)await store.update('lead',sp,leadToFields(cur));
+    else if(sp){await store.remove('lead',sp);LEAD_SP.delete(id);}};
+  call.what='lead';GEN++;paint();runPast(call);
+}
+function saveLead(){
+  const r=EDIT;if(!r||r.kind!=='lead')return;
+  const name=(r.name||'').trim(),err=!name?'Give the lead a project name first.':!r.clientId?'Pick the lead\'s client first.':'';
+  if(err){document.getElementById('ld-err').textContent=err;document.getElementById(name?'ld-client':'ld-name').focus();return;}
+  /* a person is saved as their ID and their name, so a renamed person follows and a departed one still reads */
+  const who=(id,was)=>personOf(id,id?was:'');
+  const row={id:r.id,name,clientId:r.clientId,contactId:r.contactId||'',pmId:r.pmId||'',pm:who(r.pmId,r.pm),day:r.day||'',location:(r.location||'').trim(),
+    scope:(r.scope||'').trim(),outcome:r.outcome||'',followId:r.followId||'',follow:who(r.followId,r.follow),projectId:r.projectId||''};
+  const prev=LEADS.find(x=>x.id===row.id);
+  EDIT=null;document.getElementById('lead-dlg').close();
+  LEADS=prev?LEADS.map(x=>x===prev?row:x):[...LEADS,row];pushLead(row.id);
+  const b=document.getElementById(prev?'lead-edit':'new-lead');if(b)b.focus(); /* the page was repainted: back to the button that opened the form */
+  /* Undo puts the lead back as it was, or takes a new one off the list. A lead is never deleted
+     otherwise: one entered by mistake is marked Cancelled (owner, 2026-12-03). */
+  undoToast(name+' saved',()=>{if(!leaveEdit())return;
+    LEADS=prev?LEADS.map(x=>x.id===row.id?prev:x):LEADS.filter(x=>x.id!==row.id);pushLead(row.id);});
 }
 /* Item 95: the folder is on the shop's server drive, which a web page can't open, so its
    location is copied, to paste into File Explorer. */
@@ -849,16 +1003,13 @@ function paintEditor(el){
   /* item 105: with a status column, a client is archived (made inactive), not removed; only an
      inactive one can be removed for good */
   const canArchive=!!was&&CCOLS.has('status')&&was.status!=='inactive';
-  const people=PEOPLE.filter(p=>p.id).sort((a,b)=>a.name.localeCompare(b.name));
   el.innerHTML='<div class="rec-top"><h2>'+(r._new?'New client':esc(r._orig))+'</h2></div><div class="sec">'
     +'<label class="field"><span>Client name</span><input id="ce-name" type="text" autocomplete="off"></label>'
     +'<label class="field"><span>Client alias</span><input id="ce-alias" type="text" maxlength="6" autocomplete="off" placeholder="2–3 letter cost-code prefix"></label>'
     +(CCOLS.has('sector')?'<label class="field"><span>Sector</span><input id="ce-sector" type="text" autocomplete="off" placeholder="Line of business"></label>':'')
     +(CCOLS.has('status')?'<label class="field"><span>Status</span><select id="ce-status">'+Object.keys(STATUS_NAME).map(k=>'<option value="'+k+'">'+STATUS_NAME[k]+'</option>').join('')
       +'</select><small>An inactive client leaves the pickers and keeps its history.</small></label>':'')
-    +(CCOLS.has('accountOwner')?'<label class="field"><span>Account owner</span><select id="ce-owner"><option value="">No one</option>'
-      +(r.ownerId&&!people.some(p=>p.id===r.ownerId)?'<option value="'+esc(r.ownerId)+'">'+esc(r.owner||'Someone no longer in People')+'</option>':'')
-      +people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></label>':'')
+    +(CCOLS.has('accountOwner')?'<label class="field"><span>Account owner</span><select id="ce-owner">'+peopleOpts(r.ownerId,r.owner,'No one')+'</select></label>':'')
     +(CCOLS.has('note')?'<label class="field"><span>Note</span><textarea id="ce-note" placeholder="About the relationship"></textarea></label>':'')
     +'<div class="foot">'+(r._new?'':canArchive?'<button class="btn" id="ce-arch">Archive client</button>':'<button class="btn danger" id="ce-del">Remove client…</button>')
     +'<span class="grow"></span><button class="btn" id="ce-cancel">Cancel</button><button class="btn primary" id="ce-save">Save</button></div></div>';
@@ -877,7 +1028,7 @@ function paintEditor(el){
   const del=document.getElementById('ce-del');if(del)del.addEventListener('click',removeClient);
 }
 /* Leaving a record mid-edit asks first (Timeline's rule for its record pages). */
-const editWhat=()=>({past:'past project',contact:'contact'})[EDIT.kind]||'client';
+const editWhat=()=>({past:'past project',contact:'contact',lead:'lead'})[EDIT.kind]||'client';
 function leaveEdit(){
   if(!EDIT||!EDIT._dirty)return true;
   if(!confirm('Discard the changes to this '+editWhat()+'?'))return false;
@@ -988,8 +1139,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   },POLL_MS);
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[fresh,,past,cts]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null]);PROJ_OK=true;
-      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;paint();}}catch(e){}
+    try{const g=GEN,[fresh,,past,cts,lds]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null]);PROJ_OK=true;
+      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;paint();}}catch(e){}
   });
 })();
 </script>

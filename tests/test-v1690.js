@@ -174,7 +174,7 @@ async function run(){
     const w=B.writes(/ShopTimeline_Clients\/items\/7/).pop();
     ok('Archive refused for want of a name archives nothing on the next Save', !w||w.body.status!=='inactive', w&&JSON.stringify(w.body));
     const src=fs.readFileSync(APP,'utf8');
-    ok('only a missing contacts list is quiet; any other read failure says so', /if\(!\/SharePoint 404\/\.test\(String\(e&&e\.message\)\)\)toast\('Couldn\\'t read the clients\\' contacts/.test(src));
+    ok('only a missing contacts list is quiet; any other read failure says so', /if\(!\/SharePoint 404\/\.test\(String\(e&&e\.message\)\)\)toast\('Couldn\\'t read '\+what/.test(src)&&src.includes("readTemp(readContacts,'the clients\\' contacts')"));
     ok('a new contact undone before its save landed is never created by a retry', src.includes("if(!row.spId){if(!CONTACTS.includes(row))return;"));
     ok('past-project and contact saves reach SharePoint in the order they were made', src.includes('const run=PAST_CHAIN.then(()=>call());PAST_CHAIN=run.catch(()=>{});'));}
 
