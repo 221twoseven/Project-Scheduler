@@ -16,11 +16,11 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-03:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.68.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.69.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
-  and a record for each project, with dollar figures drawn locked; People (the staff roster) is its own app at `/people/`;
+  and a record for each project, with dollar figures drawn locked, and a client's details and contacts (once their columns and list exist); People (the staff roster) is its own app at `/people/`;
   the code every product shares lives in `common/`; Timeline's project inspector and My Dashboard's panel are restyled to the wireframes.
 - **We are building v2, not launching it** (owner, 2026-12-03). v2 is a complete,
   functional People and Office, ready to hand to management or to a pilot on one job: a
@@ -44,27 +44,29 @@ Office is built to the whole Office wireframe and People to the whole People wir
 SharePoint lists; a field that needs the Azure database is drawn locked (owner,
 2026-12-03).
 
-Built so far, on preview: the locked field, and Office's rail, Projects register and
-project record. Each build's record, with its version, is in
+Built so far, on preview: the locked field; Office's rail, Projects register and project
+record; client details and contacts, with archive instead of delete. Each build's record,
+with its version, is in
 [`Milestones/Phase-8-v2-Functional-Suite/`](Milestones/Phase-8-v2-Functional-Suite/README.md).
+The lists and columns these need are in one
+[spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
+which you apply part by part ("Waiting on someone").
 
-1. **Client details and contacts**, with archive instead of delete (item 105).
-2. **The temporary lists**, as one spec you apply once (item 127).
-3. **A job lead, and Office's Overview page** (item 45).
-4. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
-5. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
+1. **A job lead, and Office's Overview page** (item 45).
+2. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
+3. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
    "schedule this job" (items 42, 43).
-6. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
-7. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-8. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 3 to 7.
-9. **Each fact in one place** — Timeline stops creating staff rows; one client link
-    everywhere (item 130).
-10. **The Systems page says what each product does** (item 131).
-11. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-12. **The backend's case for management** — what each locked field needs, the Azure cost
+4. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+5. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+6. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 5.
+7. **Each fact in one place** — Timeline stops creating staff rows; one client link
+   everywhere (item 130).
+8. **The Systems page says what each product does** (item 131).
+9. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+10. **The backend's case for management** — what each locked field needs, the Azure cost
     and who runs it (item 132).
-13. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+11. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -74,7 +76,8 @@ project record. Each build's record, with its version, is in
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Closeout; opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
-| You | Create the temporary lists from Claude's spec, once delivered (item 127) | Leads, estimates, cost codes, opening and closeout saving |
+| You | **Apply Part A of the lists spec** (columns on `ShopTimeline_Clients`, and the new list `SystemsTemp_Contacts`): [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Unconfirmed as of 2026-12-03 | Client details and contacts showing on preview (built; hidden until the columns and the list exist) |
+| You | Apply Parts B to E of the same spec, each before its build, or all at once | Leads and estimates (B), cost codes and opening (C), closeout (D), People's new fields (E) saving |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -135,39 +138,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **105. Client contacts and details in Office** (owner, 2026-11-25, item 102). A
-      client is a name and a cost-code alias today. Add its contacts (name, role, email,
-      phone) and sector, so a lead, an estimate and a past project (item 95) can name the
-      client's contact for the job. Contacts hold no money, so a list is allowed (Office's
-      shape, ruling 3). ⚠ a new list or columns, from an exact spec once the owner picks the
-      fields. Contact details in examples and tests use reserved domains only.
-      - *Waits on:* the owner's OK on the fields, in item 127's spec.
-      - *v2 (owner, 2026-12-03):* built now. It also adds the Clients wireframe's fields:
-        status (active, prospect, inactive) with its filter, an account owner picked from
-        People, and a relationship note. Remove becomes Archive: an archived client leaves
-        the pickers and keeps its history. The columns and the contacts list are in item
-        127's spec.
-      [`Office-Reconciliation.md` §3, item C]
-
-- [ ] **127. The temporary lists for v2, as one spec** ⚠ (owner, 2026-12-03: "we will
-      create a temporary sharepoint list to demonstrate functionality but that will not be
-      the production data store"). One document the owner applies once: each list and
-      column, with its internal name, type and values.
-      - *Lists:* leads; estimates and their revisions; cost codes (the code column unique);
-        hand-offs; client contacts; a project's activity; People's checklists (item 129).
-      - *Columns:* on `ShopTimeline_Clients`, status, sector, account owner and note (item
-        105); on `ShopTimeline_Projects`, the closeout and billing columns (item 11), date
-        certainty (item 5) and document links; on `ShopTimeline_Staff`, reports-to, skills
-        and engagement (item 129).
-      - *No money:* no column holds a price, cost, budget or invoice amount.
-      - *Temporary means:* the names say so; the apps reach them only through `store`, so
-        the move to the Azure database changes one layer; rows move once, by script, or are
-        discarded if the owner prefers a clean start.
-      - The apps probe each list and column and cope when one is missing (the tristate
-        pattern), so the spec can be applied in parts.
-      - *Waits on:* nothing to write it; the owner creates the lists.
-      [owner, 2026-12-03]
 
 - [ ] **45. Job lead and forecast in Office.** Cycle step 1 (Phase 8).
       - *Today:* a forecast is a Timeline project with the `forecast` status — a real

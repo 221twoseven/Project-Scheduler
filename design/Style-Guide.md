@@ -954,6 +954,11 @@ buttons `.stagebar`, the register table `.reg` (header row on `--ts-soft`, 11px)
 (`data-k="good|warn|blue"` on the success, warning and selected pairs). They move to
 `common.css` when People takes the same rail and tabs.
 
+Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>` in a field
+(`.field select`: 36px, `--ts-control-line` border, 6px radius, full width), a labelled
+checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
+filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
+
 ---
 
 ## 8. Print

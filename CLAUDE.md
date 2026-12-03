@@ -124,6 +124,13 @@ The current infrastructure values (for reference — do not change without instr
   `ShopTimeline_Feedback`, `ShopTimeline_Changelog`, `ShopTimeline_Config` (app
   settings); HR's `Employee Contacts` is read for the People-page import and never
   written (Pay Type and PersonalEmail must not be fetched — `docs/TODO.md` item 9)
+- v2's temporary lists, named `SystemsTemp_…` (owner, 2026-12-03: they demonstrate the
+  function and are "not the production data store"; the Systems database is). The one spec
+  for them and for v2's new columns is
+  `docs/Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md`;
+  the owner applies it part by part, and `docs/Decisions.md` ("Data and schema") says
+  which parts exist. **No list or column ever holds a dollar figure**: those are locked
+  fields (`lockedField()` in `common/`). First in use: `SystemsTemp_Contacts` (Office)
 - Entra (public SPA / PKCE, single-tenant): Client ID `5ba3aabe-81f7-41c9-92a4-83a45d5407ab`,
   Tenant ID `70aa5330-416f-48cb-a64f-1a89f0196577`
 - Graph scopes: `User.Read`, `Sites.ReadWrite.All`, plus `TeamMember.Read.All`

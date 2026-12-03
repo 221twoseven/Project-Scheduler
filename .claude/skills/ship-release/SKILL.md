@@ -1,6 +1,6 @@
 ---
 name: ship-release
-description: The release checklist for any change that ships to users in Shop Timeline (timeline/index.html). Covers branching from development, APP_VER + package.json, CHANGELOG + npm run notes, per-release tests, preview screenshots, /code-review, the full suite run and its traps, the PR, and the milestone record. Use whenever a change bumps APP_VER, when triage-issues step 2a builds a fix, or when the owner says "ship it", "release", "cut a version" or "/ship-release".
+description: The release checklist for any change that ships to users in Shop Timeline (timeline/index.html). Covers branching from development, APP_VER + package.json, CHANGELOG + npm run notes, per-release tests, preview screenshots, /code-review, the ponytail review, the full suite run and its traps, the PR, and the milestone record. Use whenever a change bumps APP_VER, when triage-issues step 2a builds a fix, or when the owner says "ship it", "release", "cut a version" or "/ship-release".
 ---
 
 # Ship a release
@@ -106,6 +106,15 @@ Skip it for a one-line wording fix.
 Run the `code-review` skill on the branch diff at `high`. Fix what's real; note what you
 dismissed and why. Re-run single suites after fixes.
 
+## 6b. Ponytail review (owner, 2026-12-03)
+
+Run the `ponytail:ponytail-review` skill on the same diff: it hunts over-building only (dead
+code, a helper with one caller, a second control for one action, anything the platform or
+`common/` already does). Apply the cuts that are plain leftovers; put a judgment call (a cut
+that changes what the user sees) to the owner in the PR. Record the result in the PR's
+Checks, as "net: -N lines" or "Lean already". A shortcut taken on purpose gets a
+`ponytail:` comment in the code naming its ceiling, so the debt ledger finds it.
+
 ## 7. Full suite: the **last** step before committing
 
 The traps are in the `slow-test-runs` and `git-checkout-crlf-trap` memories.
@@ -146,7 +155,8 @@ The PR body (written with Write) holds:
 - **What changed for users:** the CHANGELOG line.
 - **Requirements → tests:** a table of R / assertion / suite, when it comes from a spec.
 - **Evidence:** before/after screenshots.
-- **Checks:** the full suite result (`N/N suites, 0 FAIL`) and the code-review outcome.
+- **Checks:** the full suite result (`N/N suites, 0 FAIL`), the code-review outcome and the
+  ponytail review's.
 - `Fixes 221twoseven/Project-Scheduler-issues#N` for each tracker issue. They close when
   the PR merges.
 - The PR attribution line from the system reminder.

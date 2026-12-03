@@ -643,6 +643,19 @@ constraint (the colleague-app ruling, lifted 2026-09-24).
 - Entra: `Mail.Send` delegated, consented.
 - Employee Contacts: read only. The app never writes to it or touches its schema.
 
+**Delivered for v2, awaiting creation** (2026-12-03, item 127): every list and column v2
+needs, in one spec the owner applies part by part:
+[`Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md`](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md).
+New lists are named `SystemsTemp_…`: they demonstrate the function and are not the
+production store. No column holds money. Each app shows and writes a field only where its
+column exists.
+- *Part A, unconfirmed as of 2026-12-03:* `status`, `sector`, `accountOwner`,
+  `accountOwnerId`, `note` on `ShopTimeline_Clients`; the list `SystemsTemp_Contacts`
+  (item 105, v1.69.0).
+- *Parts B to E:* leads and estimates; cost codes and opening; closeout, documents and
+  activity; People. Each is confirmed here when the owner creates it. The candidates below
+  that the spec covers (`dateCertainty`, the closeout columns) are created from it.
+
 **Candidates this phase** (the spec is delivered with the item's batch):
 
 - `dateCertainty` on `ShopTimeline_Projects` — item 5.

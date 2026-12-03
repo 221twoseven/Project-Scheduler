@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.68.0">
+<link rel="stylesheet" href="../common/common.css?v=1.69.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -46,6 +46,15 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .btn.danger:hover{background:var(--ts-danger-bg)}
 .link{min-height:24px;background:none;border:0;padding:2px 0;color:var(--ts-link);cursor:pointer} /* 24px hit target */
 .link:hover{text-decoration:underline}
+.qrow{display:flex;gap:8px;margin-bottom:16px}
+.qrow #q{margin-bottom:0}
+.qrow select,.field select{height:36px;padding:0 10px;border:1px solid var(--ts-control-line);border-radius:6px;background:var(--ts-panel);font:inherit;color:inherit}
+.field select{display:block;width:100%}
+.check{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;font-weight:600}
+.check input{width:16px;height:16px;accent-color:var(--ts-action)}
+.row-h{display:flex;align-items:center;gap:12px}
+.hist td a[href^="mailto:"],.kv a{color:var(--ts-link);text-decoration:none}
+.hist td a[href^="mailto:"]:hover,.kv a:hover{text-decoration:underline}
 #q{display:block;width:100%;height:36px;padding:0 10px;margin-bottom:16px;border:1px solid var(--ts-control-line);border-radius:6px;background:var(--ts-panel)}
 .body{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
 /* item 92: the list scrolls on its own and stays beside the record (sticky under the 56px header). */
@@ -132,7 +141,6 @@ a.link{display:inline-block;text-decoration:none}
 .tablewrap{overflow:auto}
 .reg{width:100%;min-width:760px;border-collapse:collapse;font-size:12px;text-align:left} /* narrower than that, the table scrolls inside its panel */
 .reg th{padding:10px 12px;font-size:11px;font-weight:500;color:var(--ts-muted);background:var(--ts-soft);white-space:nowrap;border-bottom:1px solid var(--ts-line)}
-.reg th:first-child{border-top-left-radius:8px}.reg th:last-child{border-top-right-radius:8px}
 .reg td{padding:12px;border-bottom:1px solid var(--ts-line);vertical-align:middle}
 .reg tr:last-child td{border-bottom:0}
 .reg tbody tr:hover td{background:var(--ts-soft)}
@@ -156,7 +164,7 @@ a.link{display:inline-block;text-decoration:none}
 .tabs button[aria-selected="true"]{color:var(--ts-link);border-bottom-color:var(--ts-action);font-weight:600}
 .pad{padding:20px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.two+.panel,.panel+.panel.wide{margin-top:16px}
+.two+.panel{margin-top:16px}
 .panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ts-line)}
 .panelhead h3{font-size:13px;font-weight:600}
 .props{display:grid;grid-template-columns:150px 1fr;gap:10px 12px;font-size:12px}
@@ -175,7 +183,7 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   .three{grid-template-columns:1fr}.props{grid-template-columns:110px 1fr}.rechead{flex-wrap:wrap}.tabs{gap:14px;padding:0 16px}.pad{padding:16px}}
 /* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
 #back{display:none;margin-bottom:12px}
-@media (max-width:650px){.list{max-height:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
+@media (max-width:650px){.list{max-height:none}main.rec-open .qrow{display:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
 </style>
 </head>
 <body>
@@ -206,9 +214,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.68.0"></script>
+<script src="../common/common.js?v=1.69.0"></script>
 <script>
-const APP_VER='1.68.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.69.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -220,6 +228,10 @@ let PAST=[],PAST_OK=false,PAST_RETRY=[],PAST_COLS=new Set(),VIEW=null; /* item 9
    and the register's filters. */
 let PAGE='clients',FRAME='',REC=null,TAB='Overview';
 const REG={stage:'All projects',q:'',client:'',pm:''};
+/* Item 105 (v1.69.0): the columns ShopTimeline_Clients has beyond name and alias (a field shows and
+   saves only once its column exists, item 127's spec), the clients' contacts (a temporary list;
+   missing = no Contacts section), and the client list's status filter. */
+let CCOLS=new Set(),CONTACTS=[],CONTACTS_OK=false,CSTATUS='all';
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -286,7 +298,22 @@ function teamOf(x,crew){
 }
 const refsOf=s=>{try{const o=JSON.parse(s);return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 
-const readClients=async()=>(await store.list('client')).map(clientFromItem).filter(c=>c.name);
+const CLIENT_OPT=[['status','status'],['sector','sector'],['owner','accountOwner'],['ownerId','accountOwnerId'],['note','note']];
+const STATUS_NAME={'':'Active',prospect:'Prospect',inactive:'Inactive'};
+const readClients=async()=>(await store.list('client')).map(it=>({...clientFromItem(it),sector:it.fields.sector||'',
+  owner:it.fields.accountOwner||'',ownerId:it.fields.accountOwnerId||'',note:it.fields.note||''})).filter(c=>c.name);
+/* Item 105: a client's contacts. Office owns the list; clientId is the client's list item ID, as on past projects. */
+const readContacts=async()=>(await store.list('contact')).map(it=>({spId:String(it.id),clientId:String(it.fields.clientId??''),name:it.fields.Title||'',
+  role:it.fields.role||'',email:it.fields.email||'',phone:it.fields.phone||'',primary:it.fields.primary===true}));
+const contactToFields=x=>({Title:x.name,clientId:Number(x.clientId),role:x.role,email:x.email,phone:x.phone,primary:!!x.primary});
+/* The list not created yet (a 404) is the quiet case: no Contacts section. Any other failure says so,
+   so a busy SharePoint never reads as "this client has no contacts". */
+async function loadContacts(){try{CONTACTS=await readContacts();CONTACTS_OK=true;}catch(e){CONTACTS_OK=false;
+  if(!/SharePoint 404/.test(String(e&&e.message)))toast('Couldn\'t read the clients\' contacts from SharePoint: '+store.explain(e)+' Reload to try again.','err',null,String(e&&e.message));}}
+/* a client's contacts, the primary one first */
+const contactsOf=c=>c.spId?CONTACTS.filter(x=>x.clientId===String(c.spId)).sort((a,b)=>(b.primary-a.primary)||a.name.localeCompare(b.name)):[];
+/* The account owner reads from People by ID, so a renamed person follows; the stored name is the fallback. */
+const ownerOf=c=>{const p=c.ownerId&&PEOPLE.find(x=>x.id===c.ownerId);return p?p.name:c.owner||'';};
 /* Projects and phases are Timeline's: read here, never written. */
 async function loadProjects(){
   const [ps,ts]=await Promise.all([store.list('proj'),store.list('task')]);
@@ -309,8 +336,9 @@ async function loadPast(){try{
   const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
   PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
 async function loadAll(){
-  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast()]);
-  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
+  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),
+    store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
+  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
   /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
      Timeline — never "no roster, so everyone's an admin" on a blip. */
   else try{PEOPLE=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(e){PEOPLE=[];}
@@ -324,12 +352,14 @@ async function loadAll(){
 /* ===================== SAVING ===================== */
 /* The diff behind a save, moved here from Timeline (the Clients app owns the list now):
    create the new rows, update the changed ones, remove the gone ones. */
-const clientToFields=c=>({Title:c.name||'',field_2:c.alias||''});
+const clientToFields=c=>{const f={Title:c.name||'',field_2:c.alias||''};
+  for(const[k,col]of CLIENT_OPT)if(CCOLS.has(col))f[col]=c[k]||''; /* item 105: only the columns the list has */
+  return f;};
 async function syncClients(o,n){
   const om=new Map(o.filter(c=>c.spId).map(c=>[c.spId,c]));
   for(const c of n){
     if(!c.spId){const r=await store.create('client',clientToFields(c));c.spId=r.id;}
-    else{const b=om.get(c.spId);if(!b||b.name!==c.name||b.alias!==c.alias)await store.update('client',c.spId,clientToFields(c));}
+    else{const b=om.get(c.spId);if(!b||JSON.stringify(clientToFields(b))!==JSON.stringify(clientToFields(c)))await store.update('client',c.spId,clientToFields(c));}
   }
   const keep=new Set(n.map(c=>c.spId).filter(Boolean));
   for(const c of o)if(c.spId&&!keep.has(c.spId))await store.remove('client',c.spId);
@@ -351,7 +381,7 @@ function runSync(old,again){
       toast(again?'Still couldn\'t save the client list: '+store.explain(e)+' Click "clients not saved" to retry again.'
         :'Couldn\'t save the client list to SharePoint: '+store.explain(e)+' Your change is still on screen — click "clients not saved" at the top right to retry.','err',null,e.message);});
 }
-function retryPending(){const r=PAST_RETRY;PAST_RETRY=[];r.forEach(runPast);if(!PENDING)return;const p=PENDING;PENDING=null;runSync(p.old,true);}
+function retryPending(){const r=PAST_RETRY;PAST_RETRY=[];r.forEach(c=>runPast(c));if(!PENDING)return;const p=PENDING;PENDING=null;runSync(p.old,true);}
 
 /* ===================== THE PAGE ===================== */
 const M=()=>document.getElementById('main');
@@ -373,11 +403,14 @@ function paintRail(on){
 function paintFrame(){
   M().innerHTML='<div class="head"><div class="grow"><h1>Clients</h1><p class="sub">The company\'s clients and their cost-code aliases.</p></div>'
     +'<button class="btn primary" id="add">+ Add client</button></div>'
-    +'<input id="q" type="search" placeholder="Search clients or aliases…" aria-label="Search clients or aliases">'
+    +'<div class="qrow"><input id="q" type="search" placeholder="Search clients or aliases…" aria-label="Search clients or aliases">'
+    +(CCOLS.has('status')?'<select id="cstatus" aria-label="Filter by status"><option value="all">All statuses</option>'
+      +Object.keys(STATUS_NAME).map(k=>'<option value="'+k+'"'+(CSTATUS===k?' selected':'')+'>'+STATUS_NAME[k]+'</option>').join('')+'</select>':'')+'</div>'
     +'<button class="btn" id="back">Back to clients</button>' /* item 115: phones only */
     +'<div class="body"><ul class="list" id="list" aria-label="Clients"></ul><section class="rec" id="rec" aria-live="polite"></section></div>';
   const q=document.getElementById('q');q.value=Q;
   q.addEventListener('input',()=>{Q=q.value;paintList();});
+  const st=document.getElementById('cstatus');if(st)st.addEventListener('change',()=>{CSTATUS=st.value;paintList();});
   document.getElementById('back').addEventListener('click',()=>{
     if(!leaveEdit())return;
     LISTVIEW=true;VIEW=null;paintRecord();
@@ -413,12 +446,13 @@ function paint(){
 function paintList(){
   const qq=Q.trim().toLowerCase();
   const rows=[...CLIENTS].sort((a,b)=>a.name.localeCompare(b.name))
-    .filter(c=>!qq||[c.name,c.alias].some(v=>String(v||'').toLowerCase().includes(qq)));
+    .filter(c=>CSTATUS==='all'||c.status===CSTATUS)
+    .filter(c=>!qq||[c.name,c.alias,c.sector].some(v=>String(v||'').toLowerCase().includes(qq)));
   const box=document.getElementById('list');
   box.innerHTML=rows.map(c=>'<li><button class="row" data-name="'+esc(c.name)+'"'+(SEL===c.name?' aria-current="true"':'')+'>'
-      +'<b>'+esc(c.name)+'</b>'+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')
+      +'<b>'+esc(c.name)+'</b>'+(c.status?' <span class="chip">'+STATUS_NAME[c.status]+'</span>':'')+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')
       +'<div class="mut">'+esc(currentLine(c))+'</div></button></li>').join('')
-    ||'<li class="empty">'+(qq?'No clients match “'+esc(Q.trim())+'”. <button class="btn" id="clear">Clear</button>' /* item 108 */
+    ||'<li class="empty">'+(!qq&&CSTATUS!=='all'&&CLIENTS.length?'No '+STATUS_NAME[CSTATUS].toLowerCase()+' clients.':qq?'No clients match “'+esc(Q.trim())+'”. <button class="btn" id="clear">Clear</button>' /* item 108 */
       :'No clients yet. Add the first one.')+'</li>';
   const clr=document.getElementById('clear');
   if(clr)clr.addEventListener('click',()=>{Q='';const q=document.getElementById('q');q.value='';paintList();q.focus();});
@@ -483,23 +517,37 @@ function paintRecord(){
   const hist=[...fin.map(x=>({end:x.end,name:x.p.name,x})),...PAST.filter(y=>c.spId&&y.clientId===String(c.spId)).map(y=>({end:y.end,name:y.name,y}))]
     .sort((a,b)=>String(b.end).localeCompare(String(a.end))||a.name.localeCompare(b.name));
   const done=hist.length,pid=p=>encodeURIComponent(p.id);
-  const histRow=({x,y})=>x?'<tr><td><a href="../timeline/#/project/'+pid(x.p)+'">'+esc(x.p.name)+'</a></td><td class="code">'+esc(x.p.jobCode||'—')+'</td>'
+  const histRow=({x,y})=>x?'<tr><td><a href="#/project/'+pid(x.p)+'">'+esc(x.p.name)+'</a></td><td class="code">'+esc(x.p.jobCode||'—')+'</td>'
       +'<td class="dates">'+esc(span(x.start,x.end)||'—')+'</td><td>'+esc(teamOf(x,true)||'—')+'</td></tr>'
     :'<tr><td><button class="link" data-past="'+esc(y.spId)+'">'+esc(y.name)+'</button></td><td class="code">'+esc(y.code||'—')+'</td>'
       +'<td class="dates">'+esc(span(y.start,y.end)||'—')+'</td><td>'+esc(y.team.trim()||'—')+'</td></tr>';
-  el.innerHTML='<div class="rec-top"><h2>'+esc(c.name)+'</h2>'+(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')+'</div>'
+  const cs=contactsOf(c),pc=cs.find(x=>x.primary);
+  el.innerHTML='<div class="rec-top"><div class="row-h"><h2 class="grow">'+esc(c.name)+'</h2>'+(c.status?'<span class="chip">'+STATUS_NAME[c.status]+'</span>':'')+'</div>'
+    +(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')+(c.sector?'<div class="mut">'+esc(c.sector)+'</div>':'')+'</div>'
     +'<div class="sec"><div class="sec-h"><h3>Details</h3><span class="grow"></span><button class="link" id="edit">Edit client</button></div>'
-    +'<dl class="kv"><dt>Client alias</dt><dd'+(c.alias?' class="alias"':'')+'>'+(c.alias?esc(c.alias):'—')+'</dd></dl></div>'
+    +'<dl class="kv"><dt>Client alias</dt><dd'+(c.alias?' class="alias"':'')+'>'+(c.alias?esc(c.alias):'—')+'</dd>'
+    /* item 105: each of these shows once its column (or the contacts list) exists */
+    +(CCOLS.has('sector')?'<dt>Sector</dt><dd>'+esc(c.sector||'—')+'</dd>':'')
+    +(CCOLS.has('status')?'<dt>Status</dt><dd>'+STATUS_NAME[c.status]+'</dd>':'')
+    +(CCOLS.has('accountOwner')?'<dt>Account owner</dt><dd>'+esc(ownerOf(c)||'—')+'</dd>':'')
+    +(CONTACTS_OK?'<dt>Primary contact</dt><dd>'+(pc?esc(pc.name)+(pc.email?' · <a href="mailto:'+esc(pc.email)+'">'+esc(pc.email)+'</a>':''):'—')+'</dd>':'')
+    +(CCOLS.has('note')&&c.note?'<dt>Note</dt><dd class="pre">'+esc(c.note)+'</dd>':'')
+    +'</dl></div>'
+    +(CONTACTS_OK&&c.spId?'<div class="sec"><div class="sec-h"><h3>Contacts</h3><span class="grow"></span><button class="link" id="add-contact">+ Add contact</button></div>'
+      +(cs.length?'<div class="hist-wrap"><table class="hist" id="contacts"><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Email</th><th scope="col">Phone</th></tr></thead><tbody>'
+        +cs.map(x=>'<tr><td><button class="link" data-contact="'+esc(x.spId)+'">'+esc(x.name)+'</button>'+(x.primary?' <span class="chip" data-k="blue">Primary</span>':'')+'</td><td>'+esc(x.role||'—')+'</td>'
+          +'<td>'+(x.email?'<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'—')+'</td><td>'+esc(x.phone||'—')+'</td></tr>').join('')+'</tbody></table></div>'
+        :'<p class="mut">No contacts yet.</p>')+'</div>':'')
     +'<div class="sec"><div class="sec-h"><h3>Current projects</h3><span class="grow"></span>'+(all.length?'<span class="mut">'+all.length+' in all</span>':'')
     +(PROJ_OK?'<button class="link" id="to-reg">Open project register →</button>':'')+'</div>'
     +(cur.length?'<ul class="projs">'+cur.map(x=>{
         const p=x.p,dates=x.due?span(x.start,x.due)+' (due)':x.start?'from '+niceDay(x.start):'';
         const meta=[p.jobCode,dates].filter(Boolean).join(' · '),now=x.status==='on-hold'?'':nowNext(x.ts),team=teamOf(x,false);
-        return '<li><a class="proj" href="../timeline/#/project/'+pid(p)+'"><span class="grow"><span class="nm">'+esc(p.name)+'</span>'
+        return '<li><a class="proj" href="#/project/'+pid(p)+'"><span class="grow"><span class="nm">'+esc(p.name)+'</span>'
           +(meta?'<div class="meta">'+esc(meta)+'</div>':'')+(now?'<div class="now">'+esc(now)+'</div>':'')
           +(team?'<div class="mut team">'+esc(team)+'</div>':'')+'</span>'
-          +'<span class="side"><span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'
-          +'<span class="mut">Open in Timeline →</span></span></a></li>';}).join('')+'</ul>'
+          +'<span class="side">'+pill(x)
+          +'<span class="mut">Open project →</span></span></a></li>';}).join('')+'</ul>'
       :'<p class="mut">'+(!PROJ_OK?'Couldn\'t read the projects from SharePoint.':all.length?'Not on any current project. '+done+' finished.':'Not on any project yet.')+'</p>')
     +'</div>'
     /* item 92: every finished project, newest first, with its cost code, dates and team. */
@@ -508,10 +556,13 @@ function paintRecord(){
       +(done?'<div class="hist-wrap"><table class="hist"><thead><tr><th scope="col">Project</th><th scope="col">Cost code</th><th scope="col">Dates</th><th scope="col">Team</th></tr></thead><tbody>'
         +hist.map(histRow).join('')
         +'</tbody></table></div>':'<p class="mut">No finished projects yet.</p>')+'</div>':'');
-  document.getElementById('edit').addEventListener('click',()=>{EDIT={name:c.name,alias:c.alias,_orig:c.name};paintRecord();document.getElementById('ce-name').focus();});
+  document.getElementById('edit').addEventListener('click',()=>{EDIT={...c,_orig:c.name};paintRecord();document.getElementById('ce-name').focus();});
+  const ac=document.getElementById('add-contact');if(ac)ac.addEventListener('click',()=>openContact(c,{_new:true}));
+  el.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>{ /* no ID yet: its save is still going */
+    const x=b.dataset.contact&&CONTACTS.find(z=>z.spId===b.dataset.contact);if(x)openContact(c,{...x,_orig:x.name});}));
   const ap=document.getElementById('add-past');if(ap)ap.addEventListener('click',()=>openPast(c,{_new:true}));
   const tr=document.getElementById('to-reg'); /* item 103: the register, showing this client's projects */
-  if(tr)tr.addEventListener('click',()=>{Object.assign(REG,{stage:'All projects',q:'',client:ckey(c),pm:''});FRAME='';location.hash='#/projects';});
+  if(tr)tr.addEventListener('click',()=>{Object.assign(REG,{stage:'All projects',q:'',client:ckey(c),pm:''});location.hash='#/projects';});
   el.querySelectorAll('[data-past]').forEach(b=>b.addEventListener('click',()=>{ /* no ID yet: its save is still going */
     if(b.dataset.past&&PAST.some(z=>z.spId===b.dataset.past)){VIEW=b.dataset.past;paintRecord();document.querySelector('#rec h2').focus();}}));
 }
@@ -527,12 +578,13 @@ const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeo
 const stageOf=x=>x.status==='forecast'?'Leads':x.status==='complete'?'Closed':'Active';
 const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
+const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
 function regRows(){
   const live=LIVE.map(x=>{const stage=stageOf(x);
     return {key:String(x.p.id),name:x.p.name,client:x.c?x.c.name:x.p.client,cid:x.c?ckey(x.c):'',code:x.p.jobCode||'',stage,pm:pmOf(x.p),
       day:x.due||x.end||'',next:stage==='Leads'?'Qualify inquiry':stage==='Closed'?'Archived':STATUS_LBL[x.status]||x.status,x};});
   const past=PAST.map(y=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===y.clientId);
-    return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y,c};});
+    return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y};});
   /* in the order a job moves; within a stage the soonest first, and the closed ones newest first */
   const at=r=>STAGES.indexOf(r.stage);
   return [...live,...past].sort((a,b)=>at(a)-at(b)
@@ -603,7 +655,7 @@ function tabBody(r){
       ['Project manager',esc(r.pm||'—')],['Delivery / finish','<span class="code">'+esc(r.day?niceDay(r.day):'—')+'</span>'],
       y?['Venue',esc(y.venue)]:null,y?['Team',esc(y.team.trim())]:['Team',esc(teamOf(x,true))],y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null]))
     +panelHtml('Lifecycle & Handoffs',propsHtml([['Commercial stage',chip(r.stage)],
-      ['Production status',x?'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>':'Finished before Timeline'],
+      ['Production status',x?pill(x):'Finished before Timeline'],
       ['Next action',esc(r.next)]])
       +'<div class="divider"></div><a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>')
     +'</div>'+panelHtml('Commercial Summary','<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map(k=>'<div><div class="k">'+k+'</div>'+lockedField()+'</div>').join('')+'</div>'
@@ -611,7 +663,7 @@ function tabBody(r){
   if(TAB==='Schedule'){
     if(y)return '<p class="mut">No Timeline schedule for this record. It finished before Timeline.</p>';
     const now=x.status==='on-hold'||x.status==='complete'?'':nowNext(x.ts);
-    return '<div class="two">'+panelHtml('Production Summary',propsHtml([['Status','<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'],
+    return '<div class="two">'+panelHtml('Production Summary',propsHtml([['Status',pill(x)],
         ['Dates',esc(span(x.start,x.end))],['Delivery / finish',esc(x.due?niceDay(x.due)+' (due)':'')],['Now and next',esc(now)],
         ['PM',esc(pmOf(x.p)||'—')],['Technical designer',esc(names(x.p.drafter).map(disp).join(', '))],['Project lead',esc(names(x.p.leadFab).map(disp).join(', '))]])
         +'<div class="divider"></div><a class="btn primary" href="../timeline/#/project/'+encodeURIComponent(x.p.id)+'">Open in Timeline ↗</a>')
@@ -634,7 +686,6 @@ function paintProject(){
   const r=regRows().find(z=>z.key===REC);
   if(!r){M().innerHTML='<div class="note"><h2>That project isn\'t in the register.</h2><p>'
       +(PROJ_OK?'It may have been removed, or the link is old.':'Couldn\'t read the projects from SharePoint.')+'</p><a class="btn primary" href="#/projects">Open the register</a></div>';return;}
-  const hadFocus=document.activeElement&&document.activeElement.getAttribute('role')==='tab';
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.name)+'</span></nav>'
     +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
     +'<h1 tabindex="-1">'+esc(r.name)+'</h1>'+(r.pm?'<p class="mut">PM: '+esc(r.pm)+'</p>':'')+'</div>'+chip(r.stage)
@@ -649,7 +700,6 @@ function paintProject(){
     b.addEventListener('click',()=>pick(b.dataset.tab));
     b.addEventListener('keydown',ev=>{const n=TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[ev.key];
       if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
-  if(hadFocus)document.querySelector('.tabs [aria-selected="true"]').focus();
   const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
 }
 /* Item 95: the folder is on the shop's server drive, which a web page can't open, so its
@@ -702,11 +752,15 @@ function paintPastEditor(el){
 }
 function writePast(next,call){GEN++;PAST=next;paint();runPast(call);}
 /* ponytail: failed calls replay in order; safe because a row can't be changed until its create lands (it has no ID) */
+let PAST_CHAIN=Promise.resolve();
 function runPast(call){
+  const what=call.what||'past project'; /* item 105: contacts save the same way */
   SAVING++;setSync('busy');
-  call().then(()=>{SAVING--;if(!PAST_RETRY.length&&!PENDING)setSync('ok','synced '+stamp());})
-    .catch(e=>{SAVING--;console.error(e);PAST_RETRY.push(call);setSync('err','past projects not saved — click to retry');
-      toast('Couldn\'t save the past project to SharePoint: '+store.explain(e)+' Your change is still on screen — click "past projects not saved" at the top right to retry.','err',null,String(e&&e.message));});
+  /* one at a time, in the order they were made: an Undo never overtakes the save it reverses */
+  const run=PAST_CHAIN.then(()=>call());PAST_CHAIN=run.catch(()=>{});
+  run.then(()=>{SAVING--;if(!PAST_RETRY.length&&!PENDING)setSync('ok','synced '+stamp());})
+    .catch(e=>{SAVING--;console.error(e);PAST_RETRY.push(call);setSync('err',what+'s not saved — click to retry');
+      toast('Couldn\'t save the '+what+' to SharePoint: '+store.explain(e)+' Your change is still on screen — click "'+what+'s not saved" at the top right to retry.','err',null,String(e&&e.message));});
 }
 function savePast(){
   const r=EDIT;if(!r)return;
@@ -735,27 +789,98 @@ function removePast(){
     const row={...gone,spId:''};
     writePast([...PAST,row],()=>store.create('past',pastToFields(row)).then(res=>{if(res&&res.id){row.spId=String(res.id);paint();}}));});
 }
+/* ===================== A CLIENT'S CONTACTS (item 105, v1.69.0) ===================== */
+const openContact=(c,r)=>{EDIT={kind:'contact',client:c.name,clientId:String(c.spId),name:'',role:'',email:'',phone:'',primary:false,...r};paintRecord();document.getElementById('ct-name').focus();};
+function paintContactEditor(el){
+  const r=EDIT,F={'ct-name':'name','ct-role':'role','ct-email':'email','ct-phone':'phone'};
+  const f=(id,label,type)=>'<label class="field"><span>'+label+'</span><input id="'+id+'" type="'+type+'" autocomplete="off"></label>';
+  el.innerHTML='<div class="rec-top"><h2>'+(r._new?'New contact':esc(r._orig))+'</h2><div class="mut">'+esc(r.client)+'</div></div><div class="sec">'
+    +f('ct-name','Name','text')+f('ct-role','Role','text')+f('ct-email','Email','email')+f('ct-phone','Phone','tel')
+    +'<label class="check"><input id="ct-primary" type="checkbox">Primary contact</label>'
+    +'<div class="foot">'+(r._new?'':'<button class="btn danger" id="ct-del">Remove…</button>')
+    +'<span class="grow"></span><button class="btn" id="ct-cancel">Cancel</button><button class="btn primary" id="ct-save">Save</button></div></div>';
+  for(const id in F){const i=document.getElementById(id);i.value=r[F[id]]||'';
+    i.addEventListener('input',()=>{r[F[id]]=i.value;r._dirty=true;});
+    i.addEventListener('keydown',ev=>{if(ev.key==='Enter')saveContact();});}
+  const pr=document.getElementById('ct-primary');pr.checked=!!r.primary;
+  pr.addEventListener('change',()=>{r.primary=pr.checked;r._dirty=true;});
+  document.getElementById('ct-cancel').addEventListener('click',()=>{EDIT=null;paintRecord();});
+  document.getElementById('ct-save').addEventListener('click',saveContact);
+  const del=document.getElementById('ct-del');if(del)del.addEventListener('click',removeContact);
+}
+function writeContacts(next,call){call.what='contact';GEN++;CONTACTS=next;paint();runPast(call);}
+function saveContact(){
+  const r=EDIT;if(!r)return;
+  const name=(r.name||'').trim();
+  if(!name){toast('Give the contact a name first.','err');return;}
+  const row={spId:r.spId||'',clientId:r.clientId,name,role:(r.role||'').trim(),email:(r.email||'').trim(),phone:(r.phone||'').trim(),primary:!!r.primary};
+  EDIT=null;
+  const prev=r._new?null:CONTACTS.find(x=>x.spId===row.spId);
+  /* one primary contact per client: making this one primary takes it from the other */
+  const demoted=row.primary?CONTACTS.filter(x=>x.spId!==row.spId&&x.clientId===row.clientId&&x.primary).map(x=>x.spId):[];
+  const next=(r._new?[...CONTACTS,row]:CONTACTS.map(x=>x.spId===row.spId?row:x)).map(x=>demoted.includes(x.spId)?{...x,primary:false}:x);
+  /* a retry sends the row as it is then, and the create only once */
+  writeContacts(next,async()=>{
+    if(!row.spId){if(!CONTACTS.includes(row))return; /* undone before its first save landed: nothing to create */
+      const res=await store.create('contact',contactToFields(row));if(res&&res.id){row.spId=String(res.id);paint();}}
+    else{const cur=CONTACTS.find(x=>x.spId===row.spId);if(cur)await store.update('contact',cur.spId,contactToFields(cur));}
+    for(const id of demoted)if(id)await store.update('contact',id,{primary:false});});
+  undoToast(name+' saved',()=>whenSaved(row,()=>{if(!leaveEdit())return;
+    const back=CONTACTS.filter(x=>x!==row&&!(row.spId&&x.spId===row.spId)).concat(prev?[prev]:[]).map(x=>demoted.includes(x.spId)?{...x,primary:true}:x);
+    writeContacts(back,async()=>{
+      if(prev)await store.update('contact',prev.spId,contactToFields(prev));else if(row.spId)await store.remove('contact',row.spId);
+      for(const id of demoted)if(id)await store.update('contact',id,{primary:true});});}));
+}
+function removeContact(){
+  const r=EDIT;if(!r||r._new)return;
+  if(!confirm('Remove '+r._orig+' from '+r.client+'\'s contacts?'))return;
+  EDIT=null;
+  const gone=CONTACTS.find(x=>x.spId===r.spId);
+  writeContacts(CONTACTS.filter(x=>x.spId!==r.spId),()=>store.remove('contact',r.spId));
+  undoToast(r._orig+' removed',()=>{if(!gone||!leaveEdit())return;
+    const row={...gone,spId:''};
+    writeContacts([...CONTACTS,row],()=>store.create('contact',contactToFields(row)).then(res=>{if(res&&res.id){row.spId=String(res.id);paint();}}));});
+}
 function paintEditor(el){
   const r=EDIT;
   if(r.kind==='past'){paintPastEditor(el);return;}
+  if(r.kind==='contact'){paintContactEditor(el);return;}
+  const was=r._new?null:CLIENTS.find(c=>c.name===r._orig);
+  /* item 105: with a status column, a client is archived (made inactive), not removed; only an
+     inactive one can be removed for good */
+  const canArchive=!!was&&CCOLS.has('status')&&was.status!=='inactive';
+  const people=PEOPLE.filter(p=>p.id).sort((a,b)=>a.name.localeCompare(b.name));
   el.innerHTML='<div class="rec-top"><h2>'+(r._new?'New client':esc(r._orig))+'</h2></div><div class="sec">'
     +'<label class="field"><span>Client name</span><input id="ce-name" type="text" autocomplete="off"></label>'
     +'<label class="field"><span>Client alias</span><input id="ce-alias" type="text" maxlength="6" autocomplete="off" placeholder="2–3 letter cost-code prefix"></label>'
-    +'<div class="foot">'+(r._new?'':'<button class="btn danger" id="ce-del">Remove client…</button>')
+    +(CCOLS.has('sector')?'<label class="field"><span>Sector</span><input id="ce-sector" type="text" autocomplete="off" placeholder="Line of business"></label>':'')
+    +(CCOLS.has('status')?'<label class="field"><span>Status</span><select id="ce-status">'+Object.keys(STATUS_NAME).map(k=>'<option value="'+k+'">'+STATUS_NAME[k]+'</option>').join('')
+      +'</select><small>An inactive client leaves the pickers and keeps its history.</small></label>':'')
+    +(CCOLS.has('accountOwner')?'<label class="field"><span>Account owner</span><select id="ce-owner"><option value="">No one</option>'
+      +(r.ownerId&&!people.some(p=>p.id===r.ownerId)?'<option value="'+esc(r.ownerId)+'">'+esc(r.owner||'Someone no longer in People')+'</option>':'')
+      +people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></label>':'')
+    +(CCOLS.has('note')?'<label class="field"><span>Note</span><textarea id="ce-note" placeholder="About the relationship"></textarea></label>':'')
+    +'<div class="foot">'+(r._new?'':canArchive?'<button class="btn" id="ce-arch">Archive client</button>':'<button class="btn danger" id="ce-del">Remove client…</button>')
     +'<span class="grow"></span><button class="btn" id="ce-cancel">Cancel</button><button class="btn primary" id="ce-save">Save</button></div></div>';
   const nm=document.getElementById('ce-name'),al=document.getElementById('ce-alias');
   nm.value=r.name||'';al.value=r.alias||'';
   nm.addEventListener('input',()=>{r.name=nm.value;r._dirty=true;});
   al.addEventListener('input',()=>{r.alias=al.value;r._dirty=true;});
+  for(const [id,k] of [['ce-sector','sector'],['ce-status','status'],['ce-owner','ownerId'],['ce-note','note']]){
+    const i=document.getElementById(id);if(!i)continue;
+    i.value=r[k]||'';
+    i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{r[k]=i.value;r._dirty=true;});}
+  const arch=document.getElementById('ce-arch');if(arch)arch.addEventListener('click',()=>{const was=r.status;r.status='inactive';saveEdit();if(EDIT===r)r.status=was;}); /* a refused save (no name) archives nothing */
   el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')saveEdit();}));
   document.getElementById('ce-cancel').addEventListener('click',()=>{EDIT=null;paintRecord();});
   document.getElementById('ce-save').addEventListener('click',saveEdit);
   const del=document.getElementById('ce-del');if(del)del.addEventListener('click',removeClient);
 }
 /* Leaving a record mid-edit asks first (Timeline's rule for its record pages). */
+const editWhat=()=>({past:'past project',contact:'contact'})[EDIT.kind]||'client';
 function leaveEdit(){
   if(!EDIT||!EDIT._dirty)return true;
-  if(!confirm('Discard the changes to this '+(EDIT.kind==='past'?'past project':'client')+'?'))return false;
+  if(!confirm('Discard the changes to this '+editWhat()+'?'))return false;
   EDIT=null;return true;
 }
 function saveEdit(){
@@ -765,7 +890,10 @@ function saveEdit(){
   const orig=r._orig||null;
   if(CLIENTS.some(c=>c.name.trim().toLowerCase()===name.toLowerCase()&&c.name!==orig)){
     toast('Two clients share the name "'+name+'". Please make names unique.','err');return;}
-  const prev=orig&&CLIENTS.find(c=>c.name===orig),row=prev?{...prev,name,alias}:{name,alias};
+  /* item 105: the fields whose columns exist; the account owner keeps the name beside the ID */
+  const op=r.ownerId&&PEOPLE.find(p=>p.id===r.ownerId);
+  const more={status:clientStatus(r.status),sector:(r.sector||'').trim(),ownerId:r.ownerId||'',owner:op?op.name:r.ownerId?r.owner||'':'',note:(r.note||'').trim()};
+  const prev=orig&&CLIENTS.find(c=>c.name===orig),row=prev?{...prev,name,alias,...more}:{name,alias,...more};
   const list=prev?CLIENTS.map(c=>c===prev?row:c):[...CLIENTS,row];
   EDIT=null;SEL=name;
   saveClients(list);
@@ -797,6 +925,8 @@ function removeClient(){
     whenSaved(row,()=>{if(!row.spId||!c.spId)return;
       for(const y of PAST.filter(y=>y.clientId===String(c.spId))){y.clientId=String(row.spId);
         runPast(()=>store.update('past',y.spId,pastToFields(y)));}
+      for(const x of CONTACTS.filter(x=>x.clientId===String(c.spId))){x.clientId=String(row.spId); /* item 105: its contacts too */
+        const call=()=>store.update('contact',x.spId,contactToFields(x));call.what='contact';runPast(call);}
       paint();});}));
 }
 
@@ -805,7 +935,7 @@ function removeClient(){
 function updWhyNot(){
   if(SAVING)return 'a save is still going — try again in a moment';
   if(PENDING||PAST_RETRY.length)return 'a save hasn’t reached SharePoint yet — click the sync pill to retry, then reload';
-  if(EDIT&&EDIT._dirty)return 'finish or cancel the '+(EDIT.kind==='past'?'past project':'client')+' you’re editing first';
+  if(EDIT&&EDIT._dirty)return 'finish or cancel the '+editWhat()+' you’re editing first';
   return '';
 }
 function updBusy(){return !!(updWhyNot()||EDIT);}
@@ -858,8 +988,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   },POLL_MS);
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[fresh,,past]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null)]);PROJ_OK=true;
-      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}paint();}}catch(e){}
+    try{const g=GEN,[fresh,,past,cts]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null]);PROJ_OK=true;
+      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;paint();}}catch(e){}
   });
 })();
 </script>

@@ -7,6 +7,59 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **105. Client contacts and details in Office.** Shipped v1.69.0 (PR #264, 2026-12-03), build 2 of 12.
+      Owner, 2026-11-25, item 102. A client was a name and a cost-code alias. Add its contacts (name, role, email,
+      phone) and sector, so a lead, an estimate and a past project (item 95) can name the
+      client's contact for the job. Contacts hold no money, so a list is allowed (Office's
+      shape, ruling 3). ⚠ a new list or columns, from an exact spec once the owner picks the
+      fields. Contact details in examples and tests use reserved domains only.
+      - *Waits on:* the owner's OK on the fields, in item 127's spec.
+      - *v2 (owner, 2026-12-03):* built now. It also adds the Clients wireframe's fields:
+        status (active, prospect, inactive) with its filter, an account owner picked from
+        People, and a relationship note. Remove becomes Archive: an archived client leaves
+        the pickers and keeps its history. The columns and the contacts list are in item
+        127's spec.
+      - *As built (v1.69.0):* on `ShopTimeline_Clients`, sector, status (active, prospect,
+        inactive), account owner (picked from People; the name and the person's ID) and a
+        note; each shows and saves only once its column exists. The list filters by status and
+        marks a client that isn't active. An active client is archived (made inactive), not
+        removed; only an inactive one can be removed. An inactive client leaves Timeline's
+        client picker, except on a project that already carries it. Contacts (name, role,
+        email, phone, one primary per client) are kept in the temporary list
+        `SystemsTemp_Contacts`, with Undo; the client's details name the primary contact. The
+        rows on a client's record open the project's record in Office. Suite
+        `tests/test-v1690.js`.
+      - *Not built:* the Clients wireframe's tabs and Activity (the Office wireframe, the
+        newer target, has neither on a client); a contact's link to a lead, an estimate or a
+        past project, which arrives with items 45 and 44. Removing a client for good leaves
+        its contacts' rows on the temporary list.
+      [`Office-Reconciliation.md` §3, item C]
+
+- [x] **127. The temporary lists for v2, as one spec** ⚠. Delivered 2026-12-03, docs (PR #264), with build 2 of 12.
+      Owner, 2026-12-03: "we will create a temporary sharepoint list to demonstrate
+      functionality but that will not be the production data store". One document the owner applies once: each list and
+      column, with its internal name, type and values.
+      - *Lists:* leads; estimates and their revisions; cost codes (the code column unique);
+        hand-offs; client contacts; a project's activity; People's checklists (item 129).
+      - *Columns:* on `ShopTimeline_Clients`, status, sector, account owner and note (item
+        105); on `ShopTimeline_Projects`, the closeout and billing columns (item 11), date
+        certainty (item 5) and document links; on `ShopTimeline_Staff`, reports-to, skills
+        and engagement (item 129).
+      - *No money:* no column holds a price, cost, budget or invoice amount.
+      - *Temporary means:* the names say so; the apps reach them only through `store`, so
+        the move to the Azure database changes one layer; rows move once, by script, or are
+        discarded if the owner prefers a clean start.
+      - The apps probe each list and column and cope when one is missing (the tristate
+        pattern), so the spec can be applied in parts.
+      - *Waits on:* nothing to write it; the owner creates the lists.
+      - *The spec:*
+        [`Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md`](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
+        in five parts the owner can apply separately: A clients and contacts (build 2), B
+        leads and estimates, C cost codes and opening, D closeout, documents and activity, E
+        People. New lists are named `SystemsTemp_…`. No column holds money. Applying each
+        part is the owner's step, tracked in TODO.md's "Waiting on someone".
+      [owner, 2026-12-03]
+
 - [x] **103. Office's Projects register and project record.** Shipped v1.68.0 (PR #263, 2026-12-03), build 1 of 12.
       Owner, 2026-11-25, item 102: "Approve all"; then after the launch. Office's main
       object becomes the project (Decisions.md, "What we're building", Office's shape).

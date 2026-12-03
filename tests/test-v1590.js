@@ -61,7 +61,7 @@ async function run(){
   ok('PM · Project lead · Technical Designer, in Timeline\'s words', txt(pr[0].querySelector('.team'))==='PM Jamie Park · Project lead Sam Roe · Technical Designer Ann Lee', txt(pr[0].querySelector('.team')));
   ok('its status as a pill, in Timeline\'s size and colours', txt(pr[0].querySelector('.st-pill'))==='Fabrication'&&pr[0].querySelector('.st-pill').dataset.st==='in-fabrication'
     &&/\.st-pill\{font-family:var\(--mono\);font-size:11px;/.test(app)&&/\.st-pill\[data-st="in-fabrication"\]\{background:#E1F5EE;color:#0F6E56\}/.test(app));
-  ok('…and opens the project in Timeline', pr[0].getAttribute('href')==='../timeline/#/project/p1'&&/Open in Timeline →/.test(txt(pr[0])));
+  ok('…and opens the project (its record in Office since v1.69.0, item 105; Timeline before)', pr[0].getAttribute('href')==='#/project/p1'&&/Open project →/.test(txt(pr[0])));
   ok('a project with no phases or team shows only what it has', txt(pr[1].querySelector('.meta'))==='ALD-041'&&!pr[1].querySelector('.now')&&!pr[1].querySelector('.team')
     &&txt(pr[1].querySelector('.st-pill'))==='Estimating');
   ok('an on-hold project shows no running phases beside its ON HOLD pill', !pr[2].querySelector('.now')&&txt(pr[2].querySelector('.st-pill'))==='On Hold');
@@ -79,7 +79,7 @@ async function run(){
   ok('the whole team: PM, lead, then the crew from its fabricators and phases, each once, by nickname as in Timeline', tr[0][3]==='PM Jamie Park · Project lead Sam Roe · Crew: Ed Moss, Kimmy, Lu Park', tr[0][3]);
   ok('…the designer named once, not again as crew', tr[1][3]==='PM Jamie Park · Technical Designer Ann Lee', tr[1][3]);
   ok('nothing known reads as a dash', tr[2].slice(1).join('|')==='—|—|—');
-  ok('each name opens the project in Timeline', hist.querySelector('tbody a').getAttribute('href')==='../timeline/#/project/p3');
+  ok('each name opens the project (its record in Office since v1.69.0, item 105; Timeline before)', hist.querySelector('tbody a').getAttribute('href')==='#/project/p3');
   ok('the table\'s headers are column headers', [...hist.querySelectorAll('th')].every(th=>th.getAttribute('scope')==='col'));
   click(rows()[1]);
   const h2=qa('#rec .sec').find(s=>txt(s.querySelector('h3'))==='Project history');
