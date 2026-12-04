@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.75.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.76.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -77,6 +77,7 @@ which you apply part by part ("Waiting on someone").
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | Apply Part E of the lists spec, before People's build: [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Parts A to D are applied (owner, 2026-12-04) | People's new fields saving |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
+| You | The company's Excel estimate template, saved on C: (item 136). The owner asked to be reminded: Claude asks for it again from 2026-12-07 | The estimate's export page, laid out to match the document the company already sends |
 | You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -159,6 +160,17 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       - ⚠ New columns and a checklist list, in item 127's spec.
       - Built in parts, one PR each: the tabs and rail first (no new data), then the new
         fields, then each page.
+      - *2026-12-04, the first part is built (v1.76.0, build 8 of 12):* the rail (Directory,
+        the one page so far); the record's four tabs (Overview, Assignments, Administration
+        with payroll source, company ID and pay basis locked, Activity); Archive instead of
+        Remove, with an Archived filter, Restore and "Remove for good". Archiving writes
+        `Archived` to the existing `status` column; the pickers in Timeline and Office leave
+        an archived person out; the import leaves their status alone. Suite
+        `tests/test-v1760.js`.
+      - *Limits left in place, 2026-12-04:* the directory keeps today's columns and its
+        side-by-side layout until the new fields arrive (the next part); Activity keeps no
+        history yet; an archived person who is an admin keeps that permission until it is
+        unticked; Restore clears the status, and the next import writes HR's back.
       - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
         waits on nothing.
       [owner, 2026-12-03; the People wireframe]
@@ -221,6 +233,10 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         typed on its line.
       - The catalog's real vendor prices are dollar figures: on the sample client the
         catalog is made up; the real one waits for the Systems database.
+      - *The export page* (owner, 2026-12-04: "i need to give you our excel estimate
+        template so we can format an export page to match exist document formatting"): the
+        estimate the client receives is laid out as the company's Excel template, not as the
+        tool's PDF. Waits on the template ("Waiting on someone").
       - Also from the tool, not yet in Office: the views by trade, labor review, materials
         review and profit/loss; comparing two revisions; the client's PDF; Undo and Redo of
         each typed figure; templates.

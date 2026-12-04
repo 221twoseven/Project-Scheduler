@@ -14,7 +14,7 @@
      import. Merging two people moves the duplicate's names on projects, phases and to-dos to the
      kept person (the owner's pick, 2026-11-19): it changes names and refs only, and creates and
      deletes nothing there. Everyone signed in reads the roster; admins edit it. -->
-<link rel="stylesheet" href="../common/common.css?v=1.75.0">
+<link rel="stylesheet" href="../common/common.css?v=1.76.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -102,6 +102,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-avset{grid-template-columns:1fr;gap:5px}
 .cd-avset .n{color:var(--ts-muted);font-size:11.5px}
 .cd-detail{flex:1;overflow-y:auto;padding:18px 26px;min-width:0}
+/* item 129 (v1.76.0): the rail beside the page, the record's tabs, an archived person's mark */
+.shell{flex:1;min-height:0;display:flex}
+.shell .rail{position:static;height:auto;width:168px;flex:none;align-self:stretch}
+.shell main{min-width:0}
+.cdd .tabs{padding:0;margin:14px 0 18px}
+.cdd-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cdd-line h4{font-size:13px;font-weight:600}
+#cd-tabpanel p{margin:0 0 10px}
+.cd-arch{font-size:11px;font-weight:500;padding:2px 6px;margin-left:6px;border:1px solid var(--ts-line);border-radius:4px;background:var(--ts-soft);color:var(--ts-muted);white-space:nowrap}
+@media(max-width:900px){.shell{flex-direction:column}.shell .rail{width:auto;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--ts-line)}}
 .cd-empty{color:var(--ts-muted);font-size:12.5px;padding:26px 14px;text-align:center}
 .cdd-hd h3{font-size:16px;color:#16202E}
 .cdd-role{font-size:12px;color:var(--ts-muted);margin-top:2px}
@@ -164,7 +174,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
     <span id="who" title="Who you're signed in as"></span>
   </span>
 </header>
+<div class="shell" id="shell">
+<nav class="rail" id="rail" aria-label="People pages"><a href="#/directory" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg>Directory</a></nav>
 <main id="main"><p class="cd-empty" role="status">Loading…</p></main><!-- item 110: until the lists arrive -->
+</div>
 <datalist id="cd-dl"></datalist>
 <div id="toasts" aria-live="polite"></div>
 <div id="auth-overlay" class="overlay hidden">
@@ -175,9 +188,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.75.0"></script>
+<script src="../common/common.js?v=1.76.0"></script>
 <script>
-const APP_VER='1.75.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.76.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SAVING=0,PENDING=null,RETRY=[];
@@ -185,7 +198,10 @@ let GEN=0; /* bumped by every save: a refresh fetched before it must not put the
 let PROJ_OK=false; /* the projects and phases were read: until then no phase count is shown, so none reads as "none" */
 let IMPORTING=false; /* an import is running: a repaint mid-import keeps its button disabled */
 let SPIDS={},RAW_PHONE={}; /* a person's SharePoint item id, and the phone their row holds on the list */
-let CD_Q='',CD_DEPT='all',CD_PF='all',CD_SEL=null,CD_EDIT=null;
+let CD_Q='',CD_DEPT='all',CD_PF='all',CD_SEL=null,CD_EDIT=null,CD_TAB='Overview';
+const CD_TABS=['Overview','Assignments','Administration','Activity']; /* item 129: the wireframe's record tabs */
+let SCOLS=new Set(); /* the staff list's columns: a person is archived only once it has `status` */
+const cdLive=()=>PEOPLE.filter(p=>!staffArchived(p));
 /* item 112: sortable columns. A key per column (Perms has none); blanks always sort last, then by name. */
 let CD_SORT={k:'name',dir:1};
 const CD_COLS=[['name','Name'],['role','Title'],['phone','Phone'],['ext','Office Extension'],['email','Email'],[null,'Perms'],
@@ -290,7 +306,7 @@ async function loadProjects(){
   TASKS=ts.filter(it=>it.fields.appId).map(it=>fieldsToTask(it.fields));
 }
 async function loadAll(){
-  const [s,p,g]=await Promise.allSettled([readStaff(),loadProjects(),readConfig()]);
+  const [s,p,g]=await Promise.allSettled([readStaff(),loadProjects(),readConfig(),store.columns('staff').then(c=>{SCOLS=new Set(c.map(x=>x.name));})]);
   if(g.status==='fulfilled'){SP_CFG_IDS=g.value.ids;CFG_RAW=g.value.raw;}
   PROJ_OK=p.status==='fulfilled';
   if(p.status==='rejected')toast('Couldn\'t read the projects from SharePoint: '+store.explain(p.reason),'err',null,String(p.reason&&p.reason.message));
@@ -540,7 +556,7 @@ async function cdImportEC(btn){
         if(r.title&&r.title!==(match.role||''))ch.role=r.title;
         if(r.phone&&r.phone!==(match.phone||''))ch.phone=r.phone;
         if(r.email&&!String(match.email||'').trim())ch.email=r.email;
-        if(hasStatus&&r.status&&r.status!==(match.status||''))ch.status=r.status;
+        if(hasStatus&&r.status&&r.status!==(match.status||'')&&!staffArchived(match))ch.status=r.status; /* item 129: archived in People stays archived */
         if(!(match.depts||[]).length){const d=ecDept(r.dept);
           if(d)ch.depts=[d];else if(r.dept)unmapped.push(r.name+' — "'+r.dept+'"');}
         if(Object.keys(ch).length)updates.push({id:match.id,name:match.name,ch});
@@ -685,7 +701,7 @@ function paint(){
 }
 /* The title line and the admin buttons (they come and go with the roster). */
 function paintHead(){
-  const n=PEOPLE.length,el=document.getElementById('cd-head');if(!el)return;
+  const n=cdLive().length,el=document.getElementById('cd-head');if(!el)return;
   el.innerHTML='<h1>People</h1>'
    +'<span class="cd-sub">The company roster — roles, departments and availability</span>'
    +'<span class="cd-src" id="cd-count" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
@@ -711,7 +727,8 @@ function paintFrame(){
    +'<div class="cd-body"><div class="cd-list"><div class="cd-tools">'
    +'<input id="cd-q" type="search" placeholder="Search people…" aria-label="Search people">'
    +('<select id="cd-dept" title="Show one department" aria-label="Show one department"><option value="all">All departments</option>'
-      +SM_DEPTS.map(d=>'<option value="'+d[0]+'"'+(CD_DEPT===d[0]?' selected':'')+'>'+esc(d[1])+'</option>').join('')+'</select>')
+      +SM_DEPTS.map(d=>'<option value="'+d[0]+'"'+(CD_DEPT===d[0]?' selected':'')+'>'+esc(d[1])+'</option>').join('')
+      +(SCOLS.has('status')?'<option value="archived"'+(CD_DEPT==='archived'?' selected':'')+'>Archived</option>':'')+'</select>')
    /* v1.17.0: slice by permission level (only once the flag columns are live) */
    +(permsLive()?'<select id="cd-perm" title="Show one permission level" aria-label="Show one permission level">'
       +'<option value="all">Everyone</option><option value="admin">Admins</option>'
@@ -762,7 +779,7 @@ function cdPaintRows(){
   const qq=CD_Q.trim().toLowerCase();
   /* v1.14.0 (owner): at-a-glance columns — title, phone, email, permissions. */
   const rows=[...PEOPLE].sort(cdCmp)
-   .filter(p=>CD_DEPT==='all'||(p.depts||[]).map(pdCanon).includes(CD_DEPT))
+   .filter(p=>CD_DEPT==='archived'?staffArchived(p):!staffArchived(p)&&(CD_DEPT==='all'||(p.depts||[]).map(pdCanon).includes(CD_DEPT))) /* item 129: archived people show only under their own filter */
    /* v1.17.0: the permission slice — admins include developers; viewer = no admin flag */
    .filter(p=>CD_PF==='all'||!permsLive()
      ||(CD_PF==='admin'?p.admin:CD_PF==='dev'?p.developer:CD_PF==='fb'?p.feedbackRecipient:!p.admin))
@@ -775,7 +792,7 @@ function cdPaintRows(){
         +(p.feedbackRecipient?'<span class="cd-perm" title="Receives bug reports and ideas">FB</span>':'')
        :'';
      return '<div class="cd-row pp7'+(CD_SEL===p.id?' sel':'')+'" data-id="'+esc(p.id)+'" role="button" tabindex="0"'+(CD_SEL===p.id?' aria-current="true"':'')+'>'
-      +'<b>'+esc(p.name)+(p.nickname&&p.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(p.nickname.trim())+'&rdquo;</span>':'')+'</b>'
+      +'<b>'+esc(p.name)+(p.nickname&&p.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(p.nickname.trim())+'&rdquo;</span>':'')+(staffArchived(p)?'<span class="cd-arch">Archived</span>':'')+'</b>'
       +'<span class="cd-mut">'+esc(cdTitle(p.role))+'</span>'
       +'<span class="cd-mut">'+esc(p.phone||'')+'</span>'
       +'<span class="cd-mut">'+esc(p.ext||'')+'</span>'
@@ -794,7 +811,7 @@ function cdPaintRows(){
     for(const [id,v] of [['cd-q',''],['cd-dept','all'],['cd-perm','all']]){const e=document.getElementById(id);if(e)e.value=v;}
     cdPaintRows();document.getElementById('cd-q').focus();});
   /* item 109: the count follows the search and filters */
-  const cnt=document.getElementById('cd-count'),n=PEOPLE.length;
+  const cnt=document.getElementById('cd-count'),n=CD_DEPT==='archived'?PEOPLE.length-cdLive().length:cdLive().length;
   if(cnt)cnt.textContent=(rows.length<n?rows.length+' of ':'')+n+(n===1?' person':' people')+' · SharePoint';
   /* v1.26.3 (#13): a cut-off value shows in full on hover (permission chips carry their own) */
   box.querySelectorAll('.cd-row.pp7>b,.cd-row.pp7>.cd-mut,.cd-row.pp7>.cd-avail').forEach(c=>{c.title=c.textContent;});
@@ -821,6 +838,7 @@ function cdSyncHash(){
   if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
 }
 function cdFollowHash(){
+  if(location.hash==='#/directory'){cdSyncHash();return;} /* the rail's link: the page you are on */
   const r=cdRoute(),id=r&&PEOPLE.some(p=>p.id===r)?r:null;
   if(id===CD_SEL)return;
   if(CD_EDIT&&!confirm('Discard the changes to this record?')){cdSyncHash();return;}
@@ -837,13 +855,13 @@ function cdPaintDetail(){
   const t0=fmtDate(today());
   const upcoming=(per.ooo||[]).filter(o=>o.start&&o.end&&o.end>=t0).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   el.innerHTML='<div class="cdd"><div class="cdd-hd"><h3>'+esc(per.name)
-   +(per.nickname&&per.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(per.nickname.trim())+'&rdquo;</span>':'')+'</h3>'
-   +(per.role?'<div class="cdd-role">'+esc(cdTitle(per.role))+'</div>':'')+'</div><dl>'
+   +(per.nickname&&per.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(per.nickname.trim())+'&rdquo;</span>':'')+(staffArchived(per)?'<span class="cd-arch">Archived</span>':'')+'</h3>'
+   +(per.role?'<div class="cdd-role">'+esc(cdTitle(per.role))+'</div>':'')+'</div>'
+   +'<div class="tabs" role="tablist" aria-label="Person record">'+CD_TABS.map((t,i)=>'<button role="tab" id="cd-tab-'+i+'" aria-controls="cd-tabpanel" aria-selected="'+(CD_TAB===t)+'" tabindex="'+(CD_TAB===t?0:-1)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div>'
+   +'<div id="cd-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="cd-tab-'+CD_TABS.indexOf(CD_TAB)+'">'+(CD_TAB!=='Overview'?cdTabBody(per,asn):'<dl>'
    +'<div class="cdd-f"><dt>Work email</dt><dd>'+(per.email?esc(per.email):'—')+'</dd></div>'
    +'<div class="cdd-f"><dt>Phone</dt><dd>'+(per.phone?esc(per.phone):'—')+'</dd></div>'
    +(per.ext?'<div class="cdd-f"><dt>Office Extension</dt><dd>'+esc(per.ext)+'</dd></div>':'')
-   /* v1.13.0: employment status, mirrored from Employee Contacts (read as information) */
-   +(per.status?'<div class="cdd-f"><dt>Status</dt><dd>'+esc(per.status)+'</dd></div>':'')
    +(schedTxt(per)?'<div class="cdd-f"><dt>Schedule</dt><dd>'+esc(schedTxt(per))+'</dd></div>':'')
    +(per.driver!=null?'<div class="cdd-f"><dt>Driver</dt><dd>'+(per.driver?'Yes':'—')+'</dd></div>':'')
    +'<div class="cdd-f"><dt>Departments</dt><dd>'+([...new Set((per.depts||[]).map(pdCanon))].map(d=>esc(cdDeptLbl(d))).join(' · ')||'—')+'</dd></div>'
@@ -851,17 +869,16 @@ function cdPaintDetail(){
      +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.now?av.txt:'Available')+'</span>'
      +(upcoming.length?upcoming.map(o=>'<div class="cdd-ooo"><span>'+fmtNice(o.start)+' – '+fmtNice(o.end)+'</span>'+(oooNote(o)?'<span class="n">'+esc(oooNote(o))+'</span>':'')+'</div>').join(''):'<div class="cdd-ooo"><span class="n">No upcoming time off</span></div>')
    +'</dd></div>'
-   +'<div class="cdd-f"><dt>On the schedule</dt><dd>'
-     +(!asn?'Couldn\'t read the projects from SharePoint.':asn.phases?('On '+asn.phases+' phase'+(asn.phases===1?'':'s')+' across '+asn.projects+' project'+(asn.projects===1?'':'s')+(asn.active?' · '+asn.active+' running today':'')):'No phases assigned')
-     +(asn&&asn.current.length?'<ul class="cdd-projs" aria-label="Current projects">'+asn.current.map(p=>'<li><a href="../timeline/#/project/'+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'
-       +(p.jobCode?'<span class="n">'+esc(p.jobCode)+'</span>':'')+'</li>').join('')+'</ul>':'')
-   +'</dd></div>'
    +(permsLive()?'<div class="cdd-f"><dt>Permissions</dt><dd>'
      +([per.admin?'Admin':'',per.feedbackRecipient?'Receives feedback':''].filter(Boolean).join(' · ')||'—')
    +'</dd></div>':'')
-   +'</dl>'
+   +'</dl>')+'</div>'
    +'<div class="cdd-foot"><span style="flex:1"></span>'
    +(isAdmin()?'<button class="btn btn-primary" id="cdd-edit">Edit</button>':'')+'</div></div>';
+  /* a click or an arrow key picks a tab (Design-Language §9) */
+  const pick=t=>{CD_TAB=t;cdPaintDetail();document.querySelector('#cd-detail .tabs [aria-selected="true"]').focus();};
+  el.querySelectorAll('.tabs button').forEach((b,i)=>{b.addEventListener('click',()=>pick(b.dataset.tab));
+    b.addEventListener('keydown',ev=>{const n=CD_TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[ev.key];if(to!=null){ev.preventDefault();pick(CD_TABS[to]);}});});
   const ed=document.getElementById('cdd-edit');
   if(ed)ed.addEventListener('click',()=>{
     CD_EDIT=JSON.parse(JSON.stringify(per));cdPaintDetail();
@@ -869,6 +886,35 @@ function cdPaintDetail(){
   });
 }
 
+/* item 129: the tabs beside Overview. Assignments are Timeline's, read here; the HR details wait
+   for a protected store (item 27), so they are locked fields; People keeps no history yet. */
+function cdTabBody(per,asn){
+  if(CD_TAB==='Assignments')return '<div class="cdd-line"><h4>Project Assignments</h4><span class="cd-mut">From Timeline</span></div>'
+    +(!asn?'<p>Couldn\'t read the projects from SharePoint.</p>'
+      :(asn.phases?'<p>On '+asn.phases+' phase'+(asn.phases===1?'':'s')+' across '+asn.projects+' project'+(asn.projects===1?'':'s')+(asn.active?' · '+asn.active+' running today':'')+'</p>':'')
+       +(asn.current.length?'<ul class="cdd-projs" aria-label="Current projects">'+asn.current.map(p=>'<li><a href="../timeline/#/project/'+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'
+         +(p.jobCode?'<span class="n">'+esc(p.jobCode)+'</span>':'')+'</li>').join('')+'</ul>':'<p class="cd-mut">No current assignments.</p>'))
+    +'<p class="cd-mut">Assignment changes are made in Timeline.</p>';
+  if(CD_TAB==='Administration')return '<div class="cdd-line"><h4>Employment Administration</h4></div><dl>'
+    +'<div class="cdd-f"><dt>Employment status</dt><dd>'+esc(per.status||'—')+'</dd></div>'
+    +['Payroll source','Company ID','Pay basis'].map(k=>'<div class="cdd-f"><dt>'+k+'</dt><dd>'+lockedField()+'</dd></div>').join('')+'</dl>'
+    +'<p class="cd-mut">Pay, tax and benefits records remain in ADP.</p>';
+  return '<p class="cd-mut">People doesn\'t keep a history of changes yet.</p>';
+}
+/* item 129: Archive instead of Remove, once the staff list has `status`. An archived person keeps
+   their row, their name on past work and their history; the pickers in Timeline and Office leave
+   them out (staffArchived in common/), and the Employee Contacts import leaves their status alone.
+   Only an archived person can be removed for good. Restore clears the mark; the next import
+   writes HR's status back. */
+function cdArchive(on){
+  const r=CD_EDIT,live=r&&PEOPLE.find(x=>x.id===r.id);if(!live)return;
+  if(on&&live.admin&&!PEOPLE.some(x=>x.id!==live.id&&x.admin&&!staffArchived(x))){toast('You can\'t archive the last admin — make someone else an admin first.','err');return;}
+  if(on&&!confirm('Archive '+live.name+'? They leave the pickers in Timeline and Office and keep their history.'))return;
+  const put=st=>savePeople(PEOPLE.map(x=>x.id===live.id?{...x,status:st}:x));
+  CD_EDIT=null;put(on?'Archived':'');
+  const prev=document.querySelector('#toasts .toast:last-child');if(prev&&prev._undo)prev.remove(); /* one Undo at a time: each reverses only its own save (as Office, item 114) */
+  toast(live.name+(on?' archived':' restored'),null,()=>put(live.status==null?'':live.status));
+}
 function cdPaintEditor(el){
   const r=CD_EDIT;
   el.innerHTML='<div class="cdd"><div class="cdd-hd"><h3>'+(r._new?'New person':esc(r.name))+'</h3></div>'
@@ -911,7 +957,9 @@ function cdPaintEditor(el){
      +'<label><input type="checkbox" id="cde-fbr"> Receives bug reports &amp; ideas</label>'
      +'</div></div>':'')
    +'<div class="cdd-foot">'
-   +(r._new?'':'<button class="btn btn-ghost cd-del" id="cde-del">Remove person…</button>')
+   +(r._new?'':!SCOLS.has('status')?'<button class="btn btn-ghost cd-del" id="cde-del">Remove person…</button>'
+      :staffArchived(r)?'<button class="btn btn-ghost" id="cde-restore">Restore</button><button class="btn btn-ghost cd-del" id="cde-del">Remove for good</button>'
+      :'<button class="btn btn-ghost cd-del" id="cde-arch">Archive</button>')
    /* v1.15.0 (owner): fold a duplicate roster entry into this one (cdMergePerson) */
    +(r._new?'':'<button class="btn btn-ghost" id="cde-merge" title="Two roster entries are the same human — fold the other one into this record">Merge duplicate…</button>'
      +'<span id="cde-merge-ui" class="hidden"><select id="cde-merge-sel" aria-label="The duplicate to fold in"></select>'
@@ -1002,6 +1050,7 @@ function cdPaintEditor(el){
   document.getElementById('cde-save').addEventListener('click',cdSavePerson);
   const del=document.getElementById('cde-del');
   if(del)del.addEventListener('click',cdRemovePerson);
+  for(const [id,on] of [['cde-arch',true],['cde-restore',false]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>cdArchive(on));}
   /* v1.15.0: the merge flow — the button reveals a picker of the other people */
   const mg=document.getElementById('cde-merge');
   if(mg)mg.addEventListener('click',()=>{

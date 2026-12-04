@@ -84,6 +84,12 @@ ruling 4 and keep ruling 3:
    hand* (owner, 2026-12-04); every earlier finished job stays closed. *Any Office user may
    take any closeout step, for now* (owner, 2026-12-04), each step recording who and when;
    the Project Director's and the Bookkeeper's steps are limited with the roles (item 11).
+9. *A person is archived, not removed* (owner, 2026-12-04: "An Archive button in People").
+   Archive writes `Archived` to the staff list's `status` column, which otherwise mirrors
+   HR's employment status. The Employee Contacts import leaves an archived person's status
+   alone. An archived person leaves the pickers in Timeline and Office and keeps their
+   history; Restore clears the mark; only an archived person can be removed for good
+   (item 129).
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|

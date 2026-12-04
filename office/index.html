@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.75.0">
+<link rel="stylesheet" href="../common/common.css?v=1.76.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -120,11 +120,6 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 /* Item 103 (v1.68.0): the Office wireframe's rail, Projects register and project record. */
 .shell{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:calc(100vh - 56px)}
 .shell.norail{grid-template-columns:minmax(0,1fr)}
-.rail{background:var(--ts-sidebar);border-right:1px solid var(--ts-line);padding:20px 10px;position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;gap:4px;align-self:start}
-.rail a{display:flex;align-items:center;gap:9px;min-height:36px;padding:10px;border-radius:6px;font-size:12px;color:var(--ts-muted);text-decoration:none}
-.rail a:hover,.rail a[aria-current="page"]{background:var(--ts-selected);color:var(--ts-link)}
-.rail a[aria-current="page"]{font-weight:600}
-.rail svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .shell main{width:100%} /* a grid item with auto margins shrinks to its content otherwise */
 a.btn{color:var(--ts-text)} /* a link styled as a button keeps the button's ink, not the browser's link colours */
 a.link{display:inline-block;text-decoration:none}
@@ -158,10 +153,6 @@ a.link{display:inline-block;text-decoration:none}
 .rechead{display:flex;align-items:flex-start;gap:16px;padding:20px}
 .rechead h1{margin:5px 0}
 .rechead .code{font-family:var(--mono);font-size:11px;color:var(--ts-muted)}
-.tabs{display:flex;gap:20px;flex-wrap:wrap;padding:0 20px;border-bottom:1px solid var(--ts-line)}
-.tabs button{min-height:40px;padding:10px 0;background:none;border:0;border-bottom:2px solid transparent;font-size:12px;color:var(--ts-muted);cursor:pointer}
-.tabs button:hover{color:var(--ts-link)}
-.tabs button[aria-selected="true"]{color:var(--ts-link);border-bottom-color:var(--ts-action);font-weight:600}
 .pad{padding:20px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .two+.panel{margin-top:16px}
@@ -264,9 +255,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.75.0"></script>
+<script src="../common/common.js?v=1.76.0"></script>
 <script>
-const APP_VER='1.75.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.76.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -432,7 +423,7 @@ async function loadPast(){try{
 async function loadAll(){
   const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
-  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
+  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||'',status:it.fields.status||''}));
   /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
      Timeline — never "no roster, so everyone's an admin" on a blip. */
   else try{PEOPLE=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(e){PEOPLE=[];}
@@ -921,7 +912,7 @@ function paintOverview(){
 }
 /* A picker of the people in People; someone who has left it stays offered where they are already named. */
 function peopleOpts(id,name,none){
-  const people=PEOPLE.filter(p=>p.id).sort((a,b)=>a.name.localeCompare(b.name));
+  const people=PEOPLE.filter(p=>p.id&&!staffArchived(p)).sort((a,b)=>a.name.localeCompare(b.name)); /* item 129: an archived person is no longer offered */
   return '<option value="">'+none+'</option>'+(id&&!people.some(p=>p.id===id)?'<option value="'+esc(id)+'">'+esc(name||'Someone no longer in People')+'</option>':'')
     +people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
 }

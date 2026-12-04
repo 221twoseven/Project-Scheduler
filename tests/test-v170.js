@@ -68,7 +68,9 @@ async function main(){
   ok('Ines\'s row flags her upcoming OOO', /OOO/.test(rows[0].textContent));
   ok('no record selected → no form controls anywhere', qa('#cd-detail input').length===0);
   rows[1].click(); /* Milo — on p1's fab bar */
+  q('#cd-detail [data-tab="Assignments"]').click(); /* v1.76.0: under the record's Assignments tab */
   ok('the record shows derived schedule context', /On 1 phase across 1 project/.test(q('#cd-detail').textContent));
+  q('#cd-detail [data-tab="Overview"]').click();
   qa('.cd-row')[2].click(); /* Sam */
   ok('the record renders as information, not inputs', /PM/.test(q('#cd-detail').textContent)&&qa('#cd-detail input').length===0);
   ok('the record shows availability', /Available/.test(q('#cd-detail').textContent));
