@@ -71,12 +71,12 @@ async function page(hash,staff,morePast){
 }
 
 async function run(){
-  sec('R2: Office still opens on Clients');
+  sec('R2: the Clients page (Office\'s home is Overview since v1.70.0; the harness opens #/clients)');
   const A=await page(''),{W,q,qa,txt,click,type,pick,go,names,writes}=A;
   ok('with no address, the client list shows', !!q('#list')&&txt(q('#main h1'))==='Clients');
 
   sec('R1: the rail');
-  ok('the rail lists Projects, then Clients', qa('#rail a').map(txt).join('|')==='Projects|Clients', qa('#rail a').map(txt).join('|'));
+  ok('the rail lists Overview (v1.70.0), Projects, then Clients', qa('#rail a').map(txt).join('|')==='Overview|Projects|Clients', qa('#rail a').map(txt).join('|'));
   ok('…and marks Clients as the page you\'re on', txt(q('#rail a[aria-current="page"]'))==='Clients');
   ok('it is a labelled navigation landmark', q('#rail').tagName==='NAV'&&q('#rail').getAttribute('aria-label')==='Office');
   await go('#/projects');
