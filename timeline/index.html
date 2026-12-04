@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.71.0">
+<link rel="stylesheet" href="../common/common.css?v=1.72.0">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -1040,6 +1040,7 @@ body.vivid .npv-web{display:none} /* v1.0.2: obj 13 */
 .dash-insp .pg-roles{grid-template-columns:repeat(2,1fr);gap:12px}
 .dash-insp .pg-depts{column-count:1}
 .ins-f{margin-bottom:12px}
+.pp-setin{margin-top:-6px;font-size:11px;color:var(--ts-muted)} /* item 43: under the fields Office owns */
 .ins-f>label{display:block;font-size:12px;line-height:1.45;font-weight:500;color:var(--ts-muted);margin-bottom:4px}
 /* item 96: the pin checkbox sits beside its words, not stretched to a full-width row */
 .ins-f>label.ins-pin{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;
@@ -1822,10 +1823,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.71.0"></script>
+<script src="../common/common.js?v=1.72.0"></script>
 <script>
 'use strict';
-const APP_VER='1.71.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.72.0'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -2041,6 +2042,11 @@ function scrubNames(mapFn,apply){
    ponytail: refs is JSON, so SharePoint can't filter by it; at the D15 cutover it is the
    migration key (D10). */
 let REFS_OK=null;
+/* Item 43 (v1.72.0): Office opens projects once the Projects list has `leadId`. From then on New
+   Project schedules a job Office opened, and that job's name, client, cost code, PM and date
+   are Office's: shown here, never typed. Without the column, New Project is as it was. */
+let JOBS_OK=false;
+const jobsToSchedule=()=>ST.projects.filter(p=>p.leadId&&!ST.tasks.some(t=>t.projectId===p.id));
 const REFS={proj:{},task:{},todo:{}};
 const refsParse=s=>{try{const o=JSON.parse(s);return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 /* A ref already made holds while the roster isn't loaded; once it is, a ref to someone (or a
@@ -2518,7 +2524,7 @@ async function spLoad(){
   await spSite();
   /* v1.52.0 (item 28): which lists carry `refs`, asked once per session; a failed ask reads as no */
   const probe=REFS_OK?null:Promise.all(['proj','task','todo'].map(k=>store.columns(k)
-    .then(c=>c.some(x=>x.name==='refs'),()=>false))).then(a=>{REFS_OK={proj:a[0],task:a[1],todo:a[2]};});
+    .then(c=>{if(k==='proj')JOBS_OK=c.some(x=>x.name==='leadId');return c.some(x=>x.name==='refs');},()=>false))).then(a=>{REFS_OK={proj:a[0],task:a[1],todo:a[2]};});
   const[pr,tr]=await Promise.all([
     store.list('proj'),
     store.list('task'),
@@ -6616,6 +6622,7 @@ function ppInspector(){
   const back=crewHold('pp-insp');
   box.innerHTML=h;back();
   ppBindInspector(p,sel);
+  if(JOBS_OK&&!sel&&(ROUTE.creating||p.leadId))ppOfficeFields(box);
   viewerLock(box,sel?'phases':'project'); /* v1.8.0: fields render as information for viewers (v1.11.0: the section's grant unlocks it; agenda rows self-grade) */
 }
 
@@ -6623,6 +6630,20 @@ function ppInspector(){
    can't hide. This is the only list — the old page had two that disagreed. Rows are the
    Home modal's checkpoint editor (date | name | notes) so the two surfaces speak the same
    language; task rows take the same shape with who in the third slot. */
+function ppOfficeFields(box){
+  const nm=box.querySelector('#pp-name');if(!nm)return;
+  box.querySelectorAll('#pp-name,#pp-client,#pp-code,#pp-deadline,#pp-r-pm input').forEach(i=>{i.disabled=true;i.title='Set in Office';});
+  const note=document.createElement('div');note.className='ins-f pp-setin';note.textContent='Set in Office';
+  box.querySelector('#pp-code').closest('.ins-row').after(note);
+  if(!ROUTE.creating)return;
+  const f=document.createElement('div');f.className='ins-f';
+  f.innerHTML='<label for="pp-job">Job opened in Office</label><select id="pp-job"><option value="">Pick a job to schedule</option>'
+    +jobsToSchedule().map(p=>'<option value="'+esc(p.id)+'"'+(PP_FORM.jobId===p.id?' selected':'')+'>'+esc(p.name+(p.jobCode?' · '+p.jobCode:''))+'</option>').join('')+'</select>';
+  nm.closest('.ins-f').before(f);
+  f.querySelector('select').addEventListener('change',ev=>{const p=projById(ev.target.value);
+    Object.assign(PP_FORM,{jobId:p?p.id:'',name:p?p.name:'',client:p?p.client:'',jobCode:p?p.jobCode:'',projectManager:p?p.projectManager:''},p&&p.deadline?{deadline:p.deadline}:{});
+    ppInspector();npvQueue();ppPaintCrumb();ppPaintNeeds();const again=document.getElementById('pp-job');if(again)again.focus();});
+}
 function ppAgendaHTML(p,onlyDept){
   const rows=[];
   if(NPV_LIVE){
@@ -7149,13 +7170,14 @@ function ppDraftDirty(){
 function ppFormSync(){
   if(!PP_FORM)return;
   const g=id=>{const e=document.getElementById(id);return e?e.value:null;};
-  const nm=g('pp-name');       if(nm!==null)PP_FORM.name=nm.trim();
-  const cl=g('pp-client');     if(cl!==null)PP_FORM.client=cl.trim();
-  const jc=g('pp-code');       if(jc!==null)PP_FORM.jobCode=jc.trim();
-  const dl=g('pp-deadline');   if(dl!==null)PP_FORM.deadline=dl;
+  const J=JOBS_OK; /* item 43: these five come from the job picked, not from the page */
+  const nm=g('pp-name');       if(nm!==null&&!J)PP_FORM.name=nm.trim();
+  const cl=g('pp-client');     if(cl!==null&&!J)PP_FORM.client=cl.trim();
+  const jc=g('pp-code');       if(jc!==null&&!J)PP_FORM.jobCode=jc.trim();
+  const dl=g('pp-deadline');   if(dl!==null&&!J)PP_FORM.deadline=dl;
   const stt=g('pp-status');    if(stt!==null)PP_FORM.status=stt;
   if(document.getElementById('pp-r-pm')){
-    PP_FORM.projectManager=roleChecked('pp-r-pm');
+    if(!J)PP_FORM.projectManager=roleChecked('pp-r-pm');
     PP_FORM.drafter=roleChecked('pp-r-dr');
     PP_FORM.leadFab=roleChecked('pp-r-lf');
     PP_FORM.fabricators=roleChecked('pp-r-fb');
@@ -9566,6 +9588,7 @@ function ppMissing(){
   ppFormSync();
   const F=PP_FORM||{};
   const pm=roleList(F.projectManager).length>0||!(STAFF.projectManagers||[]).length;
+  if(JOBS_OK&&!jobsToSchedule().some(p=>p.id===F.jobId))return [{k:'job', /* none picked, or someone else scheduled it meanwhile */say:'a job opened in Office',lbl:'Job opened in Office'}]; /* item 43: the rest arrive with the job */
   return [!(F.name||'').trim()&&{k:'name',say:'a name',lbl:'Name'},
     !F.deadline&&{k:'deadline',say:'a target install / ship date',lbl:'Install / ship date'},
     !pm&&{k:'pm',say:'a Project Manager',lbl:'Project Manager'}].filter(Boolean);
@@ -9579,7 +9602,7 @@ function ppShowForm(){ /* the project's own form in the panel: open, nothing sel
 }
 function ppGoField(k,rendered,noFocus){
   if(!rendered)ppShowForm();
-  const el=document.getElementById(k==='name'?'pp-name':k==='deadline'?'pp-deadline':'pp-r-pm');
+  const el=document.getElementById(k==='job'?'pp-job':k==='name'?'pp-name':k==='deadline'?'pp-deadline':'pp-r-pm');
   if(!el)return;
   el.classList.add('err');
   if(noFocus)return;
@@ -9590,7 +9613,7 @@ function ppGoField(k,rendered,noFocus){
    field, so nobody has to press Create to find out what it wants. */
 function ppPaintNeeds(){
   const el=document.getElementById('pp-needs');if(!el)return;
-  const m=ppMissing(),n=(STAFF.projectManagers||[]).length?3:2; /* the PM rule is waived with no PM roster */
+  const m=ppMissing(),n=JOBS_OK&&m.some(x=>x.k==='job')?1:(STAFF.projectManagers||[]).length?3:2; /* the PM rule is waived with no PM roster; item 43: before a job is picked, the job is the one thing needed */
   const h=m.length
     ?(n-m.length)+' of '+n+' required · Still needed: '+m.map(x=>'<button type="button" class="pp-need" data-need="'+x.k+'" title="Go to '+x.lbl+'">'+x.lbl+'</button>').join(' ')
     :'<b>&#10003;</b> Ready to create';
@@ -9639,8 +9662,9 @@ function savePageProject(){
       const all=ranked.concat(rest).filter(d=>d!=='pm');
       base.activeDepartments=(base.activeDepartments.indexOf('pm')>=0?['pm']:[]).concat(all);
     }
-    const p={id:genId(),...base,createdAt:fmtDate(today())};
-    const si=sortIndexForNew(p.deadline);if(si!=null)p.sortIndex=si;
+    const job=JOBS_OK&&F.jobId?projById(F.jobId):null; /* item 43: the project exists already; this gives it its schedule */
+    const p=job?{...job,...base}:{id:genId(),...base,createdAt:fmtDate(today())};
+    const si=sortIndexForNew(p.deadline);if(si!=null&&p.sortIndex==null)p.sortIndex=si;
     /* Save exactly the bars shown in the preview, drags included, rather than
        re-running the scheduler and silently discarding manual placements. */
     const tasks=(NPV_ALL&&NPV_ALL.length)
@@ -9672,13 +9696,13 @@ function savePageProject(){
       completedOn:'',completedBy:'',sortIndex:0}));
     EXPANDED.add(p.id);
     PP_QUIET=true;
-    try{saveState({projects:[...ST.projects,p],tasks:[...ST.tasks,...tasks],
+    try{saveState({projects:job?ST.projects.map(x=>x.id===job.id?p:x):[...ST.projects,p],tasks:[...ST.tasks,...tasks],
       todos:[...(ST.todos||[]),...newTodos],
       events:[...(ST.events||[]),...newEvents]});}finally{PP_QUIET=false;}
     const bits=[tasks.length+' phases'];
     if(nEv)bits.push(nEv+' event'+(nEv>1?'s':''));
     if(newTodos.length)bits.push(newTodos.length+' note'+(newTodos.length>1?'s':''));
-    toast('Created "'+p.name+'" with '+bits.join(', '));
+    toast((job?'Scheduled "':'Created "')+p.name+'" with '+bits.join(', '));
     if(newTodos.length&&!TODOS_OK)
       toast(TODOS_MSG,'err',null,TODOS_MSG_DETAIL);
     PP_FORM=null; /* N2: the draft is filed — leaving is not discarding. */
@@ -11205,6 +11229,10 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.72.0",d:"Dec 4, 2026",n:["Office: a job is opened from its lead, on the record's Project open tab. A checklist shows what is still needed; \"Open project\" waits for all five lines.",
+   "Office: opening issues the cost code, the client's alias and the next number. Nobody types it, and two people can't be given the same one.",
+   "Office: the opened project goes to Timeline with its name, client, cost code, PM and date. The QuickBooks and TimeClock+ handoffs are each marked as recorded.",
+   "Timeline (once Office opens projects): \"+ New Project\" schedules a job opened in Office. Pick the job; its name, client, cost code, PM and date arrive filled and can't be changed here."]},
  {v:"v1.71.0",d:"Dec 4, 2026",n:["Office: a lead's Estimate tab records its estimate. \"Create estimate\" gives it the next number; nobody types it.",
    "Office: an estimate is marked as sent, and a client's change is a new revision; the earlier revisions stay in its history.",
    "Office: \"Record client approval\" keeps the date, what shows the approval and who recorded it, marks the lead Won, and moves the job to Ready to open.",

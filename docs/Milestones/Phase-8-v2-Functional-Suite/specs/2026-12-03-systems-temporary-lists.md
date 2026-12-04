@@ -111,6 +111,9 @@ No price and no cost: those are locked fields until the Systems database.
 
 ## Part C — cost codes and opening a project (build 5)
 
+A column of type "Notes" in this spec is SharePoint's **Multiple lines of text**, set to
+**plain text** (not "enhanced rich text", which would save formatting marks into the text).
+
 ### New list `SystemsTemp_CostCodes`
 
 `Title` = the cost code itself. **On `Title`, turn on "Enforce unique values"** (list

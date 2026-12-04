@@ -55,6 +55,23 @@ ruling 4 and keep ruling 3:
    production data store." Leads, estimate records (number, revision, state, approval), cost
    codes, the opening, closeout steps, contacts and activity are built on them (item 127).
    The production store is the Azure database; rows move there once.
+4. *Made-up figures on one sample client are the one exception to ruling 2* (owner,
+   2026-12-04): "real dollars can't be tied to projects and held until the database is
+   built, but we need at least a temporary List so we can demonstrate estimator function."
+   One client is marked as the sample; on its projects the dollar fields take numbers
+   and save to a temporary list, so a sample job can run from lead to closeout with its
+   estimate and invoices. No real job's money is entered, and every other client's
+   dollar fields stay locked (item 135).
+5. *The estimator copies the estimating tool's arithmetic* (owner, 2026-12-04): "we
+   should duplicate all math: variables, operators, and mechanics from that estimator, as
+   its provenance has roots in our project director's tenure and his project documents
+   now in use company-wide" (item 134).
+6. *A cost code is the client's alias, then three digits* (owner, 2026-12-04): "ALD042
+   and AL042 would both be correct, depending on what's been established for the client.
+   New clients' aliases would depend on whether there are any conflicts with similarly
+   spelled clients." Office issues it at opening and nobody types it (item 42).
+7. *Timeline's New Project only schedules a job opened in Office* (owner, 2026-12-04:
+   "Picker only, now"), from the moment the Projects list has `leadId` (item 43).
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|
@@ -654,7 +671,11 @@ column exists.
   (item 105, v1.69.0).
 - *Part B, unconfirmed as of 2026-12-04:* the lists `SystemsTemp_Leads` (in use from
   v1.70.0, item 45) and `SystemsTemp_Estimates` (in use from v1.71.0, item 44).
-- *Parts C to E:* cost codes and opening; closeout, documents and activity; People. Each is confirmed here when the owner creates it. The candidates below
+- *Part C, being applied by the owner 2026-12-04, unconfirmed:* the lists
+  `SystemsTemp_CostCodes` and `SystemsTemp_Handoffs`, and `leadId`, `location`, `scope`,
+  `contactId`, `dateCertainty` on `ShopTimeline_Projects` (in use from v1.72.0, items 42
+  and 43). A "Notes" column in the spec is SharePoint's "Multiple lines of text", plain text.
+- *Parts D and E:* closeout, documents and activity; People. Each is confirmed here when the owner creates it. The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 
 **Candidates this phase** (the spec is delivered with the item's batch):
