@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.72.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.73.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,20 +53,19 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
-2. **The estimator, with made-up figures on one sample client** — the pricing mechanics of
+1. **The estimator, with made-up figures on one sample client** — the pricing mechanics of
    the Project Director's estimating tool, in Office; dollar fields that take numbers on the
    sample client only (items 134, 135).
-3. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-4. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 3.
-5. **Each fact in one place** — Timeline stops creating staff rows; one client link
+2. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+3. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1 and 2.
+4. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-6. **The Systems page says what each product does** (item 131).
-7. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-8. **The backend's case for management** — what each locked field needs, the Azure cost
+5. **The Systems page says what each product does** (item 131).
+6. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+7. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
-9. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+8. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -74,12 +73,10 @@ which you apply part by part ("Waiting on someone").
 | Who | What they need to do | What it holds up |
 |---|---|---|
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
-| You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Closeout; opening Office beyond admins |
+| You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
-| You | **Apply Part A of the lists spec** (columns on `ShopTimeline_Clients`, and the new list `SystemsTemp_Contacts`): [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Unconfirmed as of 2026-12-03 | Client details and contacts showing on preview (built; hidden until the columns and the list exist) |
-| You | **Apply Part B of the same spec** (the new lists `SystemsTemp_Leads` and `SystemsTemp_Estimates`). Unconfirmed as of 2026-12-04 | "+ New lead" showing on Office's Overview page, and a lead's Estimate tab recording its estimate (both built; hidden until their lists exist) |
-| You | **Apply Part C of the same spec** (the new lists `SystemsTemp_CostCodes`, with unique values enforced on `Title`, and `SystemsTemp_Handoffs`; five columns on `ShopTimeline_Projects`). In progress, unconfirmed as of 2026-12-04 | Opening a project in Office; Timeline's New Project becoming "schedule a job opened in Office" (both built; they switch on when the lists and the `leadId` column exist) |
-| You | Apply Parts D and E of the same spec, each before its build, or both at once | Closeout (D), People's new fields (E) saving |
+| You | Apply Part E of the lists spec, before People's build: [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Parts A to D are applied (owner, 2026-12-04) | People's new fields saving |
+| You | Put the cost-code workbook's history into `SystemsTemp_CostCodes` (paste the codes into `Title`), or put the workbook on C: for me to load (item 42). The workbook holds only each client's code history and next number (owner, 2026-12-04) | Office never issuing a number the workbook already used; retiring the workbook for new codes |
 | You | The estimating tool's code or workbook, somewhere I can read it (a folder in this repository's private tracker, or a path on C:), and who can answer questions about its rules (item 134) | The estimator |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -141,45 +138,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **11. Closeout and billing states.** Cycle step 7, the last (Phase 9). Not planned
-      further until the steps before it exist. What's known so far: project status,
-      closeout status and billing status stay three separate fields.
-      - ⚠ Two Projects columns: `closeoutStatus` (`submitted` / `returned` / `ready` /
-        `hold` / empty) and `billingStatus` (`invoiced` / `exception` / empty), plus
-        `closeoutBy` / `closeoutAt` if the change log's who and when isn't enough.
-      - *The flow:* the PM submits a one-minute checklist (no budget or line items). The
-        Project Director verifies it: Returned, Ready for balance invoice, or Hold for
-        revision. The Bookkeeper marks Invoice sent or Accounting exception.
-      - *Screens:* a **Needs closeout** queue in Office, aged from the last scheduled work
-        date. Overdue items stay visible until resolved. Reminders go by email through
-        the already-approved `Mail.Send` permission. The Meeting Sheet's AMPM section
-        stays in Timeline and reads the same columns.
-      - *Open questions:* how the Bookkeeper signs in (remote, in another state — a
-        viewer with a `closeout` grant?), and whether the Project Director's verification
-        belongs to a role or a named person (the permissions decision).
-      - Moved out of the pilot 2026-09-29 (owner).
-      - *Added 2026-11-25 (item 102):* closeout happens on the project's record (item 103);
-        Office's Overview gets its queues (PM to submit, Director to verify, ready to
-        invoice, exceptions). The PM checklist's lines are confirmations, never data entry.
-        Open: whether administrative closure (costs reconciled) is a step after "invoice
-        sent" ("Material to gather"); payment received stays separate from closure either
-        way. The words in the Office wireframe ("Needs submission", "Invoiced", "Closed")
-        are reconciled with `closeoutStatus` and `billingStatus` before any column or table
-        exists.
-      - *v2 (owner, 2026-12-03):* part of v2, no longer Phase 9. Built to the wireframe's
-        Closeout tab on the columns above (item 127's spec carries them). Invoice amounts
-        are locked fields (item 126). The Meeting Sheet gains its closeout column with this
-        item (item 22). Waits on item 43, and on who verifies and how the Bookkeeper signs in
-        ("Waiting on someone").
-      [brief §8.4–8.5, §9 "Business control"]
-
-- [ ] **10. Automatic status vs closeout.** A project set to Automatic marks itself
-      Complete when its last install *or shipping* bar ends (v1.20.6). Under item 11,
-      "work finished" and "closed out" are different states. Keep the automatic switch to
-      Complete as the trigger that starts the closeout clock, never as something that
-      hides a job from the closeout queue. [brief §7 Closeout Response, §8.4]
-      - *v2 (owner, 2026-12-03):* built with item 11.
 
 - [ ] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
       item 102; the last step, after item 11). Office shows money; it never becomes a
@@ -511,7 +469,10 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 - [ ] **22. Meeting Sheet as the AMPM handout.** It already prints per PM: status,
       current phase, dates, install date and workdays left. Get the AMPM columns of the
       Master Project Tracker from the Project Director and compare; add the closeout /
-      aging column when item 11 lands. [brief §3 step 9, §9 P1 "AMPM output"]
+      aging column when item 11 lands.
+      - *2026-12-04 (v1.73.0, item 11):* the sheet shows a finished job's closeout status
+        under its status. The comparison with the Tracker's AMPM columns, and the aging
+        figure on paper, still wait on the Tracker's columns. [brief §3 step 9, §9 P1 "AMPM output"]
 
 - [ ] **12. Stop the calendar drifting.** Shop calendars drift because nobody has
       declared which record is the event of record. Leadership declares **27 Events** the master

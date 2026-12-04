@@ -132,7 +132,8 @@ The current infrastructure values (for reference — do not change without instr
   which parts exist. **No list or column ever holds a real dollar figure**: those are locked
   fields (`lockedField()` in `common/`). The one exception, not built yet: made-up figures on
   the one sample client (owner, 2026-12-04; item 135). In use: `SystemsTemp_Contacts`,
-  `SystemsTemp_Leads`, `SystemsTemp_Estimates`, `SystemsTemp_CostCodes`, `SystemsTemp_Handoffs` (Office)
+  `SystemsTemp_Leads`, `SystemsTemp_Estimates`, `SystemsTemp_CostCodes`, `SystemsTemp_Handoffs`,
+  `SystemsTemp_Activity` (Office)
 - Entra (public SPA / PKCE, single-tenant): Client ID `5ba3aabe-81f7-41c9-92a4-83a45d5407ab`,
   Tenant ID `70aa5330-416f-48cb-a64f-1a89f0196577`
 - Graph scopes: `User.Read`, `Sites.ReadWrite.All`, plus `TeamMember.Read.All`

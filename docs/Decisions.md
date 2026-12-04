@@ -72,6 +72,10 @@ ruling 4 and keep ruling 3:
    spelled clients." Office issues it at opening and nobody types it (item 42).
 7. *Timeline's New Project only schedules a job opened in Office* (owner, 2026-12-04:
    "Picker only, now"), from the moment the Projects list has `leadId` (item 43).
+8. *A finished job goes through closeout if Office opened it, or its closeout was started by
+   hand* (owner, 2026-12-04); every earlier finished job stays closed. *Any Office user may
+   take any closeout step, for now* (owner, 2026-12-04), each step recording who and when;
+   the Project Director's and the Bookkeeper's steps are limited with the roles (item 11).
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|
@@ -666,16 +670,20 @@ needs, in one spec the owner applies part by part:
 New lists are named `SystemsTemp_…`: they demonstrate the function and are not the
 production store. No column holds money. Each app shows and writes a field only where its
 column exists.
-- *Part A, unconfirmed as of 2026-12-03:* `status`, `sector`, `accountOwner`,
+- *Part A, applied (owner, 2026-12-04):* `status`, `sector`, `accountOwner`,
   `accountOwnerId`, `note` on `ShopTimeline_Clients`; the list `SystemsTemp_Contacts`
   (item 105, v1.69.0).
-- *Part B, unconfirmed as of 2026-12-04:* the lists `SystemsTemp_Leads` (in use from
+- *Part B, applied (owner, 2026-12-04):* the lists `SystemsTemp_Leads` (in use from
   v1.70.0, item 45) and `SystemsTemp_Estimates` (in use from v1.71.0, item 44).
-- *Part C, being applied by the owner 2026-12-04, unconfirmed:* the lists
+- *Part C, applied (owner, 2026-12-04; unique values enforced on the cost codes' `Title`):* the lists
   `SystemsTemp_CostCodes` and `SystemsTemp_Handoffs`, and `leadId`, `location`, `scope`,
   `contactId`, `dateCertainty` on `ShopTimeline_Projects` (in use from v1.72.0, items 42
   and 43). A "Notes" column in the spec is SharePoint's "Multiple lines of text", plain text.
-- *Parts D and E:* closeout, documents and activity; People. Each is confirmed here when the owner creates it. The candidates below
+- *Part D, applied (owner, 2026-12-04):* `closeoutStatus`, `billingStatus`, `closeoutChecks`,
+  `closeoutBy`, `closeoutAt`, `closeoutNote`, `folderPath`, `docLinks` on `ShopTimeline_Projects`;
+  the list `SystemsTemp_Activity` (in use from v1.73.0, item 11). `closeoutStatus` also takes
+  `open`: closeout started by hand on a job from before Office.
+- *Part E:* People. Confirmed here when the owner creates it. The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 
 **Candidates this phase** (the spec is delivered with the item's batch):

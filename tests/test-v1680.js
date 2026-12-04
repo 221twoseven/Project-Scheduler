@@ -170,9 +170,9 @@ async function run(){
   ok('Financials: Budget & Actuals and Billing', heads()==='Budget & Actuals|Billing', heads());
   ok('…thirteen figures, every one locked', dl().length===13&&dl().every(x=>x.endsWith('='+LOCKED)), dl().join(' | '));
 
-  sec('R10: a tab that isn\'t built says so');
-  for(const [t,re] of [['Closeout',/^Not built yet\. Closeout is part of the v2 build\.$/],['Documents',/^Not built yet\./],['Activity',/^Not built yet\./]]){
-    tab(t);ok(t+' says it isn\'t built yet', re.test(txt(q('#tabpanel'))), txt(q('#tabpanel')));}
+  sec('R10: a tab whose columns or list aren\'t in SharePoint yet says so');
+  for(const [t,re] of [['Closeout',/^Closeout isn't set up in SharePoint yet\.$/],['Documents',/^Project documents aren't set up in SharePoint yet\.$/],['Activity',/^Activity isn't set up in SharePoint yet\.$/]]){
+    tab(t);ok(t+' says it isn\'t set up yet', re.test(txt(q('#tabpanel'))), txt(q('#tabpanel')));}
   await go('#/project/past-3');
   ok('a project from before Timeline opens the same record', txt(q('#main h1'))==='Old storefront'&&tabs().length===8);
   ok('…with its venue, team and description', dl().includes('Venue=12 Main St')&&dl().includes('Team=PM Jo Day')&&dl().includes('Description=Storefront build-out'), dl().join(' | '));

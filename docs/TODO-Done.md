@@ -7,6 +7,74 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **10. Automatic status vs closeout.** A project set to Automatic marks itself
+      **Shipped v1.73.0 (PR #268, 2026-12-04), build 6 of 12.**
+      Complete when its last install *or shipping* bar ends (v1.20.6). Under item 11,
+      "work finished" and "closed out" are different states. Keep the automatic switch to
+      Complete as the trigger that starts the closeout clock, never as something that
+      hides a job from the closeout queue. [brief §7 Closeout Response, §8.4]
+      - *v2 (owner, 2026-12-03):* built with item 11.
+      - *As built (v1.73.0):* Timeline still marks a job Complete when its last work ends;
+        that starts the closeout clock ("Work ended Nov 13 · 21 days ago") and never closes
+        the job in Office. A finished job reads Closing out until closeout closes it.
+
+- [x] **11. Closeout and billing states.** Cycle step 7, the last (Phase 9). Not planned
+      **Shipped v1.73.0 (PR #268, 2026-12-04), build 6 of 12.**
+      further until the steps before it exist. What's known so far: project status,
+      closeout status and billing status stay three separate fields.
+      - ⚠ Two Projects columns: `closeoutStatus` (`submitted` / `returned` / `ready` /
+        `hold` / empty) and `billingStatus` (`invoiced` / `exception` / empty), plus
+        `closeoutBy` / `closeoutAt` if the change log's who and when isn't enough.
+      - *The flow:* the PM submits a one-minute checklist (no budget or line items). The
+        Project Director verifies it: Returned, Ready for balance invoice, or Hold for
+        revision. The Bookkeeper marks Invoice sent or Accounting exception.
+      - *Screens:* a **Needs closeout** queue in Office, aged from the last scheduled work
+        date. Overdue items stay visible until resolved. Reminders go by email through
+        the already-approved `Mail.Send` permission. The Meeting Sheet's AMPM section
+        stays in Timeline and reads the same columns.
+      - *Open questions:* how the Bookkeeper signs in (remote, in another state — a
+        viewer with a `closeout` grant?), and whether the Project Director's verification
+        belongs to a role or a named person (the permissions decision).
+      - Moved out of the pilot 2026-09-29 (owner).
+      - *Added 2026-11-25 (item 102):* closeout happens on the project's record (item 103);
+        Office's Overview gets its queues (PM to submit, Director to verify, ready to
+        invoice, exceptions). The PM checklist's lines are confirmations, never data entry.
+        Open: whether administrative closure (costs reconciled) is a step after "invoice
+        sent" ("Material to gather"); payment received stays separate from closure either
+        way. The words in the Office wireframe ("Needs submission", "Invoiced", "Closed")
+        are reconciled with `closeoutStatus` and `billingStatus` before any column or table
+        exists.
+      - *v2 (owner, 2026-12-03):* part of v2, no longer Phase 9. Built to the wireframe's
+        Closeout tab on the columns above (item 127's spec carries them). Invoice amounts
+        are locked fields (item 126). The Meeting Sheet gains its closeout column with this
+        item (item 22). Waits on item 43, and on who verifies and how the Bookkeeper signs in
+        ("Waiting on someone").
+      - *As built (v1.73.0):* the Closeout tab of a project's record, on the project's own
+        row (`closeoutStatus`, `billingStatus`, `closeoutChecks`, `closeoutBy`, `closeoutAt`,
+        `closeoutNote`; the lists spec, Part D). The PM ticks the wireframe's four lines and
+        submits; the closeout is verified, or returned with a reason; the invoice is recorded
+        as sent, or an accounting exception holds the job with a reason until it is
+        resolved; then "Confirm reconciliation & close". Every step records who took it and
+        when, and offers Undo. The wireframe's words map as: empty or `open` = Needs
+        submission, `submitted`, `returned`, `ready`, `hold`, `ready` with `invoiced` =
+        Invoiced, `closed`. A finished job goes through closeout if Office opened it or its
+        closeout was started by hand (owner, 2026-12-04: "Start closeout" on an earlier
+        job's tab; `closeoutStatus` = `open`). The register's Closing out stage, the Overview
+        page's Needs closeout count and Project Close queue fill from it, each job aged from
+        its last work date. The invoice amount is a locked field. Also on Part D: the
+        Documents tab (folder location and links, on `folderPath` and `docLinks`) and the
+        Activity tab (`SystemsTemp_Activity`, a row per lead, estimate, opening, closeout and
+        documents step). Timeline's Meeting Sheet shows a finished job's closeout under its
+        status. Suite `tests/test-v1730.js`.
+      - *Limits left in place, 2026-12-04:* any Office user may take any step (owner,
+        2026-12-04: for now; the Project Director's and the Bookkeeper's steps are limited
+        with the roles, once named). No reminder emails. The Director's "Hold for revision"
+        is not a separate step: a hold comes from an accounting exception, as in the
+        wireframe. Unbilled scope does not block Ready (it needs the estimator's figures,
+        item 134). An Undo is logged as its own activity line; nothing is removed from the
+        log. Activity before this build was not recorded.
+      [brief §8.4–8.5, §9 "Business control"]
+
 - [x] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
       **Shipped v1.72.0 (PR #267, 2026-12-04), build 5 of 12.**
       43.
