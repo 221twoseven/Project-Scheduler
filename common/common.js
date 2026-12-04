@@ -47,6 +47,13 @@ const LIST_LEADS='SystemsTemp_Leads';
 const LIST_ESTIMATES='SystemsTemp_Estimates';
 /* Items 42, 43 (v1.72.0): the cost codes Office issues, and each opened project's handoffs. */
 const LIST_CODES='SystemsTemp_CostCodes',LIST_HANDOFFS='SystemsTemp_Handoffs';
+/* Item 11 (v1.73.0): closeout. Office writes a project's closeout and billing status; Timeline's
+   Meeting Sheet reads them. A finished job goes through closeout if Office opened it or its
+   closeout was started (owner, 2026-12-04); the rest stay closed, as before Office. */
+const LIST_ACTIVITY='SystemsTemp_Activity';
+const CLOSE_WORD={'':'Needs submission',open:'Needs submission',submitted:'Submitted',returned:'Returned',ready:'Ready',hold:'Hold',closed:'Closed'};
+const closeoutWord=p=>p.billingStatus==='invoiced'&&p.closeoutStatus==='ready'?'Invoiced':CLOSE_WORD[p.closeoutStatus||'']||'Needs submission';
+const needsCloseout=p=>!!(p.leadId||p.closeoutStatus);
 /* v1.6.0 (v2 obj 2): bug reports / feature requests. App-only, owner-created
    2026-08-31. Columns (all text): Title, kind, name, email, description (multi-line),
    appVersion, appId. Screenshots go to the site's default document library (Graph
@@ -156,7 +163,7 @@ function listUrl(l){return 'https://graph.microsoft.com/v1.0/sites/'+SITE_ID+'/l
    where they are. */
 const STORE_LISTS={
   proj:LIST_PROJECTS, task:LIST_TASKS, todo:LIST_TODOS, event:LIST_EVENTS,
-  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, lead:LIST_LEADS, estimate:LIST_ESTIMATES, code:LIST_CODES, handoff:LIST_HANDOFFS, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
+  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, lead:LIST_LEADS, estimate:LIST_ESTIMATES, code:LIST_CODES, handoff:LIST_HANDOFFS, activity:LIST_ACTIVITY, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
   feedback:LIST_FEEDBACK, employeeContacts:LIST_EC
 };
 /* Item 68: one page size for every list — gpageAll follows @odata.nextLink, so this is a
@@ -384,7 +391,7 @@ function statusOf(p,ts,t){
 const STATUS_LBL={'forecast':'Forecast','estimating':'Estimating','in-design':'Design','in-fabrication':'Fabrication','on-hold':'On Hold','complete':'Complete'};
 /* Retired statuses -> where they land. Applied once on load, in migrate(). */
 const STATUS_MIGRATE={'approved':'in-fabrication','in-production':'in-fabrication','installing':'in-fabrication','invoiced':'complete','called-off':'complete'};
-function fieldsToProj(f){return{...(f.leadId?{leadId:f.leadId}:{}), /* item 43: a job Office opened; absent on every other project, so their shape is unchanged */id:f.appId,name:f.Title||'',client:f.client||'',jobCode:f.jobCode||'',deadline:isoDay(f.deadline),status:f.status||'auto',projectManager:f.projectManager||'',drafter:f.drafter||'',leadFab:f.leadFab||'',fabricators:f.fabricators||'',activeDepartments:safeArr(f.activeDepartments),sortIndex:f.sortIndex==null?null:Number(f.sortIndex),createdAt:isoDay(f.createdAt),
+function fieldsToProj(f){return{...(f.leadId?{leadId:f.leadId}:{}),...(f.closeoutStatus?{closeoutStatus:String(f.closeoutStatus).trim().toLowerCase()}:{}),...(f.billingStatus?{billingStatus:String(f.billingStatus).trim().toLowerCase()}:{}), /* item 11: present only once closeout has touched the project */ /* item 43: a job Office opened; absent on every other project, so their shape is unchanged */id:f.appId,name:f.Title||'',client:f.client||'',jobCode:f.jobCode||'',deadline:isoDay(f.deadline),status:f.status||'auto',projectManager:f.projectManager||'',drafter:f.drafter||'',leadFab:f.leadFab||'',fabricators:f.fabricators||'',activeDepartments:safeArr(f.activeDepartments),sortIndex:f.sortIndex==null?null:Number(f.sortIndex),createdAt:isoDay(f.createdAt),
   ...(f.confirmedAt?{confirmedAt:String(f.confirmedAt),confirmedBy:String(f.confirmedBy||'')}:{})};} /* v1.48.0 (item 6): "Schedule still accurate", read only when set; projToFields never writes it — only ppConfirmSchedule does */
 function fieldsToTask(f){const a=(isEndDept(f.department)&&typeof f.assignee==='string'&&f.assignee.trim().startsWith('['))?safeArr(f.assignee):(f.assignee||'');return{id:f.appId,projectId:f.projectId,department:f.department,assignee:a,startDate:isoDay(f.startDate),endDate:isoDay(f.endDate),estimatedDays:Number(f.estimatedDays)||1,ticketNodes:safeArr(f.ticketNodes),notes:f.notes||'',pinned:!!f.pinned,label:f.label||'',...(f.range?{range:true}:{})};} /* v1.32.0 (#16): tristate on the read side too — a loaded non-range row keeps its pre-v1.32.0 shape, so stripStamps() still matches a row created in this session and the poll never wipes the undo stack over it */
 function flagTruthy(v){return v===true||v===1||/^(1|yes|true)$/i.test(String(v||''));}

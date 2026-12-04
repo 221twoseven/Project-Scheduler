@@ -161,7 +161,7 @@ One row per project per outside system. `Title` = the system (`QuickBooks`, `Tim
 
 | Column | Type | Holds |
 |---|---|---|
-| `closeoutStatus` | Text | `submitted`, `returned`, `ready`, `hold` or `closed`. Empty = not started |
+| `closeoutStatus` | Text | `open` (started by hand on an earlier job), `submitted`, `returned`, `ready`, `hold` or `closed`. Empty = not started |
 | `billingStatus` | Text | `invoiced` or `exception`. Empty = nothing recorded |
 | `closeoutChecks` | Text | Which of the PM's checklist lines are ticked |
 | `closeoutBy` | Text | Who took the last closeout step |

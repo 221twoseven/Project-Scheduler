@@ -959,6 +959,9 @@ Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>
 checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
 filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 
+Also in `office/`, v1.73.0 (item 11): a button whose step isn't available yet is `disabled`,
+drawn at 45% opacity with the not-allowed cursor (`.btn:disabled`).
+
 Also in `office/`, v1.72.0 (items 42, 43), the opening checklist: a row per line (`.oline`:
 flex, 10px gap, 10px above and below, a `--ts-line` rule under it) holding a "Done" / "To do"
 chip or a 16px checkbox in `--ts-action`, the line's text, and what it still needs in 12px

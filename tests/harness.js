@@ -147,6 +147,11 @@ function makeFetch(data,opts){
     if(opts.openingLists&&u.includes(listNames.projects)&&init&&init.method==='POST'){
       if(opts.projectFails){opts.projectFails=false;return fail(500);}
       const id=String(900+calls.length);data.projects.push({...JSON.parse(init.body).fields,__id:id});return ok({id});}
+    /* item 11: the activity log (opts.activityList) */
+    if(u.includes('SystemsTemp_Activity')){
+      if(!opts.activityList)return fail(404);
+      return init&&init.method==='POST'?ok({id:String(950+calls.length)}):ok({value:(data.activity||[]).map(toItem)});
+    }
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){
       if(!opts.pastList)return fail(404);
