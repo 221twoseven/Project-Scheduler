@@ -976,7 +976,11 @@ underline, the selected one in the link colour over the action colour); and the 
 buttons (`.toast .undo`: no background, a 1px white border at 42%, white 11px bold text;
 `.toast .toast-x`: a 24px dismiss). Each product lays out its own `.shell` around the rail.
 In `people/`: an archived person's mark (`.cd-arch`: 11px muted on the soft background, a
-1px line, 4px radius).
+1px line, 4px radius). From v1.77.0 the directory is the wireframe's layout: the table across
+the page, at most 46% of the window's height and scrolling inside itself, with the record
+under it. The Overview tab is two columns with a 32px gap (`.cdd-two`, one column at 900px
+and under), each part under a 13px semibold `h4`; skills are chips (`.cdd-chips`: 11px muted,
+a 1px line, 4px radius); the profile note sits behind a 2px line on its left (`.cdd-note`).
 
 Also in `office/`, v1.75.0 (items 134, 135), the estimator (`.est`): figures are typed into the
 tables themselves, so a field there is 30px high (not the form's 36px) with the control

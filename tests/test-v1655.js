@@ -73,9 +73,9 @@ async function run(){
   {const P=people();await wait(1500);const {q,qa,txt,click}=kit(P);
     const names=()=>qa('#cd-rows .cd-row').map(r=>txt(r.querySelector('b'))).join('|');
     const btn=k=>q('.cd-sort[data-k="'+k+'"]');
-    ok('R7 every column but Perms is a sort button', qa('.cd-sort').map(b=>b.dataset.k).join()==='name,role,phone,ext,email,driver,status,sched');
+    ok('R7 every column but Perms is a sort button', qa('.cd-sort').map(b=>b.dataset.k).join()==='name,role,phone,ext,email,driver,status,sched,dept,engagement'); /* v1.77.0: two more */
     ok('R7 Name A to Z by default, marked', names()==='Alex Reyes|Pat Doe|Robin Fox|Sam'&&btn('name').dataset.dir==='up');
-    ok('R9 the headings read as before', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule');
+    ok('R9 the headings read as before', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule|Department|Engagement');
     ok('R9 the sorted button says so', btn('name').getAttribute('aria-label')==='Sort by Name, sorted A to Z'&&btn('phone').getAttribute('aria-label')==='Sort by Phone');
     click(btn('phone'));
     ok('R8 Phone, A to Z, blanks last', names()==='Pat Doe|Robin Fox|Sam|Alex Reyes'&&btn('phone').dataset.dir==='up'&&btn('name').dataset.dir==='', names());
