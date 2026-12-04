@@ -32,6 +32,15 @@
 /* v1.26.2 (tracker #23): the toast's body lets a drag or resize start on whatever is
    under it; only its controls take the pointer. */
 .toast .undo,.toast .toast-x,.toast details{pointer-events:auto}
+/* v1.76.0: moved here from Timeline. Office and People showed the browser's own white button on the dark toast. */
+.toast .undo{background:none;border:1px solid rgba(255,255,255,.42);border-radius:5px;
+  color:#fff;font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;margin-left:11px;
+  cursor:pointer}
+.toast .undo:hover{background:rgba(255,255,255,.16)}
+/* v1.26.2 (#23): a dismiss button; 24px hit target inside the toast's own height (§9) */
+.toast .toast-x{background:none;border:none;color:rgba(255,255,255,.65);font-family:inherit;font-size:16px;
+  line-height:1;width:24px;height:24px;margin:-6px -10px -6px 6px;border-radius:6px;cursor:pointer;vertical-align:middle}
+.toast .toast-x:hover{color:#fff;background:rgba(255,255,255,.16)}
 .toast-n{display:inline-block;margin-left:8px;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.18);font-size:11px;font-weight:700}
 #toast-more{font-size:11px;font-weight:600;color:rgba(255,255,255,.75);background:#101A29;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 9px}
 .toast.err{border-color:rgba(255,110,110,.5);color:#FFC9C9}
@@ -78,3 +87,14 @@ a.ts-apps-item:hover{background:var(--ts-selected)}
   /* item 115: a phone fits the header: no version, a smaller wordmark, a short sync pill (its title has the rest) */
   #tb-rev{display:none}.ts-brand{font-size:11px;letter-spacing:.14em;white-space:nowrap;padding-right:8px}
   #sync-pill{max-width:84px;overflow:hidden;text-overflow:ellipsis;padding:0 6px;display:inline-block;line-height:22px}}
+/* v1.76.0: a product's rail and a record's tabs, moved here from Office so People draws the same ones.
+   Each product lays out its own .shell around the rail. */
+.rail{background:var(--ts-sidebar);border-right:1px solid var(--ts-line);padding:20px 10px;position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail a{display:flex;align-items:center;gap:9px;min-height:36px;padding:10px;border-radius:6px;font-size:12px;color:var(--ts-muted);text-decoration:none}
+.rail a:hover,.rail a[aria-current="page"]{background:var(--ts-selected);color:var(--ts-link)}
+.rail a[aria-current="page"]{font-weight:600}
+.rail svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:20px;flex-wrap:wrap;padding:0 20px;border-bottom:1px solid var(--ts-line)}
+.tabs button{min-height:40px;padding:10px 0;background:none;border:0;border-bottom:2px solid transparent;font-size:12px;color:var(--ts-muted);cursor:pointer}
+.tabs button:hover{color:var(--ts-link)}
+.tabs button[aria-selected="true"]{color:var(--ts-link);border-bottom-color:var(--ts-action);font-weight:600}

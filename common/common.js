@@ -414,6 +414,8 @@ function staffMe(people){
    Once any row carries a value, only truthy rows are admins; everyone else (unmatched
    sign-ins included) is a viewer. UI gating is workflow protection, NOT security — every
    signed-in token still carries Sites.ReadWrite.All. */
+/* item 129: an archived person stays on the staff list and keeps their history, and leaves every picker */
+function staffArchived(p){return String((p&&p.status)||'').trim().toLowerCase()==='archived';}
 function rosterAdmin(people){
   if(!people.length||people.every(p=>p.admin==null))return true;
   const p=staffMe(people);

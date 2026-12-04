@@ -969,6 +969,15 @@ muted at 80px, then the locked value); and a long table inside a panel (`.scroll
 most, scrolling inside its `.tablewrap`, focusable and named; a `.reg` table inside a panel's
 `.pad` drops the register's 760px minimum width).
 
+Shared from v1.76.0 (`common/common.css`, moved out of Office and Timeline): a product's rail
+(`.rail` and its links: 12px muted, 36px high, the current page on the selected background
+in the link colour, semibold); a record's tabs (`.tabs`: 12px muted buttons with a 2px
+underline, the selected one in the link colour over the action colour); and the toast's two
+buttons (`.toast .undo`: no background, a 1px white border at 42%, white 11px bold text;
+`.toast .toast-x`: a 24px dismiss). Each product lays out its own `.shell` around the rail.
+In `people/`: an archived person's mark (`.cd-arch`: 11px muted on the soft background, a
+1px line, 4px radius).
+
 Also in `office/`, v1.75.0 (items 134, 135), the estimator (`.est`): figures are typed into the
 tables themselves, so a field there is 30px high (not the form's 36px) with the control
 border and a 6px radius; a number field is right-aligned and at most 88px wide (`input.n`);

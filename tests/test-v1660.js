@@ -46,6 +46,7 @@ async function run(){
   sec('Item 113: a person\'s projects');
   {const W=bootPeople({data:{staff,projects,tasks,todos:[]},url:'https://example.github.io/Project-Scheduler/people/#/person/s2'}).window;
     await wait(1500);const {q,qa,txt}=kit(W);
+    q('#cd-detail [data-tab="Assignments"]').click(); /* v1.76.0: the list is under the record's Assignments tab */
     const li=qa('#cd-detail .cdd-projs li');
     ok('R1 lists the unfinished projects Pat is on, A–Z, with their codes', li.map(txt).join('|')==='Case JobALD-031|Window JobALD-026', li.map(txt).join('|'));
     ok('R1 each links to the project in Timeline', li.map(l=>l.querySelector('a').getAttribute('href')).join()==='../timeline/#/project/p2,../timeline/#/project/p1');

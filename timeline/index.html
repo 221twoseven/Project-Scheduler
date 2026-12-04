@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.75.0">
+<link rel="stylesheet" href="../common/common.css?v=1.76.0">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -1144,15 +1144,7 @@ body.vivid .npv-web{display:none} /* v1.0.2: obj 13 */
   color:var(--acc);background:#fff;border:1px solid #BFD6F2;border-radius:4px;padding:1px 5px;
   white-space:nowrap;opacity:.95}
 
-/* --- undo toast --- */
-.toast .undo{background:none;border:1px solid rgba(255,255,255,.42);border-radius:5px;
-  color:#fff;font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;margin-left:11px;
-  cursor:pointer}
-.toast .undo:hover{background:rgba(255,255,255,.16)}
-/* v1.26.2 (#23): a dismiss button; 24px hit target inside the toast's own height (§9) */
-.toast .toast-x{background:none;border:none;color:rgba(255,255,255,.65);font-family:inherit;font-size:16px;
-  line-height:1;width:24px;height:24px;margin:-6px -10px -6px 6px;border-radius:6px;cursor:pointer;vertical-align:middle}
-.toast .toast-x:hover{color:#fff;background:rgba(255,255,255,.16)}
+/* the toast's Undo and dismiss buttons are drawn by common.css (v1.76.0) */
 
 /* --- keyboard shortcuts (v1.6.1: a Help popover like the Legend — the modal sheet
    and its scrim retired; the .ks-g grid moved into #kbd-menu) --- */
@@ -1823,10 +1815,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.75.0"></script>
+<script src="../common/common.js?v=1.76.0"></script>
 <script>
 'use strict';
-const APP_VER='1.75.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.76.0'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -1951,7 +1943,7 @@ let STAFF_OK=false;           /* true once the ShopTimeline_Staff list loads */
 const ROSTER_DEPTS=[['pm','projectManagers'],['td','drafters'],['fab','leadFabs']];
 function rebuildStaff(){
   STAFF={};
-  for(const[did,key]of ROSTER_DEPTS)STAFF[key]=PEOPLE.filter(p=>(p.depts||[]).includes(did)).map(p=>p.name);
+  for(const[did,key]of ROSTER_DEPTS)STAFF[key]=rosterLive().filter(p=>(p.depts||[]).includes(did)).map(p=>p.name);
 }
 function personByName(n){return PEOPLE.find(p=>p.name===n);}
 /* Item 28 (b), v1.55.0: names compare as stored. canonName (v1.6.5) used to resolve legacy
@@ -4710,7 +4702,7 @@ function openProjModal(projId){
 /* ===================== TASK MODAL ===================== */
 function buildCrewList(checked,pool){
   const box=document.getElementById('tm-crew');box.innerHTML='';
-  const names=[...new Set([...((pool&&pool.length)?pool:PEOPLE.map(p=>p.name)),...checked])].sort((a,b)=>dispName(a).localeCompare(dispName(b)));
+  const names=[...new Set([...((pool&&pool.length)?pool:rosterLive().map(p=>p.name)),...checked])].sort((a,b)=>dispName(a).localeCompare(dispName(b)));
   if(!names.length){box.innerHTML='<div class="tn-empty">No staff yet — add them in People.</div>';return;}
   for(const n of names){
     const l=document.createElement('label');
@@ -4917,7 +4909,7 @@ document.getElementById('tm-del').addEventListener('click',()=>{
 /* People tagged with a phase's department (person depts are the coarse pdCanon ids).
    Empty when nobody carries the tag — callers fall back to their old, wider pool. */
 function deptPeople(deptId){const id=pdCanon(deptId);
-  return PEOPLE.filter(p=>(p.depts||[]).map(pdCanon).includes(id)).map(p=>p.name)
+  return rosterLive().filter(p=>(p.depts||[]).map(pdCanon).includes(id)).map(p=>p.name)
     .sort((a,b)=>a.localeCompare(b));}
 document.getElementById('mi-changelog').addEventListener('click',()=>{closeMenus();location.hash='#/changelog';});
 document.getElementById('mi-appset').addEventListener('click',()=>{closeMenus();location.hash='#/settings';});
@@ -8667,7 +8659,9 @@ function msHostOptions(p,sel,host){
         +'&nbsp;&nbsp;└ '+esc(phaseLabel(t))+'</option>').join(''):'');
   }).join('');
 }
-function allPeople(){return PEOPLE.map(p=>p.name).sort((a,b)=>a.localeCompare(b));}
+/* item 129 (v1.76.0): the people a picker offers. Someone archived in People keeps their name on the work they did and is offered nowhere new. */
+function rosterLive(){return PEOPLE.filter(p=>!staffArchived(p));}
+function allPeople(){return rosterLive().map(p=>p.name).sort((a,b)=>a.localeCompare(b));}
 
 /* (renderDraftLines / renderSideList / ppSideRow / activeDeptOptions removed in the
    3.5 convergence pass — they painted #pp-lines / #npv-side, panels that left the
@@ -10288,7 +10282,7 @@ function buildPersonMenu(){
   mk('Everyone',null);
   const me=meName();
   if(me)mk(dispName(me)+' (me)',me);
-  const names=[...new Set(PEOPLE.map(p=>p.name))].filter(n=>n!==me).sort((a,b)=>a.localeCompare(b));
+  const names=[...new Set(rosterLive().map(p=>p.name))].filter(n=>n!==me).sort((a,b)=>a.localeCompare(b));
   for(const n of names)mk(dispName(n),n);
   if(!names.length){const d=document.createElement('div');d.className='sm-item';d.textContent='No people yet — add them in People';m.appendChild(d);}
 }
@@ -10602,7 +10596,7 @@ function buildDashMenu(){
   const m=document.getElementById('dash-menu');m.innerHTML='';
   const note=document.createElement('div');note.className='sm-note';
   note.textContent='Who are you? Remembered on this device.';m.appendChild(note);
-  const names=[...new Set(PEOPLE.map(p=>p.name))].sort((a,b)=>a.localeCompare(b));
+  const names=[...new Set(rosterLive().map(p=>p.name))].sort((a,b)=>a.localeCompare(b));
   for(const n of names){
     const it=document.createElement('div');it.className='sm-item';it.textContent=dispName(n);
     it.addEventListener('click',()=>{try{localStorage.setItem(ME_KEY,n);}catch(e){}closeMenus();enterDash(n);});
@@ -11229,6 +11223,9 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.76.0",d:"Dec 4, 2026",n:["People: a person's record has tabs. Overview is their profile; Assignments lists their current projects, from Timeline; Administration shows their employment status, with the private HR details locked; Activity is there for the history to come. People also has the side rail the other apps have.",
+   "People: Archive replaces Remove. An archived person leaves the pickers in Timeline and Office and keeps their name on the work they did. Choose Archived in the department filter to see them; Restore brings them back, and only an archived person can be removed for good.",
+   "Office and People: the Undo button on a \"saved\" message is readable again. It was showing as a white box."]},
  {v:"v1.75.0",d:"Dec 4, 2026",n:["Office: an estimate on the sample client prices itself. Add locations and items, enter labor, materials and install lines, and the cost, the invoiced total and each location's tax work out as you type, with the estimating tool's arithmetic.",
    "Office: every markup, the rounding step, the global markup and discount, and each line's rate, method and markup can be changed on the estimate itself. A new revision starts from the figures of the one before it.",
    "Office: a client can be given the status Sample. Only a sample client's estimates take dollar figures, and those are made up; every other client's stay locked.",

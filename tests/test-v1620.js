@@ -74,7 +74,7 @@ async function run(){
   ok('the heading and its line, unchanged', txt(q('#cd-head h1'))==='People'&&txt(q('.cd-sub'))==='The company roster — roles, departments and availability');
   ok('the count: "4 people · SharePoint"', txt(q('.cd-src'))==='4 people · SharePoint', txt(q('.cd-src')));
   ok('no breadcrumb or × (the header replaces them)', !q('#cd-back')&&!q('#cd-x'));
-  ok('no left rail while the directory is the only section', !q('nav.sidebar,.rail'));
+  ok('the rail (v1.76.0) lists the one page there is, marked as the current one', qa('#rail a').map(txt).join('|')==='Directory'&&q('#rail a').getAttribute('aria-current')==='page');
   ok('the sign-in-expired box, in the owner\'s words', app.includes('People paused while you were away. Sign in to pick up where you left off. Anything you changed is still on screen and saves once you\'re back.'));
 
   sec('R2: the directory');
@@ -100,9 +100,12 @@ async function run(){
   const det=()=>txt(q('#cd-detail'));
   ok('the fields read first: work email, phone, extension, driver, departments', /Work email\s*pat@example\.com/.test(det())&&/Office Extension\s*214/.test(det())&&/Driver\s*Yes/.test(det())&&/Departments\s*Main Shop Fab/.test(det()), det());
   ok('time off, with its private note for an admin', /Dec 1 – Dec 3/.test(det())&&/family visit/.test(det()));
-  ok('"On the schedule" counts Timeline\'s phases', /On the schedule\s*On 3 phases across 1 project/.test(det()), det());
+  q('#cd-detail [data-tab="Assignments"]').click();
+  ok('the Assignments tab (v1.76.0) counts Timeline\'s phases', /Project Assignments\s*From Timeline\s*On 3 phases across 1 project/.test(det()), det());
+  q('#cd-detail [data-tab="Overview"]').click();
   click(rows().find(r=>/Alex/.test(txt(r))));
-  ok('a phase with no crew follows the project\'s role (Project lead on Case Job)', /On 1 phase across 1 project/.test(det()), det());
+  ok('a phase with no crew follows the project\'s role (Project lead on Case Job)', (q('#cd-detail [data-tab="Assignments"]').click(),/On 1 phase across 1 project/.test(det())), det());
+  q('#cd-detail [data-tab="Overview"]').click();
 
   sec('R4: editing');
   let asked='';W.confirm=m=>{asked=m;return true;};
@@ -151,7 +154,8 @@ async function run(){
   const td=at(/ShopTimeline_Tasks2/);
   ok('the to-do: its assignees only (that list has no refs column, so none is sent)', td.length===1&&JSON.stringify(td[0].body)==='{"assignees":"[\\"Pat Doe\\",\\"Sam\\"]"}', JSON.stringify(td.map(c=>c.body)));
   ok('nothing is created or deleted outside Staff', mc.filter(c=>!/ShopTimeline_Staff/.test(c.url)).every(c=>c.method==='PATCH'));
-  ok('the toast says so, and the record\'s phase count follows at once (the free-text label isn\'t a person)', /Merged "Pat D\." into "Pat Doe" — 5 assignment fields rewritten\./.test(txt(q('#toasts')))&&/On 2 phases across 1 project/.test(det()), det());
+  ok('the toast says so, and the record\'s phase count follows at once (the free-text label isn\'t a person)', /Merged "Pat D\." into "Pat Doe" — 5 assignment fields rewritten\./.test(txt(q('#toasts')))&&(q('#cd-detail [data-tab="Assignments"]').click(),/On 2 phases across 1 project/.test(det())), det());
+  q('#cd-detail [data-tab="Overview"]').click();
 
   sec('R5b: a failed roster save holds the renames');
   const F=start({staff,projects,tasks,todos});await wait(1500);
@@ -174,7 +178,8 @@ async function run(){
   const u0=U.fetch;U.fetch=(url,i)=>/ShopTimeline_Tasks\//.test(String(url))&&!(i&&i.method)?Promise.resolve({ok:false,status:403,json:async()=>({}),text:async()=>'denied'}):u0(url,i);
   await wait(1500);
   U.eval("CD_SEL='s3';cdPaintDetail()");
-  ok('the record says so, never "No phases assigned"', /On the schedule\s*Couldn't read the projects from SharePoint\./.test(U.document.getElementById('cd-detail').textContent), U.document.getElementById('cd-detail').textContent);
+  U.document.querySelector('#cd-detail [data-tab="Assignments"]').click();
+  ok('the record says so, never "No current assignments"', /Couldn't read the projects from SharePoint\./.test(U.document.getElementById('cd-detail').textContent)&&!/No current assignments/.test(U.document.getElementById('cd-detail').textContent), U.document.getElementById('cd-detail').textContent);
   let uq='';U.confirm=m=>{uq=m;return false;};U.eval("CD_EDIT=JSON.parse(JSON.stringify(PEOPLE.find(p=>p.id==='s3')));cdRemovePerson()");
   ok('…and Remove says the phases weren\'t counted', /^Couldn't read the projects, so Pat D\.'s phases weren't counted\./.test(uq), uq);
 
