@@ -35,7 +35,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 1 | A locked field, drawn one way; Office's rail, Projects register and project record | 126, 103 | [v1.68.0](2026-12-03-office-register-and-record.md) |
 | 2 | Client details and contacts; the temporary lists' spec | 105, 127 | [v1.69.0](2026-12-03-office-client-details-and-contacts.md) · [the spec](specs/2026-12-03-systems-temporary-lists.md) |
 | 3 | A job lead, and Office's Overview page | 45 | [v1.70.0](2026-12-03-office-leads-and-overview.md) |
-| 4 | The estimate record | 44 | |
+| 4 | The estimate record | 44 | [v1.71.0](2026-12-04-office-estimate-record.md) |
 | 5 | Cost codes; opening the project in Office; Timeline's "schedule this job" | 42, 43 | |
 | 6 | Closeout, with the Meeting Sheet's closeout column | 11, 10 | |
 | 7 | Financials, Reports and Administration, dollars locked | 104, 128 | |

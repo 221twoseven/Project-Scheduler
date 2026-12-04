@@ -88,7 +88,7 @@ async function run(){
   ok('no project is listed twice', new Set(names()).size===6);
   ok('a project whose client isn\'t on the list is still there, under the name it carries',
     txt(qa('#regtable tbody tr').find(r=>/Walk-in job/.test(txt(r))).querySelector('.mut'))==='Nobody Inc');
-  ok('the columns are the wireframe\'s', qa('#regtable th').map(txt).join('|')==='Project / client|Cost code|Lifecycle|PM|Delivery / finish|Next action|Value', qa('#regtable th').map(txt).join('|'));
+  ok('the columns are the wireframe\'s', qa('#regtable th').map(txt).join('|')==='Project / client|Cost code / estimate|Lifecycle|PM|Delivery / finish|Next action|Value', qa('#regtable th').map(txt).join('|'));
 
   sec('R4: the stage is worked out');
   const stageOf=n=>txt(qa('#regtable tbody tr').find(r=>txt(r.querySelector('.nm'))===n).querySelector('.chip'));
@@ -171,7 +171,7 @@ async function run(){
   ok('…thirteen figures, every one locked', dl().length===13&&dl().every(x=>x.endsWith('='+LOCKED)), dl().join(' | '));
 
   sec('R10: a tab that isn\'t built says so');
-  for(const [t,re] of [['Estimate',/^Not built yet\. The estimate record is part of the v2 build\.$/],['Project open',/^Not built yet\. Opening a project in Office, with its cost code, is part of the v2 build\.$/],
+  for(const [t,re] of [['Project open',/^Not built yet\. Opening a project in Office, with its cost code, is part of the v2 build\.$/],
     ['Closeout',/^Not built yet\. Closeout is part of the v2 build\.$/],['Documents',/^Not built yet\./],['Activity',/^Not built yet\./]]){
     tab(t);ok(t+' says it isn\'t built yet', re.test(txt(q('#tabpanel'))), txt(q('#tabpanel')));}
   await go('#/project/past-3');

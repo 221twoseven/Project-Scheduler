@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.70.0">
+<link rel="stylesheet" href="../common/common.css?v=1.71.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -102,7 +102,7 @@ h1{font-size:22px;line-height:1.25;font-weight:600}
 .hist a{color:var(--ts-link);text-decoration:none}
 .hist .code,.hist .dates{font-family:var(--mono);font-size:12px;white-space:nowrap}
 .field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+.field>span{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
 .field input{width:100%;height:36px;padding:0 10px;border:1px solid var(--ts-control-line);border-radius:6px}
 .field textarea{width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--ts-control-line);border-radius:6px;font:inherit;resize:vertical}
 .hist .link{padding:0;text-align:left;font:inherit}
@@ -233,9 +233,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.70.0"></script>
+<script src="../common/common.js?v=1.71.0"></script>
 <script>
-const APP_VER='1.70.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.71.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -254,6 +254,7 @@ let CCOLS=new Set(),CONTACTS=[],CONTACTS_OK=false,CSTATUS='all';
 /* Item 45 (v1.70.0): job leads (a temporary list; missing = no "+ New lead"), and each lead's
    list item ID by its own ID, which a save needs and a new lead gets when its save lands. */
 let LEADS=[],LEADS_OK=false;const LEAD_SP=new Map();
+let ESTS=[],ESTS_OK=false;const EST_SP=new Map(); /* item 44: estimates, one row per revision */
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -341,8 +342,20 @@ const readLeads=async()=>(await store.list('lead')).filter(it=>it.fields.appId).
     location:f.location||'',scope:f.scope||'',outcome:Object.hasOwn(OUTCOME,o)?o:'',follow:f.followUp||'',followId:f.followUpId||'',projectId:f.projectId||''};});
 /* No field here is a dollar figure: those wait for the Systems database. */
 const leadToFields=l=>({Title:l.name,appId:l.id,clientId:Number(l.clientId)||null,contactId:Number(l.contactId)||null,pm:l.pm,pmId:l.pmId,
-  targetDate:l.day?l.day+'T12:00:00Z':null,location:l.location,scope:l.scope,outcome:l.outcome||'open',followUp:l.follow,followUpId:l.followId,projectId:l.projectId});
+  targetDate:spDay(l.day),location:l.location,scope:l.scope,outcome:l.outcome||'open',followUp:l.follow,followUpId:l.followId,projectId:l.projectId});
 async function loadLeads(){const l=await readTemp(readLeads,'the leads');LEADS_OK=!!l;if(l)LEADS=l;}
+/* Item 44: an estimate, one row per revision, on a lead. No price and no cost: those are locked fields. */
+const EST_STATE={draft:'Draft',sent:'Sent',approved:'Approved',superseded:'Superseded'};
+const readEsts=async()=>(await store.list('estimate')).filter(it=>it.fields.appId).map(it=>{const f=it.fields,s=String(f.state||'').trim().toLowerCase();
+  EST_SP.set(f.appId,String(it.id));
+  return {id:f.appId,number:f.Title||'',leadId:f.leadId||'',rev:Number(f.revision)||1,state:Object.hasOwn(EST_STATE,s)?s:'draft',
+    sent:isoDay(f.sentDate),approved:isoDay(f.approvedDate),by:f.approvedBy||'',evidence:f.approvalEvidence||'',note:f.note||''};});
+const spDay=d=>d?d+'T12:00:00Z':null;
+const estToFields=e=>({Title:e.number,appId:e.id,leadId:e.leadId,revision:e.rev,state:e.state,sentDate:spDay(e.sent),approvedDate:spDay(e.approved),
+  approvedBy:e.by,approvalEvidence:e.evidence,note:e.note});
+async function loadEsts(){const e=await readTemp(readEsts,'the estimates');ESTS_OK=!!e;if(e)ESTS=e;}
+/* a lead's revisions, the current one first */
+const estsOf=l=>ESTS.filter(e=>e.leadId===l.id).sort((a,b)=>b.rev-a.rev);
 /* A person reads from People by ID, so a renamed person follows; the stored name is the fallback. */
 const personOf=(id,name)=>{const p=id&&PEOPLE.find(x=>x.id===id);return p?p.name:name||'';};
 /* a client's contacts, the primary one first */
@@ -370,7 +383,7 @@ async function loadPast(){try{
   const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
   PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
 async function loadAll(){
-  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),
+  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
   /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
@@ -613,13 +626,24 @@ function paintRecord(){
    active. Estimates, Ready to open and Closing out fill as leads, estimates, the opening and
    closeout are built (items 45, 44, 43, 11); each adds its own fact to stageOf(). */
 const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closing out','Closed'];
-const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue'};
+const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue','Approved':'good','Sent':'blue'}; /* and an estimate's states */
 const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeout','Documents','Activity'];
 const stageOf=x=>x.status==='forecast'?'Leads':x.status==='complete'?'Closed':'Active';
 /* Item 45: a lead's stage and next action follow its outcome. A won lead is ready to open; a lost
    or cancelled one is closed, kept with its history; a postponed one stays a lead. */
-const leadStage=l=>l.outcome==='won'?'Ready to open':l.outcome==='lost'||l.outcome==='cancelled'?'Closed':'Leads';
-const LEAD_NEXT={'':'Qualify inquiry',won:'Complete setup',postponed:'Postponed',lost:'Lost',cancelled:'Cancelled'};
+/* Item 44: with estimates kept, an approved estimate is what makes a lead ready to open, and a
+   lead with an estimate sits under Estimates. Until their list exists, a won lead is ready. */
+function leadStage(l){
+  if(l.outcome==='lost'||l.outcome==='cancelled')return 'Closed';
+  const e=estsOf(l)[0];
+  return (ESTS_OK?e&&e.state==='approved':l.outcome==='won')?'Ready to open':e?'Estimates':'Leads';
+}
+const LEAD_NEXT={postponed:'Postponed',lost:'Lost',cancelled:'Cancelled'};
+function leadNext(l){
+  const e=estsOf(l)[0];
+  return LEAD_NEXT[l.outcome]||(leadStage(l)==='Ready to open'?'Complete setup':l.outcome==='won'?'Record client approval'
+    :!e?'Qualify inquiry':e.state==='sent'?'Await client approval':'Prepare estimate');
+}
 /* under a lead's next action in a queue: who is chasing it, and what it still lacks */
 function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
   return (f?'Follow-up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
@@ -627,14 +651,14 @@ const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
 const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
 function regRows(){
-  const live=LIVE.map(x=>{const stage=stageOf(x);
-    return {key:String(x.p.id),name:x.p.name,client:x.c?x.c.name:x.p.client,cid:x.c?ckey(x.c):'',code:x.p.jobCode||'',stage,pm:pmOf(x.p),
+  const live=LIVE.map(x=>{const stage=stageOf(x),el=LEADS.find(l=>l.projectId&&l.projectId===String(x.p.id)); /* the lead it was opened from keeps its estimate */
+    return {key:String(x.p.id),name:x.p.name,client:x.c?x.c.name:x.p.client,cid:x.c?ckey(x.c):'',code:x.p.jobCode||'',el,est:(el&&estsOf(el)[0]||{}).number||'',stage,pm:pmOf(x.p),
       day:x.due||x.end||'',next:stage==='Leads'?'Qualify inquiry':stage==='Closed'?'Archived':STATUS_LBL[x.status]||x.status,x};});
   const past=PAST.map(y=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===y.clientId);
     return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y};});
   /* a lead opened as a project is that project's row from then on */
   const leads=LEADS.filter(l=>!l.projectId).map(l=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===l.clientId),pm=personOf(l.pmId,l.pm);
-    return {key:'lead-'+l.id,name:l.name,client:c?c.name:'',cid:c?ckey(c):'',code:'',stage:leadStage(l),pm:pm?disp(pm):'',day:l.day,next:LEAD_NEXT[l.outcome],l};});
+    return {key:'lead-'+l.id,name:l.name,client:c?c.name:'',cid:c?ckey(c):'',code:'',est:(estsOf(l)[0]||{}).number||'',el:l,stage:leadStage(l),pm:pm?disp(pm):'',day:l.day,next:leadNext(l),l};});
   /* in the order a job moves; within a stage the soonest first, and the closed ones newest first */
   const at=r=>STAGES.indexOf(r.stage);
   return [...live,...leads,...past].sort((a,b)=>at(a)-at(b)
@@ -643,8 +667,8 @@ function regRows(){
 }
 function regFiltered(rows){
   const q=REG.q.trim().toLowerCase();
-  return rows.filter(r=>(REG.stage==='All projects'||r.stage===REG.stage)&&(!REG.client||r.cid===REG.client)&&(!REG.pm||r.pm===REG.pm)
-    &&(!q||[r.name,r.code,r.client,r.pm].join(' ').toLowerCase().includes(q)));
+  return rows.filter(r=>(REG.stage==='All projects'||r.stage===REG.stage||(REG.stage==='pipeline'&&(r.stage==='Leads'||r.stage==='Estimates')))&& /* 'pipeline': the Overview page's count of both */(!REG.client||r.cid===REG.client)&&(!REG.pm||r.pm===REG.pm)
+    &&(!q||[r.name,r.code,r.est,r.client,r.pm].join(' ').toLowerCase().includes(q)));
 }
 const recHref=r=>'#/project/'+encodeURIComponent(r.key);
 function paintRegisterFrame(){
@@ -659,11 +683,11 @@ function paintRegisterFrame(){
     document.getElementById(id).addEventListener('change',ev=>{REG[k]=ev.target.value;paintRegister();});
 }
 /* The register's table: the Projects page and the Overview page's queues draw the same rows. */
-const regTable=(shown,none)=>'<div class="panel tablewrap"><table class="reg"><thead><tr><th scope="col">Project / client</th><th scope="col">Cost code</th>'
+const regTable=(shown,none)=>'<div class="panel tablewrap"><table class="reg"><thead><tr><th scope="col">Project / client</th><th scope="col">Cost code / estimate</th>'
     +'<th scope="col">Lifecycle</th><th scope="col">PM</th><th scope="col">Delivery / finish</th><th scope="col">Next action</th><th scope="col" class="val">Value</th></tr></thead><tbody>'
     +(shown.map(r=>'<tr><td>'+(r.key?'<a class="nm" href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>':'<b>'+esc(r.name)+'</b>')+'<div class="mut">'+esc(r.client||'—')+'</div></td>'
-      +'<td class="code">'+esc(r.code||'—')+'</td><td>'+chip(r.stage)+'</td><td>'+esc(r.pm||'—')+'</td>'
-      +'<td class="day">'+esc(r.day?niceDay(r.day):'—')+'</td><td>'+esc(r.next)+(r.l&&r.stage==='Leads'?'<div class="mut">'+esc(leadLine(r))+'</div>':'')+'</td><td class="val">'+lockedField()+'</td></tr>').join('')
+      +'<td class="code">'+esc(r.code||r.est||'—')+'</td><td>'+chip(r.stage)+'</td><td>'+esc(r.pm||'—')+'</td>'
+      +'<td class="day">'+esc(r.day?niceDay(r.day):'—')+'</td><td>'+esc(r.next)+(r.l&&(r.stage==='Leads'||r.stage==='Estimates')?'<div class="mut">'+esc(leadLine(r))+'</div>':'')+'</td><td class="val">'+lockedField()+'</td></tr>').join('')
       ||'<tr><td colspan="7" class="empty">'+none+'</td></tr>')
     +'</tbody></table></div>';
 function paintRegister(){
@@ -711,7 +735,8 @@ function tabBody(r){
       ['Production status',x?pill(x):y?'Finished before Timeline':'Not scheduled'],
       l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follow-up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
       ['Next action',esc(r.next)]])
-      +'<div class="divider"></div><a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>')
+      +'<div class="divider"></div>'+(l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
+        :'<a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>'))
     +'</div>'+panelHtml('Commercial Summary','<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map(k=>'<div><div class="k">'+k+'</div>'+lockedField()+'</div>').join('')+'</div>'
       +lockedNote('Dollar figures','Nothing is missing from this project.'),'wide');
   if(TAB==='Schedule'){
@@ -732,7 +757,7 @@ function tabBody(r){
     if(y&&y.folder)return panelHtml('Project Documents',propsHtml([['Project folder','<span class="folder"><span class="code" id="pv-path">'+esc(y.folder)+'</span><button class="btn" id="pv-copy">Copy</button></span>']]));
     return y?'<p class="mut">No project folder recorded. Add its location from the client\'s record.</p>':notBuilt('Links to a project\'s folder and documents are');
   }
-  if(TAB==='Estimate')return y?'<p class="mut">Historical record. No estimate was recorded.</p>':notBuilt('The estimate record is');
+  if(TAB==='Estimate')return y?'<p class="mut">Historical record. No estimate was recorded.</p>':estTab(r);
   if(TAB==='Project open')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':notBuilt('Opening a project in Office, with its cost code, is');
   if(TAB==='Closeout')return y?'<p class="mut">Historical record. Closeout evidence was not imported.</p>':notBuilt('Closeout is');
   return notBuilt('A project\'s activity history is');
@@ -741,8 +766,8 @@ function paintProject(){
   const r=regRows().find(z=>z.key===REC);
   if(!r){M().innerHTML='<div class="note"><h2>That project isn\'t in the register.</h2><p>'
       +(PROJ_OK?'It may have been removed, or the link is old.':'Couldn\'t read the projects from SharePoint.')+'</p><a class="btn primary" href="#/projects">Open the register</a></div>';return;}
-  M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.name)+'</span></nav>'
-    +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
+  M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.est||r.name)+'</span></nav>'
+    +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?r.est||'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
     +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)
     +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
       :r.l?'<button class="btn" id="lead-edit">Edit details</button>'
@@ -758,6 +783,7 @@ function paintProject(){
       if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
   const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
   const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
+  M().querySelectorAll('[data-est]').forEach(b=>b.addEventListener('click',()=>b.dataset.est==='create'?createEst(r.l,b):openEst(b.dataset.est,r.l)));
 }
 
 /* ===================== THE OVERVIEW PAGE AND A LEAD (item 45, v1.70.0) ===================== */
@@ -775,7 +801,7 @@ function paintOverview(){
     +'<div class="metrics">'+tile('Ready to open','Ready to open',of('Ready to open').length,'Approved, awaiting setup')
       +tile('Active projects','Active',of('Active').length,'Scheduled production work')
       +tile('Needs closeout','Closing out',of('Closing out').length,'Finished work, open obligations')
-      +tile('Leads &amp; estimates','Leads',of('Leads','Estimates').length,'Commercial pipeline')+'</div>'
+      +tile('Leads &amp; estimates','pipeline',of('Leads','Estimates').length,'Commercial pipeline')+'</div>'
     +'<div class="sechead"><h2>Needs Attention</h2><button class="link" data-stage="All projects">All projects →</button></div>'
     +regTable(of('Ready to open','Closing out','Estimates','Leads'),none('Nothing needs attention.'))
     +'<div class="sechead"><h2>Current Projects</h2><button class="link" data-stage="Active">View active projects →</button></div>'
@@ -828,17 +854,18 @@ function openLead(l){
 }
 /* Esc asks before it throws changes away, as Cancel does; however the form closes, the edit is over. */
 document.getElementById('lead-dlg').addEventListener('cancel',ev=>{if(!leaveEdit())ev.preventDefault();});
-document.getElementById('lead-dlg').addEventListener('close',()=>{if(EDIT&&EDIT.kind==='lead')EDIT=null;});
+document.getElementById('lead-dlg').addEventListener('close',()=>{if(EDIT&&(EDIT.kind==='lead'||EDIT.kind==='est'))EDIT=null;});
 /* One call per change, in the order they were made (the queue past projects and contacts use):
    it brings the lead's row in SharePoint in line with the screen, so a retry, an Undo and an
    Undo before the first save landed all send the right thing. */
-function pushLead(id){
-  const call=async()=>{const cur=LEADS.find(x=>x.id===id),sp=LEAD_SP.get(id);
-    if(cur&&!sp){const res=await store.create('lead',leadToFields(cur));if(res&&res.id)LEAD_SP.set(id,String(res.id));}
-    else if(cur)await store.update('lead',sp,leadToFields(cur));
-    else if(sp){await store.remove('lead',sp);LEAD_SP.delete(id);}};
-  call.what='lead';GEN++;paint();runPast(call);
-}
+const pushRow=(kind,rows,sp,toFields)=>id=>{
+  const call=async()=>{const cur=rows().find(x=>x.id===id),at=sp.get(id);
+    if(cur&&!at){const res=await store.create(kind,toFields(cur));if(res&&res.id)sp.set(id,String(res.id));}
+    else if(cur)await store.update(kind,at,toFields(cur));
+    else if(at){await store.remove(kind,at);sp.delete(id);}};
+  call.what=kind;GEN++;paint();runPast(call);
+};
+const pushLead=pushRow('lead',()=>LEADS,LEAD_SP,leadToFields),pushEst=pushRow('estimate',()=>ESTS,EST_SP,estToFields);
 function saveLead(){
   const r=EDIT;if(!r||r.kind!=='lead')return;
   const name=(r.name||'').trim(),err=!name?'Give the lead a project name first.':!r.clientId?'Pick the lead\'s client first.':'';
@@ -855,6 +882,79 @@ function saveLead(){
      otherwise: one entered by mistake is marked Cancelled (owner, 2026-12-03). */
   undoToast(name+' saved',()=>{if(!leaveEdit())return;
     LEADS=prev?LEADS.map(x=>x.id===row.id?prev:x):LEADS.filter(x=>x.id!==row.id);pushLead(row.id);});
+}
+
+/* ===================== THE ESTIMATE RECORD (item 44, v1.71.0) ===================== */
+/* A lead's Estimate tab: the current revision, its history, and the three steps a revision takes
+   (created as a draft, sent, approved by the client). A client's change is a new revision; the
+   one before it is kept, superseded. The approved revision is never changed. Prices and costs
+   are locked fields: no list holds a dollar figure. */
+const revName=e=>'R'+String(e.rev).padStart(2,'0');
+function estTab(r){
+  if(!ESTS_OK)return '<p class="mut">Estimates aren\'t set up in SharePoint yet.</p>';
+  if(!r.el)return '<p class="mut">No estimate on record. This project was opened in Timeline, before Office kept estimates.</p>';
+  const es=estsOf(r.el),e=es[0],open=r.l&&r.stage!=='Closed',btn=(k,t,p)=>'<button class="btn'+(p?' primary':'')+'" data-est="'+k+'">'+t+'</button>';
+  const acts=!open?'':!e?btn('create','Create estimate',1):e.state==='draft'?btn('sent','Mark as sent',1)
+    :e.state==='sent'?btn('revise','Create revision',1)+btn('approve','Record client approval'):'';
+  return '<div class="two">'+panelHtml('Estimate Record',propsHtml([['Estimate',esc(e?e.number:'Not created')],['Revision',e?revName(e):'—'],
+      e?['State',chip(EST_STATE[e.state])]:null,e&&e.sent?['Sent',esc(niceDay(e.sent))]:null,e&&e.approved?['Approved',esc(niceDay(e.approved))]:null,
+      e?['Approval recorded by',esc(e.by)]:null,e&&e.evidence?['Approval evidence','<span class="pre">'+esc(e.evidence)+'</span>']:null,
+      ['Client price',lockedField()],['Estimated cost',lockedField()],r.el.scope?['Scope','<span class="pre">'+esc(r.el.scope)+'</span>']:null])
+      +(acts?'<div class="divider"></div><div class="foot">'+acts+'</div>':''))
+    +panelHtml('Estimate Structure',lockedNote('Work packages and prices'))+'</div>'
+    +panelHtml('Revision History',es.length?'<div class="tablewrap"><table class="reg"><thead><tr><th scope="col">Revision</th><th scope="col">State</th><th scope="col">Client price</th><th scope="col">Note</th></tr></thead><tbody>'
+      +es.map((x,i)=>'<tr><td class="code">'+revName(x)+'</td><td>'+chip(EST_STATE[x.state])+'</td><td>'+lockedField()+'</td><td>'+esc(x.note||(i?'':'Current revision'))+'</td></tr>').join('')+'</tbody></table></div>'
+      :'<p class="mut">No estimate yet.</p>','wide');
+}
+/* One change to the estimates (and, on approval, to the lead): on screen at once, saved row by
+   row, with an Undo that puts back exactly the rows it touched. */
+function applyEst(msg,ests,lead){
+  const was=ests.map(n=>ESTS.find(x=>x.id===n.id)||{id:n.id,_gone:true}),wasLead=lead&&LEADS.find(x=>x.id===lead.id);
+  const put=(rows,l)=>{
+    for(const n of rows){ESTS=n._gone?ESTS.filter(x=>x.id!==n.id):ESTS.some(x=>x.id===n.id)?ESTS.map(x=>x.id===n.id?n:x):[...ESTS,n];pushEst(n.id);}
+    if(l){LEADS=LEADS.map(x=>x.id===l.id?l:x);pushLead(l.id);}
+    const b=document.querySelector('[data-est]')||document.getElementById('tabpanel');if(b)b.focus();}; /* the page was repainted */
+  put(ests,lead);undoToast(msg,()=>{if(leaveEdit())put(was,wasLead);});
+}
+/* Office issues the number, the next after the highest in use, read fresh.
+   ponytail: two people creating an estimate in the same second can still get the same number;
+   the Systems database issues it for real. */
+let EST_MAKING=false; /* one at a time: a repaint during the read puts a fresh button on the page */
+async function createEst(l,b){
+  if(EST_MAKING)return;EST_MAKING=true;b.disabled=true;
+  const all=[...ESTS,...(await readEsts().catch(()=>[]))],n=Math.max(0,...all.map(e=>+(/^EST-(\d+)$/.exec(e.number)||[])[1]||0))+1;
+  EST_MAKING=false;
+  const row={id:genId(),number:'EST-'+String(n).padStart(3,'0'),leadId:l.id,rev:1,state:'draft',sent:'',approved:'',by:'',evidence:'',note:''};
+  applyEst(row.number+' R01 created',[row]);
+}
+/* The three small forms share the lead form's dialog: a revision, sent, the client's approval. */
+function openEst(form,l){
+  const d=document.getElementById('lead-dlg'),r=EDIT={kind:'est',form,leadId:l.id,text:'',day:fmtDate(today())};
+  const [title,go]={revise:['Create estimate revision','Create revision'],sent:['Mark estimate as sent','Mark as sent'],approve:['Record client approval','Record client approval']}[form];
+  d.innerHTML='<h3 id="lead-h">'+title+'</h3><div class="formgrid">'
+    +(form==='revise'?['Client price','Estimated cost'].map(k=>'<div class="field"><span>'+k+'</span><div>'+lockedField()+'</div></div>').join('')
+        +'<label class="field full"><span>What changed in this revision</span><textarea id="es-text"></textarea></label>'
+      :'<label class="field"><span>'+(form==='sent'?'Sent on':'Approved on')+'</span><input type="date" id="es-day"></label>'
+        +(form==='approve'?'<label class="field full"><span>Approval evidence</span><textarea id="es-text"></textarea><small>An email, a signed estimate or a PO number.</small></label>':''))
+    +'</div><p class="formerr" id="ld-err" role="alert"></p>'
+    +'<div class="foot"><button class="btn" id="ld-cancel">Cancel</button><button class="btn primary" id="es-save">'+go+'</button></div>';
+  for(const [id,k] of [['es-day','day'],['es-text','text']]){const i=document.getElementById(id);if(!i)continue;
+    i.value=r[k];i.addEventListener('input',()=>{r[k]=i.value;r._dirty=true;});}
+  document.getElementById('ld-cancel').addEventListener('click',()=>{if(leaveEdit())d.close();});
+  document.getElementById('es-save').addEventListener('click',saveEst);
+  d.showModal();d.querySelector('input,textarea').focus();
+}
+function saveEst(){
+  const r=EDIT;if(!r||r.kind!=='est')return;
+  const l=LEADS.find(x=>x.id===r.leadId),e=l&&estsOf(l)[0],text=r.text.trim(),day=r.day||fmtDate(today());
+  if(!e)return;
+  if(r.form==='approve'&&!text){document.getElementById('ld-err').textContent='Say what shows the client\'s approval first.';document.getElementById('es-text').focus();return;}
+  EDIT=null;document.getElementById('lead-dlg').close();
+  if(r.form==='revise')applyEst(e.number+' '+revName({rev:e.rev+1})+' created',
+    [{...e,state:'superseded'},{id:genId(),number:e.number,leadId:l.id,rev:e.rev+1,state:'draft',sent:'',approved:'',by:'',evidence:'',note:text}]);
+  else if(r.form==='sent')applyEst(e.number+' '+revName(e)+' marked sent',[{...e,state:'sent',sent:day}]);
+  else{const me=staffMe(PEOPLE),w=store.who(); /* who recorded it is the person signed in, never typed */
+    applyEst('Client approval recorded',[{...e,state:'approved',approved:day,by:(me&&me.name)||(w&&w.name)||'',evidence:text}],{...l,outcome:'won'});}
 }
 /* Item 95: the folder is on the shop's server drive, which a web page can't open, so its
    location is copied, to paste into File Explorer. */
@@ -1028,7 +1128,7 @@ function paintEditor(el){
   const del=document.getElementById('ce-del');if(del)del.addEventListener('click',removeClient);
 }
 /* Leaving a record mid-edit asks first (Timeline's rule for its record pages). */
-const editWhat=()=>({past:'past project',contact:'contact',lead:'lead'})[EDIT.kind]||'client';
+const editWhat=()=>({past:'past project',contact:'contact',lead:'lead',est:'estimate'})[EDIT.kind]||'client';
 function leaveEdit(){
   if(!EDIT||!EDIT._dirty)return true;
   if(!confirm('Discard the changes to this '+editWhat()+'?'))return false;
@@ -1139,8 +1239,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   },POLL_MS);
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[fresh,,past,cts,lds]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null]);PROJ_OK=true;
-      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;paint();}}catch(e){}
+    try{const g=GEN,[fresh,,past,cts,lds,ests]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null,ESTS_OK?readEsts().catch(()=>null):null]);PROJ_OK=true;
+      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;if(ests)ESTS=ests;paint();}}catch(e){}
   });
 })();
 </script>

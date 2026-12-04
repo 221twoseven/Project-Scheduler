@@ -652,8 +652,8 @@ column exists.
 - *Part A, unconfirmed as of 2026-12-03:* `status`, `sector`, `accountOwner`,
   `accountOwnerId`, `note` on `ShopTimeline_Clients`; the list `SystemsTemp_Contacts`
   (item 105, v1.69.0).
-- *Part B, unconfirmed as of 2026-12-03:* the lists `SystemsTemp_Leads` (in use from
-  v1.70.0, item 45) and `SystemsTemp_Estimates` (item 44, not built yet).
+- *Part B, unconfirmed as of 2026-12-04:* the lists `SystemsTemp_Leads` (in use from
+  v1.70.0, item 45) and `SystemsTemp_Estimates` (in use from v1.71.0, item 44).
 - *Parts C to E:* cost codes and opening; closeout, documents and activity; People. Each is confirmed here when the owner creates it. The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 
