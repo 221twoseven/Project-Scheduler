@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.71.0">
+<link rel="stylesheet" href="../common/common.css?v=1.72.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -186,6 +186,11 @@ a.link{display:inline-block;text-decoration:none}
 .sechead h2{font-size:14px;font-weight:600}
 .tablewrap+.two{margin-top:24px}
 .qline{display:flex;align-items:center;gap:10px;margin-top:8px}
+/* Items 42, 43 (v1.72.0): the opening checklist */
+.oline{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--ts-line)}
+.oline .field{margin:8px 0 0;max-width:220px}
+.oline input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--ts-action)}
+progress.bar{display:block;width:100%;height:6px;margin:8px 0 4px;accent-color:var(--ts-link)}
 .qline a{color:var(--ts-link);font-weight:600;text-decoration:none}
 dialog.modal{width:560px;margin:auto;border:0;color:inherit} /* the page's reset zeroes the margin that centres a dialog */
 dialog.modal::backdrop{background:rgba(8,15,26,.5)}
@@ -233,9 +238,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.71.0"></script>
+<script src="../common/common.js?v=1.72.0"></script>
 <script>
-const APP_VER='1.71.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.72.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -255,6 +260,8 @@ let CCOLS=new Set(),CONTACTS=[],CONTACTS_OK=false,CSTATUS='all';
    list item ID by its own ID, which a save needs and a new lead gets when its save lands. */
 let LEADS=[],LEADS_OK=false;const LEAD_SP=new Map();
 let ESTS=[],ESTS_OK=false;const EST_SP=new Map(); /* item 44: estimates, one row per revision */
+/* Items 42, 43: opening a project needs the cost-code and handoff lists and Projects' leadId column */
+let HANDS=[],OPEN_OK=false,PCOLS=new Set();const HAND_SP=new Map();
 
 /* ===================== DATA ===================== */
 /* Which client a project carries: its stable ID when the project has one (item 28), else
@@ -354,6 +361,14 @@ const spDay=d=>d?d+'T12:00:00Z':null;
 const estToFields=e=>({Title:e.number,appId:e.id,leadId:e.leadId,revision:e.rev,state:e.state,sentDate:spDay(e.sent),approvedDate:spDay(e.approved),
   approvedBy:e.by,approvalEvidence:e.evidence,note:e.note});
 async function loadEsts(){const e=await readTemp(readEsts,'the estimates');ESTS_OK=!!e;if(e)ESTS=e;}
+/* Items 42, 43: the codes issued, and each opened project's handoffs (one row per outside system) */
+const readCodes=async()=>(await store.list('code')).map(it=>({code:it.fields.Title||'',projectId:it.fields.projectId||'',leadId:it.fields.leadId||''}));
+const readHands=async()=>(await store.list('handoff')).map(it=>{const f=it.fields,id=f.projectId+'|'+f.Title;HAND_SP.set(id,String(it.id));
+  return {id,system:f.Title||'',projectId:f.projectId||'',state:f.state||'pending',ext:f.externalId||'',by:f.recordedBy||'',at:f.recordedAt||'',note:f.note||''};});
+const handToFields=h=>({Title:h.system,projectId:h.projectId,state:h.state,externalId:h.ext,recordedBy:h.by,recordedAt:h.at,note:h.note});
+async function loadOpening(){
+  const [c,h,cols]=await Promise.all([readTemp(readCodes,'the cost codes'),readTemp(readHands,'the handoffs'),store.columns('proj').catch(()=>[])]);
+  PCOLS=new Set(cols.map(x=>x.name));if(h)HANDS=h;OPEN_OK=!!c&&!!h&&PCOLS.has('leadId');}
 /* a lead's revisions, the current one first */
 const estsOf=l=>ESTS.filter(e=>e.leadId===l.id).sort((a,b)=>b.rev-a.rev);
 /* A person reads from People by ID, so a renamed person follows; the stored name is the fallback. */
@@ -383,7 +398,7 @@ async function loadPast(){try{
   const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
   PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
 async function loadAll(){
-  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),
+  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||''}));
   /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
@@ -626,7 +641,7 @@ function paintRecord(){
    active. Estimates, Ready to open and Closing out fill as leads, estimates, the opening and
    closeout are built (items 45, 44, 43, 11); each adds its own fact to stageOf(). */
 const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closing out','Closed'];
-const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue','Approved':'good','Sent':'blue'}; /* and an estimate's states */
+const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue','Approved':'good','Sent':'blue','Project already opened':'good'}; /* and an estimate's states */
 const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeout','Documents','Activity'];
 const stageOf=x=>x.status==='forecast'?'Leads':x.status==='complete'?'Closed':'Active';
 /* Item 45: a lead's stage and next action follow its outcome. A won lead is ready to open; a lost
@@ -657,7 +672,8 @@ function regRows(){
   const past=PAST.map(y=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===y.clientId);
     return {key:y.spId?'past-'+y.spId:'',name:y.name, /* no ID until its first save lands: no record to open yet */client:c?c.name:'',cid:c?ckey(c):'',code:y.code,stage:'Closed',pm:'',day:y.end||y.start,next:'Archived',y};});
   /* a lead opened as a project is that project's row from then on */
-  const leads=LEADS.filter(l=>!l.projectId).map(l=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===l.clientId),pm=personOf(l.pmId,l.pm);
+  /* (one whose project has since been deleted in Timeline is a lead again, and reopens under its code) */
+  const leads=LEADS.filter(l=>!l.projectId||(PROJ_OK&&!PROJECTS.some(p=>String(p.id)===l.projectId))).map(l=>{const c=CLIENTS.find(c=>c.spId&&String(c.spId)===l.clientId),pm=personOf(l.pmId,l.pm);
     return {key:'lead-'+l.id,name:l.name,client:c?c.name:'',cid:c?ckey(c):'',code:'',est:(estsOf(l)[0]||{}).number||'',el:l,stage:leadStage(l),pm:pm?disp(pm):'',day:l.day,next:leadNext(l),l};});
   /* in the order a job moves; within a stage the soonest first, and the closed ones newest first */
   const at=r=>STAGES.indexOf(r.stage);
@@ -758,7 +774,7 @@ function tabBody(r){
     return y?'<p class="mut">No project folder recorded. Add its location from the client\'s record.</p>':notBuilt('Links to a project\'s folder and documents are');
   }
   if(TAB==='Estimate')return y?'<p class="mut">Historical record. No estimate was recorded.</p>':estTab(r);
-  if(TAB==='Project open')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':notBuilt('Opening a project in Office, with its cost code, is');
+  if(TAB==='Project open')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':openTab(r);
   if(TAB==='Closeout')return y?'<p class="mut">Historical record. Closeout evidence was not imported.</p>':notBuilt('Closeout is');
   return notBuilt('A project\'s activity history is');
 }
@@ -783,6 +799,7 @@ function paintProject(){
       if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
   const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
   const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
+  bindOpenTab(r);
   M().querySelectorAll('[data-est]').forEach(b=>b.addEventListener('click',()=>b.dataset.est==='create'?createEst(r.l,b):openEst(b.dataset.est,r.l)));
 }
 
@@ -953,8 +970,99 @@ function saveEst(){
   if(r.form==='revise')applyEst(e.number+' '+revName({rev:e.rev+1})+' created',
     [{...e,state:'superseded'},{id:genId(),number:e.number,leadId:l.id,rev:e.rev+1,state:'draft',sent:'',approved:'',by:'',evidence:'',note:text}]);
   else if(r.form==='sent')applyEst(e.number+' '+revName(e)+' marked sent',[{...e,state:'sent',sent:day}]);
-  else{const me=staffMe(PEOPLE),w=store.who(); /* who recorded it is the person signed in, never typed */
-    applyEst('Client approval recorded',[{...e,state:'approved',approved:day,by:(me&&me.name)||(w&&w.name)||'',evidence:text}],{...l,outcome:'won'});}
+  else applyEst('Client approval recorded',[{...e,state:'approved',approved:day,by:myName(),evidence:text}],{...l,outcome:'won'}); /* who recorded it is the person signed in, never typed */
+}
+
+/* ===================== OPENING A PROJECT (items 42, 43, v1.72.0) ===================== */
+/* The Project open tab. Opening issues the cost code (the client's alias and the next number,
+   never typed) and creates the project in Timeline's list, from the lead. SharePoint has no
+   transaction, so the steps run in an order a retry can finish: the code first (its row names
+   the lead and the project's ID), then the project, then the lead's link to it. The QuickBooks
+   and TimeClock+ handoffs are marked by hand afterwards; a handoff with no row is pending. */
+const OPEN_CHECKS=['Approved estimate and scope confirmed','PM and client contact assigned','Delivery window and certainty confirmed','Accounting setup reviewed','TimeClock+ handoff prepared'];
+const CERT={confirmed:'Confirmed',tentative:'Tentative',tbd:'To be decided'};
+const HAND_DONE={'QuickBooks':'Setup recorded','TimeClock+':'Handoff recorded'};
+/* what the person opening has picked and ticked for the lead on screen; saved only by opening */
+let OPENING={id:'',cert:'',acct:false,tcp:false},OPEN_BUSY=false;
+const myName=()=>{const me=staffMe(PEOPLE),w=store.who();return (me&&me.name)||(w&&w.name)||'';};
+/* per checklist line, what it still needs; an empty list is a line that's met */
+function openNeeds(l){
+  const e=estsOf(l)[0];
+  return [[!(e&&e.state==='approved')&&'an approved estimate',!l.scope&&'a scope'],
+    [!(l.pmId||l.pm)&&'a PM',CONTACTS_OK&&!l.contactId&&'a client contact'],
+    [!l.day&&'a target date',!OPENING.cert&&'the date\'s certainty'],
+    [!OPENING.acct&&'a tick'],[!OPENING.tcp&&'a tick']].map(a=>a.filter(Boolean));
+}
+function openTab(r){
+  if(!OPEN_OK)return '<p class="mut">Opening a project isn\'t set up in SharePoint yet.</p>';
+  const l=r.l,lead=r.el,x=r.x;
+  if(!lead)return '<p class="mut">This project was made in Timeline, before Office opened projects.</p>';
+  if(l&&OPENING.id!==l.id)OPENING={id:l.id,cert:'',acct:false,tcp:false};
+  const ready=l&&r.stage==='Ready to open',needs=x?OPEN_CHECKS.map(()=>[]):openNeeds(lead),done=needs.filter(n=>!n.length).length,e=estsOf(lead)[0];
+  const line=(t,i)=>{const met=!needs[i].length,tick=i>2&&!x,id='op-'+(i===3?'acct':'tcp');
+    return '<div class="oline">'+(tick?'<input type="checkbox" id="'+id+'"'+(met?' checked':'')+(ready?'':' disabled')+'>'
+        :'<span class="chip"'+(met?' data-k="good"':'')+'>'+(met?'Done':'To do')+'</span>')
+      +'<div class="grow">'+(tick?'<label for="'+id+'">'+t+'</label>':t)
+      +(!tick&&!met?'<div class="mut">Needs: '+esc(needs[i].join(', '))+'</div>':'')
+      +(i===2&&ready?'<label class="field"><span>Date certainty</span><select id="op-cert"><option value="">Pick one</option>'
+        +Object.keys(CERT).map(k=>'<option value="'+k+'"'+(OPENING.cert===k?' selected':'')+'>'+CERT[k]+'</option>').join('')+'</select></label>':'')+'</div></div>';};
+  const hand=sys=>{if(!x)return 'Pending';const h=HANDS.find(h=>h.id===x.p.id+'|'+sys&&h.state==='recorded');
+    return h?esc(HAND_DONE[sys]+(h.by?' · '+h.by:'')):'Pending <button class="btn" data-hand="'+sys+'">Mark as recorded</button>';};
+  return '<div class="two">'+panelHtml('Opening Checklist','<div class="qline"><span class="mut">Administrative readiness</span><span class="grow"></span><span class="code">'+done+'/5</span></div>'
+      +'<progress class="bar" max="5" value="'+done+'" aria-label="Administrative readiness"></progress>'+OPEN_CHECKS.map(line).join('')+'<div class="divider"></div>'
+      +(ready?'<button class="btn primary" id="op-go"'+(done<5?' disabled':'')+'>Open project</button>':chip(x?'Project already opened':'Awaiting approval')))
+    +panelHtml('Opening Record',propsHtml([['Approved estimate',esc(e&&e.state==='approved'?e.number+' '+revName(e):'—')],
+      ['Cost code','<span class="code">'+esc(r.code||'Allocated at opening')+'</span>'],['Original budget',lockedField()],
+      ['QuickBooks',hand('QuickBooks')],['TimeClock+',hand('TimeClock+')],['Timeline',x?'Available for scheduling':'Not yet available']])
+      +'<div class="divider"></div><p class="mut">Opening issues the cost code and creates the project for Timeline to schedule. The QuickBooks and TimeClock+ handoffs are recorded here by hand; Office doesn\'t contact either system.</p>')+'</div>';
+}
+function bindOpenTab(r){
+  const again=id=>{paintProject();const el=document.getElementById(id);if(el)el.focus();};
+  for(const [id,k] of [['op-cert','cert'],['op-acct','acct'],['op-tcp','tcp']]){const el=document.getElementById(id);
+    if(el)el.addEventListener('change',()=>{OPENING[k]=el.type==='checkbox'?el.checked:el.value;again(id);});}
+  const go=document.getElementById('op-go');if(go)go.addEventListener('click',()=>openProject(r.l));
+  M().querySelectorAll('[data-hand]').forEach(b=>b.addEventListener('click',()=>markHand(r.x.p.id,b.dataset.hand)));
+}
+async function openProject(l){
+  if(OPEN_BUSY)return;
+  const c=CLIENTS.find(c=>String(c.spId)===l.clientId),alias=((c&&c.alias)||'').trim().toUpperCase();
+  if(!alias){toast('Give the client an alias first: the cost code starts with it.','err');return;}
+  /* the number after the alias in a code this client already has ("ALD042", "ALD-042"), else 0 */
+  const numOf=s=>{s=String(s||'').trim().toUpperCase();if(!s.startsWith(alias))return 0;const t=s.slice(alias.length).replace('-','');return /^[0-9]+$/.test(t)?+t:0;};
+  let mine=null;OPEN_BUSY=true;SAVING++;setSync('busy');
+  try{
+    await PAST_CHAIN;if(!LEAD_SP.get(l.id))throw new Error('the lead isn\'t saved yet'); /* its own save comes first */
+    let codes=await readCodes();mine=codes.find(k=>k.leadId===l.id); /* a code held from an opening that stopped halfway is used again */
+    for(let tries=0;!mine;tries++){
+      const seq=Math.max(0,...codes.map(k=>numOf(k.code)),...PROJECTS.map(p=>numOf(p.jobCode)),...PAST.map(y=>numOf(y.code)))+1,code=alias+String(seq).padStart(3,'0'),pid=genId();
+      try{await store.create('code',{Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()});
+        mine={code,projectId:pid};}
+      catch(e){ /* the list refuses a code twice: if someone was issued this one a moment ago, take the next */
+        codes=await readCodes();
+        if(tries>4||!codes.some(k=>k.code===code))throw e;
+        mine=codes.find(k=>k.leadId===l.id);}
+    }
+    await loadProjects();
+    if(!PROJECTS.some(p=>String(p.id)===mine.projectId)){
+      const f={Title:l.name,client:c.name,jobCode:mine.code,deadline:l.day||null,status:'auto',projectManager:personOf(l.pmId,l.pm),activeDepartments:'[]',
+        appId:mine.projectId,createdAt:fmtDate(today()),leadId:l.id};
+      for(const [k,v] of [['location',l.location],['scope',l.scope],['contactId',Number(l.contactId)||null],['dateCertainty',OPENING.cert]])if(PCOLS.has(k))f[k]=v;
+      await store.create('proj',f);}
+    const row={...l,projectId:mine.projectId};
+    await store.update('lead',LEAD_SP.get(l.id),leadToFields(row));
+    LEADS=LEADS.map(x=>x.id===l.id?row:x);await loadProjects();GEN++;
+    toast(mine.code+' opened');
+    location.hash='#/project/'+encodeURIComponent(mine.projectId)+'/'+encodeURIComponent('Project open');
+  }catch(e){console.error(e);
+    toast('Couldn\'t open the project: '+store.explain(e)+(mine?' The cost code '+mine.code+' is held for it; try again.':' Nothing was created; try again.'),'err',null,String(e&&e.message));
+  }finally{OPEN_BUSY=false;SAVING--;if(!PAST_RETRY.length&&!PENDING)setSync('ok','synced '+stamp());}
+}
+const pushHand=pushRow('handoff',()=>HANDS,HAND_SP,handToFields);
+function markHand(pid,sys){
+  const id=pid+'|'+sys,was=HANDS.find(h=>h.id===id);
+  const put=row=>{HANDS=[...HANDS.filter(h=>h.id!==id),...(row?[row]:[])];pushHand(id);const b=document.querySelector('[data-hand]')||document.getElementById('tabpanel');if(b)b.focus();};
+  put({id,system:sys,projectId:pid,state:'recorded',ext:'',by:myName(),at:new Date().toISOString(),note:''});
+  undoToast(sys==='QuickBooks'?'QuickBooks setup recorded':'TimeClock+ handoff recorded',()=>put(was));
 }
 /* Item 95: the folder is on the shop's server drive, which a web page can't open, so its
    location is copied, to paste into File Explorer. */
@@ -1239,8 +1347,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   },POLL_MS);
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[fresh,,past,cts,lds,ests]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null,ESTS_OK?readEsts().catch(()=>null):null]);PROJ_OK=true;
-      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;if(ests)ESTS=ests;paint();}}catch(e){}
+    try{const g=GEN,[fresh,,past,cts,lds,ests,hds]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null,ESTS_OK?readEsts().catch(()=>null):null,OPEN_OK?readHands().catch(()=>null):null]);PROJ_OK=true;
+      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;if(ests)ESTS=ests;if(hds)HANDS=hds;paint();}}catch(e){}
   });
 })();
 </script>

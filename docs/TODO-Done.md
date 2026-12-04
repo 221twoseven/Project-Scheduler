@@ -7,6 +7,92 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
+      **Shipped v1.72.0 (PR #267, 2026-12-04), build 5 of 12.**
+      43.
+      - *Today:* `jobCode` is free text typed on New Project, with no format, duplicate or
+        lifecycle check (item 13).
+      - *In Office:* generate the next code from the cost-code registry — the client's
+        alias from Clients plus the next sequence number — enforcing the workbook's format
+        and duplicate rules (item 13's inventory) at creation. Timeline and every other
+        product only pick from the registry; nobody types a code.
+      - *Added 2026-11-25 (item 102):* a rule for changing a job's client once its code
+        exists, since the code carries the client's alias: blocked, or re-coded under
+        control. Never a free edit.
+      - *Waits on:* item 13's inventory (the rules), the project-list decision (the registry), item 28 (client
+        IDs).
+      - *v2 (owner, 2026-12-03):* built now on a temporary list with a unique code column:
+        allocate alias + next number and retry on a collision, so two openings at the same
+        moment can't share a code. The workbook's fuller rules (item 13) are applied when
+        the owner supplies the workbook. Waits on item 127.
+      - *As built (v1.72.0):* a code is issued by "Open project" (item 43), never typed: the
+        client's alias as Clients holds it (two or three letters; owner, 2026-12-04), then
+        three digits, no dash ("ALD042", "CG001"). The number is the next after the highest
+        that alias already has across Timeline's projects, past projects and the codes
+        issued (a dash in an old code is read through). Each code is a row in the temporary
+        list `SystemsTemp_CostCodes`, whose `Title` enforces unique values: a code issued to
+        someone else a moment before is refused, and Office takes the next. Suite
+        `tests/test-v1720.js`.
+      - *Limits left in place, 2026-12-04:* the Master Cost Code List's fuller rules aren't
+        applied (the workbook hasn't been supplied); a new client's alias is still chosen by
+        hand in Clients, with no check against similar names; an old project's code is not
+        entered in the registry; a client can't be changed on a job once it is opened, since
+        the lead is closed to edits and Timeline locks the field.
+      [brief §6, §9 P0 "Before integrations"; vision]
+
+- [x] **43. Job creation in Office, with the cost code and the QuickBooks / TCP
+      **Shipped v1.72.0 (PR #267, 2026-12-04), build 5 of 12.**
+      hand-off.** Cycle step 3 (Phase 8).
+      - *Today:* a project is created on Timeline's New Project page: name, client, cost
+        code, install date, team, departments.
+      - *In Office* (the ownership rule, Decisions.md, "What we're building"): Office creates the job from the lead and the
+        estimate (items 45, 44) — name, client from Clients, cost code from item 42,
+        install date and its certainty (item 5), the PM. It hands the code to QuickBooks
+        and TCP (the integrations decision: CSV first, APIs through Power Automate). Then Timeline schedules it.
+      - Office gets a create screen over the Projects registry.
+      - Timeline's New Project becomes "schedule this job": it loses the setup fields and
+        gains a picker of unscheduled jobs. The draft page's scheduler
+        (`generateSchedule`) doesn't change.
+      - Until Office exists, New Project stays in Timeline unchanged.
+      - *Added 2026-11-25 (item 102):* opening happens on the project's record (item 103)
+        and is one transaction: the code, the job, its commercial baseline, the PM, client,
+        dates and certainty (item 5), and the audit row. The QuickBooks and TCP hand-offs
+        are tracked separately, outside that transaction: per hand-off, its system, state
+        (pending, sent, confirmed, failed), the external ID once known, attempts, last
+        error, and the person who resolves a failure; a retry never makes a duplicate. The
+        opening checklist holds only what can be true before a code exists. Who may open a
+        job is the Project Director's answer ("Material to gather"). Its queue ("approved,
+        awaiting opening") joins Office's Overview.
+      - *Waits on:* the project-list decision, item 28 (client IDs), items 42, 44, 45; the integrations decision for the hand-off.
+      - *v2 (owner, 2026-12-03):* built now. Office creates the job in
+        `ShopTimeline_Projects` (the project-list ruling, Decisions.md). On SharePoint the
+        opening can't be one transaction: the code is allocated first, then the job is
+        created, and a failed second step leaves a reserved code that the retry reuses.
+        Hand-offs are recorded by hand (pending / recorded); no export yet. Timeline's New
+        Project becomes "schedule this job" in the same release. Waits on items 42, 44, 45
+        and 127.
+      - *As built (v1.72.0):* the Project open tab of a lead's record. Its checklist is the
+        wireframe's five lines: three are worked out (an approved estimate and a scope; a PM
+        and a client contact; a target date and its certainty, picked there), two are ticked
+        by the person opening. "Open project" waits for all five. It issues the code (item
+        42), creates the project in `ShopTimeline_Projects` from the lead (name, client,
+        code, PM, date, and the lead's ID, location, scope, contact and date certainty in the
+        new columns), and links the lead to it. The steps run in an order a retry finishes:
+        a failure after the code leaves it held for that lead, and the next try reuses it.
+        The QuickBooks and TimeClock+ handoffs are each marked as recorded by hand, in
+        `SystemsTemp_Handoffs`; a handoff with no row is pending. Timeline: once the Projects
+        list has `leadId`, "+ New Project" only schedules a job opened in Office (owner,
+        2026-12-04: picker only, now), and that job's name, client, code, PM and date are
+        locked in Timeline, on New Project and on the job's own page. Suite
+        `tests/test-v1720.js`.
+      - *Limits left in place, 2026-12-04:* opening can't be undone from Office. The two
+        ticked lines and the date's certainty are not saved until the job is opened. A
+        handoff has no "failed" state, external ID or export yet. Who may open a job is
+        still every Office user (admins). Timeline's button still reads "+ New Project"; a
+        project's details that Office owns can't yet be edited anywhere after opening. Until
+        Part C exists, Timeline's New Project is unchanged.
+      [vision; brief §6, §7 New Project layout]
+
 - [x] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
       **Shipped v1.71.0 (PR #266, 2026-12-04), build 4 of 12.**
       lead from item 45 — number, revision, sent and approved dates; a client revision

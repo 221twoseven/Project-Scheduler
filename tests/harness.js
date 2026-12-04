@@ -130,6 +130,23 @@ function makeFetch(data,opts){
       if(!opts.estimatesList)return fail(404);
       return init&&init.method==='POST'?ok({id:String(800+calls.length)}):ok({value:(data.estimates||[]).map(toItem)});
     }
+    /* items 42, 43: the cost codes and the handoffs (opts.openingLists); a created code and a
+       created project are remembered, so the next read finds them. opts.codeTaken: the first
+       code asked for was issued to someone else a moment before. */
+    if(u.includes('SystemsTemp_CostCodes')||u.includes('SystemsTemp_Handoffs')){
+      if(!opts.openingLists)return fail(404);
+      const k=u.includes('CostCodes')?'codes':'handoffs';data[k]=data[k]||[];
+      if(!init||!init.method||init.method==='GET')return ok({value:data[k].map(toItem)});
+      if(init.method!=='POST')return ok({});
+      const f=JSON.parse(init.body).fields;
+      if(k==='codes'&&(data.codes.some(c=>c.Title===f.Title)||opts.codeTaken)){
+        if(opts.codeTaken){opts.codeTaken=false;data.codes.push({__id:'c-other',Title:f.Title,alias:f.alias,sequence:f.sequence,leadId:'someone-else'});}
+        return fail(409);}
+      const id=String(900+calls.length);data[k].push({...f,__id:id});return ok({id});
+    }
+    if(opts.openingLists&&u.includes(listNames.projects)&&init&&init.method==='POST'){
+      if(opts.projectFails){opts.projectFails=false;return fail(500);}
+      const id=String(900+calls.length);data.projects.push({...JSON.parse(init.body).fields,__id:id});return ok({id});}
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){
       if(!opts.pastList)return fail(404);

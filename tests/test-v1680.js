@@ -171,8 +171,7 @@ async function run(){
   ok('…thirteen figures, every one locked', dl().length===13&&dl().every(x=>x.endsWith('='+LOCKED)), dl().join(' | '));
 
   sec('R10: a tab that isn\'t built says so');
-  for(const [t,re] of [['Project open',/^Not built yet\. Opening a project in Office, with its cost code, is part of the v2 build\.$/],
-    ['Closeout',/^Not built yet\. Closeout is part of the v2 build\.$/],['Documents',/^Not built yet\./],['Activity',/^Not built yet\./]]){
+  for(const [t,re] of [['Closeout',/^Not built yet\. Closeout is part of the v2 build\.$/],['Documents',/^Not built yet\./],['Activity',/^Not built yet\./]]){
     tab(t);ok(t+' says it isn\'t built yet', re.test(txt(q('#tabpanel'))), txt(q('#tabpanel')));}
   await go('#/project/past-3');
   ok('a project from before Timeline opens the same record', txt(q('#main h1'))==='Old storefront'&&tabs().length===8);

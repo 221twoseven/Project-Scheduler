@@ -959,6 +959,11 @@ Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>
 checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
 filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 
+Also in `office/`, v1.72.0 (items 42, 43), the opening checklist: a row per line (`.oline`:
+flex, 10px gap, 10px above and below, a `--ts-line` rule under it) holding a "Done" / "To do"
+chip or a 16px checkbox in `--ts-action`, the line's text, and what it still needs in 12px
+muted; and the browser's own `<progress class="bar">` (6px, `--ts-link`) for the count.
+
 Also in `office/`, v1.70.0 (item 45), the Office wireframe's Overview page: count tiles
 (`.metrics`: four columns, two under 1000px; `.metric`: a button on `--ts-panel`, 16px padding,
 8px radius, a 12px muted label, a 24px/600 count, a 12px muted caption, `--ts-action` border on

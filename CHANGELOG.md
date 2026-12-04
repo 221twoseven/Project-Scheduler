@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.72.0 — Dec 4, 2026
+- Office: a job is opened from its lead, on the record's Project open tab. A checklist shows what is still needed; "Open project" waits for all five lines.
+- Office: opening issues the cost code, the client's alias and the next number. Nobody types it, and two people can't be given the same one.
+- Office: the opened project goes to Timeline with its name, client, cost code, PM and date. The QuickBooks and TimeClock+ handoffs are each marked as recorded.
+- Timeline (once Office opens projects): "+ New Project" schedules a job opened in Office. Pick the job; its name, client, cost code, PM and date arrive filled and can't be changed here.
+
 ## v1.71.0 — Dec 4, 2026
 - Office: a lead's Estimate tab records its estimate. "Create estimate" gives it the next number; nobody types it.
 - Office: an estimate is marked as sent, and a client's change is a new revision; the earlier revisions stay in its history.

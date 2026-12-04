@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.71.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.72.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,9 +53,10 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
-   "schedule this job" (items 42, 43).
-2. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+1. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+2. **The estimator, with made-up figures on one sample client** — the pricing mechanics of
+   the Project Director's estimating tool, in Office; dollar fields that take numbers on the
+   sample client only (items 134, 135).
 3. **Financials, Reports and Administration**, dollars locked (items 104, 128).
 4. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
    organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 3.
@@ -77,7 +78,9 @@ which you apply part by part ("Waiting on someone").
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | **Apply Part A of the lists spec** (columns on `ShopTimeline_Clients`, and the new list `SystemsTemp_Contacts`): [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Unconfirmed as of 2026-12-03 | Client details and contacts showing on preview (built; hidden until the columns and the list exist) |
 | You | **Apply Part B of the same spec** (the new lists `SystemsTemp_Leads` and `SystemsTemp_Estimates`). Unconfirmed as of 2026-12-04 | "+ New lead" showing on Office's Overview page, and a lead's Estimate tab recording its estimate (both built; hidden until their lists exist) |
-| You | Apply Parts C to E of the same spec, each before its build, or all at once | Cost codes and opening (C), closeout (D), People's new fields (E) saving |
+| You | **Apply Part C of the same spec** (the new lists `SystemsTemp_CostCodes`, with unique values enforced on `Title`, and `SystemsTemp_Handoffs`; five columns on `ShopTimeline_Projects`). In progress, unconfirmed as of 2026-12-04 | Opening a project in Office; Timeline's New Project becoming "schedule a job opened in Office" (both built; they switch on when the lists and the `leadId` column exist) |
+| You | Apply Parts D and E of the same spec, each before its build, or both at once | Closeout (D), People's new fields (E) saving |
+| You | The estimating tool's code or workbook, somewhere I can read it (a folder in this repository's private tracker, or a path on C:), and who can answer questions about its rules (item 134) | The estimator |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -138,57 +141,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
-      43.
-      - *Today:* `jobCode` is free text typed on New Project, with no format, duplicate or
-        lifecycle check (item 13).
-      - *In Office:* generate the next code from the cost-code registry — the client's
-        alias from Clients plus the next sequence number — enforcing the workbook's format
-        and duplicate rules (item 13's inventory) at creation. Timeline and every other
-        product only pick from the registry; nobody types a code.
-      - *Added 2026-11-25 (item 102):* a rule for changing a job's client once its code
-        exists, since the code carries the client's alias: blocked, or re-coded under
-        control. Never a free edit.
-      - *Waits on:* item 13's inventory (the rules), the project-list decision (the registry), item 28 (client
-        IDs).
-      - *v2 (owner, 2026-12-03):* built now on a temporary list with a unique code column:
-        allocate alias + next number and retry on a collision, so two openings at the same
-        moment can't share a code. The workbook's fuller rules (item 13) are applied when
-        the owner supplies the workbook. Waits on item 127.
-      [brief §6, §9 P0 "Before integrations"; vision]
-
-- [ ] **43. Job creation in Office, with the cost code and the QuickBooks / TCP
-      hand-off.** Cycle step 3 (Phase 8).
-      - *Today:* a project is created on Timeline's New Project page: name, client, cost
-        code, install date, team, departments.
-      - *In Office* (the ownership rule, Decisions.md, "What we're building"): Office creates the job from the lead and the
-        estimate (items 45, 44) — name, client from Clients, cost code from item 42,
-        install date and its certainty (item 5), the PM. It hands the code to QuickBooks
-        and TCP (the integrations decision: CSV first, APIs through Power Automate). Then Timeline schedules it.
-      - Office gets a create screen over the Projects registry.
-      - Timeline's New Project becomes "schedule this job": it loses the setup fields and
-        gains a picker of unscheduled jobs. The draft page's scheduler
-        (`generateSchedule`) doesn't change.
-      - Until Office exists, New Project stays in Timeline unchanged.
-      - *Added 2026-11-25 (item 102):* opening happens on the project's record (item 103)
-        and is one transaction: the code, the job, its commercial baseline, the PM, client,
-        dates and certainty (item 5), and the audit row. The QuickBooks and TCP hand-offs
-        are tracked separately, outside that transaction: per hand-off, its system, state
-        (pending, sent, confirmed, failed), the external ID once known, attempts, last
-        error, and the person who resolves a failure; a retry never makes a duplicate. The
-        opening checklist holds only what can be true before a code exists. Who may open a
-        job is the Project Director's answer ("Material to gather"). Its queue ("approved,
-        awaiting opening") joins Office's Overview.
-      - *Waits on:* the project-list decision, item 28 (client IDs), items 42, 44, 45; the integrations decision for the hand-off.
-      - *v2 (owner, 2026-12-03):* built now. Office creates the job in
-        `ShopTimeline_Projects` (the project-list ruling, Decisions.md). On SharePoint the
-        opening can't be one transaction: the code is allocated first, then the job is
-        created, and a failed second step leaves a reserved code that the retry reuses.
-        Hand-offs are recorded by hand (pending / recorded); no export yet. Timeline's New
-        Project becomes "schedule this job" in the same release. Waits on items 42, 44, 45
-        and 127.
-      [vision; brief §6, §7 New Project layout]
 
 - [ ] **11. Closeout and billing states.** Cycle step 7, the last (Phase 9). Not planned
       further until the steps before it exist. What's known so far: project status,
@@ -315,6 +267,38 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         It is run on preview against each product's test (Decisions.md, "What v2.0.0
         means"), with the owner and the Project Director watching. Waits on the steps before
         it in "Now", and the job's name.
+
+- [ ] **134. The estimator in Office** (owner, 2026-12-04). The pricing part of the Estimate
+      tab: line items and their prices, built on the estimate record (item 44).
+      - *The rule:* "we should duplicate all math: variables, operators, and mechanics from
+        that estimator, as its provenance has roots in our project director's tenure and his
+        project documents now in use company-wide." So the estimating tool the owner shared
+        (item 44's reference material) is the specification for the arithmetic: the same
+        inputs, the same formulas, the same results, checked against estimates the tool has
+        already produced. Office supplies the records around it (client, lead, revision,
+        approval); it does not redesign the pricing.
+      - *Not copied:* the tool's shared password, its own client and project lists, its hard
+        deletes (item 44's notes).
+      - *Where the figures are kept:* on the sample client, a temporary list (item 135). On
+        every other client the fields stay locked until the Systems database.
+      - *Waits on:* the tool's code or workbook, readable from here ("Waiting on someone");
+        item 135. This is a build beyond the twelve planned (owner's budget, 2026-12-03):
+        it is either a thirteenth or it takes one of the five corrections.
+      [owner, 2026-12-04]
+
+- [ ] **135. Made-up dollar figures on one sample client** (owner, 2026-12-04: "at least a
+      temporary List so we can demonstrate estimator function… a single sample client
+      through which to create a sample project that we can run from lead to closeout…
+      all estimate and invoicing steps with real fields for number entry").
+      - One client is marked as the sample. On its leads and projects the dollar fields
+        (estimate price and cost, budget, invoice amounts) take numbers and save, to a
+        temporary list. The figures are made up; no real job's money is entered.
+      - Every other client's dollar fields stay locked ("Money is never kept in a
+        SharePoint list" still holds for real figures: Decisions.md, Office in v2).
+      - ⚠ Needs a spec: how a client is marked as the sample, and the temporary list for
+        its figures (a new part of the lists spec, delivered with the build).
+      - *Waits on:* closeout (item 11) for the invoicing steps; item 134 for the estimate's.
+      [owner, 2026-12-04]
 
 - [ ] **132. The backend's case for management** (owner, 2026-12-03: v2 presents as "just
       waiting for management sign off on backend efforts"). One short document for
