@@ -125,6 +125,11 @@ function makeFetch(data,opts){
       if(!opts.leadsList)return fail(404);
       return init&&init.method==='POST'?ok({id:String(700+calls.length)}):ok({value:(data.leads||[]).map(toItem)});
     }
+    /* item 44: estimates, one row per revision (another temporary list) */
+    if(u.includes('SystemsTemp_Estimates')){
+      if(!opts.estimatesList)return fail(404);
+      return init&&init.method==='POST'?ok({id:String(800+calls.length)}):ok({value:(data.estimates||[]).map(toItem)});
+    }
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){
       if(!opts.pastList)return fail(404);

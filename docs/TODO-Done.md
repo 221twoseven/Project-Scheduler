@@ -7,6 +7,74 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
+      **Shipped v1.71.0 (PR #266, 2026-12-04), build 4 of 12.**
+      lead from item 45 — number, revision, sent and approved dates; a client revision
+      creates a new revision; unbilled scope later blocks Ready at closeout — plus budget
+      views per project. Nothing beyond that is specified: scope it with the Project
+      Director and the Bookkeeper before design.
+      - *Reference material (2026-10-08):* a colleague's estimator, a working Next.js /
+        TypeScript tool on a relational database, is item 44's domain-discovery artifact.
+        It is not a schema to port. Concepts to validate:
+        - labor / material / install pricing, flat-rate vs per-item rules, and shared
+          costs allocated across locations;
+        - catalog and rate data, exact decimal money, and pricing tested against real
+          estimates;
+        - locked historical versions with change highlighting, one section model feeding
+          several outputs, templates and saved line bundles;
+        - fuzzy catalog search, keyboard speed, bulk markup changes, and client-facing
+          print.
+
+        Limits Office must not inherit: a shared team password, an incomplete audit
+        trail, hard deletes, manual backups, and its own client and project records
+        (duplicate masters, the project-list decision).
+      - *Discovery before any schema is canonized:*
+        - several PMs each re-enter two or three recent estimates of different shapes in
+          its model, so the question answered is whether it models TwoSeven's estimating,
+          not one estimator's practice;
+        - ask, don't assume, whether the cost taxonomy needs subcontracting, freight,
+          rentals, travel, engineering, specialty vendors, contingency, PM / design time,
+          rush / overtime, client-supplied items or allowances;
+        - ask whether internal cost → contingency → markup / margin → client price are
+          separate layers per line (the basis for estimate vs actual, variance and margin
+          later, and for the permissions decision's tiers);
+        - pin down revision and lock semantics, catalog ownership, and the hand-off to
+          items 42 / 43.
+      - *Added 2026-11-25 (item 102):* visible revision states (draft, sent, approved,
+        superseded), with sending a separate event from creating; the evidence of client
+        approval and who recorded it; the approved revision is the locked commercial
+        baseline and is never overwritten. Open: whether a change order is a new revision
+        or its own record. Prices and costs are never kept in a list (Office's shape). Its
+        queue joins Office's Overview.
+      - *Its scope answer is an input to the data-platform decision:* line-item estimating in Office, or only an
+        estimate reference. Also open: adopt the estimator's concepts, absorb a hardened
+        estimator, or keep it external (`docs/Architecture-Review-Backend.md` §F).
+      - *Waits on:* item 45; the Master Project Tracker material ("Material to gather" in TODO.md); the estimator
+        walkthrough and PM samples ("Material to gather" in TODO.md).
+      - *v2 (owner, 2026-12-03):* v2 builds the estimate *record* on a temporary list:
+        number, revision, state, sent and approved dates, who recorded the approval, the
+        revision history and the wireframe's Estimate Structure panel. Client price and
+        estimated cost are locked fields (item 126). Line-item pricing stays with the
+        discovery above and the backend. Waits on items 45 and 127, and on the estimate and
+        forecast sheets' names and headers from the owner.
+      - *As built (v1.71.0):* an estimate is kept on its lead, one row per revision, in the
+        temporary list `SystemsTemp_Estimates` (the lists spec, Part B); until the list exists
+        the Estimate tab says so. Office issues the number (owner, 2026-12-04): the next
+        after the highest in use, from EST-001. A revision is created as a draft, marked as
+        sent with its date, and approved by the client with the date, what shows the approval
+        and who recorded it (the person signed in). A client's change is a new revision; the
+        one before is kept, superseded. Recording the approval marks the lead Won in the same
+        step (owner, 2026-12-04). A lead with an estimate sits under Estimates; an approved
+        estimate, not the Won outcome, is what makes it Ready to open. Client price, estimated
+        cost and the estimate's work packages are locked fields. Suite `tests/test-v1710.js`.
+      - *Limits left in place, 2026-12-04:* no line-item estimating, pricing or budget view:
+        every dollar figure waits for the Systems database, and the estimator discovery above
+        is its input. An approved estimate takes no further revision; whether a change order
+        is a new revision or its own record is still open. An estimate is never deleted (Undo
+        only). Two people creating an estimate in the same second can get the same number.
+        Unbilled scope blocking Ready belongs to closeout (item 11).
+      [brief §8.6; vision]
+
 - [x] **45. Job lead and forecast in Office.** Shipped v1.70.0 (PR #265, 2026-12-03), build 3 of 12.
       Cycle step 1 (Phase 8).
       - *Today:* a forecast is a Timeline project with the `forecast` status — a real

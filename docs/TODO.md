@@ -14,9 +14,9 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-03:
+As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.70.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.71.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,20 +53,19 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **The estimate record** — number, revisions, sent and approved; prices locked (item 44).
-2. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
+1. **Cost codes, and opening the project in Office**; Timeline's New Project becomes
    "schedule this job" (items 42, 43).
-3. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
-4. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-5. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 4.
-6. **Each fact in one place** — Timeline stops creating staff rows; one client link
+2. **Closeout**, through the PM, the Project Director and the Bookkeeper (items 11, 10).
+3. **Financials, Reports and Administration**, dollars locked (items 104, 128).
+4. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1 to 3.
+5. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-7. **The Systems page says what each product does** (item 131).
-8. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-9. **The backend's case for management** — what each locked field needs, the Azure cost
+6. **The Systems page says what each product does** (item 131).
+7. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+8. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
-10. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+9. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -77,7 +76,7 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Closeout; opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | **Apply Part A of the lists spec** (columns on `ShopTimeline_Clients`, and the new list `SystemsTemp_Contacts`): [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Unconfirmed as of 2026-12-03 | Client details and contacts showing on preview (built; hidden until the columns and the list exist) |
-| You | **Apply Part B of the same spec** (the new lists `SystemsTemp_Leads` and `SystemsTemp_Estimates`). Unconfirmed as of 2026-12-03 | "+ New lead" showing on Office's Overview page (built; hidden until the list exists); the estimate record saving |
+| You | **Apply Part B of the same spec** (the new lists `SystemsTemp_Leads` and `SystemsTemp_Estimates`). Unconfirmed as of 2026-12-04 | "+ New lead" showing on Office's Overview page, and a lead's Estimate tab recording its estimate (both built; hidden until their lists exist) |
 | You | Apply Parts C to E of the same spec, each before its build, or all at once | Cost codes and opening (C), closeout (D), People's new fields (E) saving |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -139,57 +138,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **44. Estimate in Office.** Cycle step 2 (Phase 8). An estimate reference on the
-      lead from item 45 — number, revision, sent and approved dates; a client revision
-      creates a new revision; unbilled scope later blocks Ready at closeout — plus budget
-      views per project. Nothing beyond that is specified: scope it with the Project
-      Director and the Bookkeeper before design.
-      - *Reference material (2026-10-08):* a colleague's estimator, a working Next.js /
-        TypeScript tool on a relational database, is item 44's domain-discovery artifact.
-        It is not a schema to port. Concepts to validate:
-        - labor / material / install pricing, flat-rate vs per-item rules, and shared
-          costs allocated across locations;
-        - catalog and rate data, exact decimal money, and pricing tested against real
-          estimates;
-        - locked historical versions with change highlighting, one section model feeding
-          several outputs, templates and saved line bundles;
-        - fuzzy catalog search, keyboard speed, bulk markup changes, and client-facing
-          print.
-
-        Limits Office must not inherit: a shared team password, an incomplete audit
-        trail, hard deletes, manual backups, and its own client and project records
-        (duplicate masters, the project-list decision).
-      - *Discovery before any schema is canonized:*
-        - several PMs each re-enter two or three recent estimates of different shapes in
-          its model, so the question answered is whether it models TwoSeven's estimating,
-          not one estimator's practice;
-        - ask, don't assume, whether the cost taxonomy needs subcontracting, freight,
-          rentals, travel, engineering, specialty vendors, contingency, PM / design time,
-          rush / overtime, client-supplied items or allowances;
-        - ask whether internal cost → contingency → markup / margin → client price are
-          separate layers per line (the basis for estimate vs actual, variance and margin
-          later, and for the permissions decision's tiers);
-        - pin down revision and lock semantics, catalog ownership, and the hand-off to
-          items 42 / 43.
-      - *Added 2026-11-25 (item 102):* visible revision states (draft, sent, approved,
-        superseded), with sending a separate event from creating; the evidence of client
-        approval and who recorded it; the approved revision is the locked commercial
-        baseline and is never overwritten. Open: whether a change order is a new revision
-        or its own record. Prices and costs are never kept in a list (Office's shape). Its
-        queue joins Office's Overview.
-      - *Its scope answer is an input to the data-platform decision:* line-item estimating in Office, or only an
-        estimate reference. Also open: adopt the estimator's concepts, absorb a hardened
-        estimator, or keep it external (`docs/Architecture-Review-Backend.md` §F).
-      - *Waits on:* item 45; the Master Project Tracker material ("Material to gather" in TODO.md); the estimator
-        walkthrough and PM samples ("Material to gather" in TODO.md).
-      - *v2 (owner, 2026-12-03):* v2 builds the estimate *record* on a temporary list:
-        number, revision, state, sent and approved dates, who recorded the approval, the
-        revision history and the wireframe's Estimate Structure panel. Client price and
-        estimated cost are locked fields (item 126). Line-item pricing stays with the
-        discovery above and the backend. Waits on items 45 and 127, and on the estimate and
-        forecast sheets' names and headers from the owner.
-      [brief §8.6; vision]
 
 - [ ] **42. Cost-code generation in Office.** Cycle step 3 (Phase 8), together with item
       43.

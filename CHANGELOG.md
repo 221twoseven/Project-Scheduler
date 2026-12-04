@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.71.0 — Dec 4, 2026
+- Office: a lead's Estimate tab records its estimate. "Create estimate" gives it the next number; nobody types it.
+- Office: an estimate is marked as sent, and a client's change is a new revision; the earlier revisions stay in its history.
+- Office: "Record client approval" keeps the date, what shows the approval and who recorded it, marks the lead Won, and moves the job to Ready to open.
+- Office: the project register shows a lead's estimate number, and a lead with an estimate sits under Estimates. Prices and costs stay locked until the Systems database.
+
 ## v1.70.0 — Dec 3, 2026
 - Office: opens on a new Overview page, with counts of the jobs ready to open, active, needing closeout and in the pipeline, the list of what needs attention, and the current projects. Each count opens the project register on that stage.
 - Office: enter a job lead with "+ New lead": the project's name, its client and contact, the PM, a target date, the location, the scope and who is following up. Leads appear once their list has been added to SharePoint.
