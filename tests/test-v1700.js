@@ -70,7 +70,7 @@ async function run(){
 
   sec('L1: Office opens on Overview');
   ok('with no address, the page is Overview', txt(q('#main h1'))==='Overview');
-  ok('the rail lists Overview first, and marks it', qa('#rail a').map(txt).join('|')==='Overview|Projects|Clients'&&txt(q('#rail [aria-current="page"]'))==='Overview');
+  ok('the rail lists Overview first, and marks it', qa('#rail a').map(txt).join('|').startsWith('Overview|Projects|Clients')&&txt(q('#rail [aria-current="page"]'))==='Overview');
   await go('#/clients');
   ok('#/clients opens the Clients page', txt(q('#main h1'))==='Clients');
   click(qa('#list .row')[0]);click(q('#back'));

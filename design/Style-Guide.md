@@ -962,6 +962,13 @@ filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 Also in `office/`, v1.73.0 (item 11): a button whose step isn't available yet is `disabled`,
 drawn at 45% opacity with the not-allowed cursor (`.btn:disabled`).
 
+Also in `office/`, v1.74.0 (items 104, 128), the Reports and Administration pages: a count that
+is not a link (`.metric.flat`: the tile with no pointer and no hover border); a stage's line
+(`.barline`: a grid of the stage name at 110px, the `<progress class="bar">`, the count in 12px
+muted at 80px, then the locked value); and a long table inside a panel (`.scrolly`: 420px at
+most, scrolling inside its `.tablewrap`, focusable and named; a `.reg` table inside a panel's
+`.pad` drops the register's 760px minimum width).
+
 Also in `office/`, v1.72.0 (items 42, 43), the opening checklist: a row per line (`.oline`:
 flex, 10px gap, 10px above and below, a `--ts-line` rule under it) holding a "Done" / "To do"
 chip or a 16px checkbox in `--ts-action`, the line's text, and what it still needs in 12px

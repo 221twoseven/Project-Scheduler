@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.73.0">
+<link rel="stylesheet" href="../common/common.css?v=1.74.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -182,6 +182,15 @@ a.link{display:inline-block;text-decoration:none}
 .metric:hover{border-color:var(--ts-action)}
 .metric .k,.metric small{display:block;font-size:12px;color:var(--ts-muted)}
 .metric b{display:block;font-size:24px;font-weight:600;margin:6px 0 2px}
+.metric.flat{cursor:default}
+.metric.flat:hover{border-color:var(--ts-line)}
+.barline{display:grid;grid-template-columns:110px 1fr 80px auto;align-items:center;gap:10px;margin-bottom:10px}
+.barline progress.bar{margin:0}
+.barline .n{font-size:12px;color:var(--ts-muted)}
+.scrolly{max-height:420px}
+.pad .reg{min-width:0} /* a table inside a panel's body fits it */
+.metrics+.two{margin-top:16px}
+.tablewrap+.mut,.ts-locked-note+.mut{margin-top:12px}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}
 .sechead h2{font-size:14px;font-weight:600}
 .tablewrap+.two{margin-top:24px}
@@ -240,9 +249,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.73.0"></script>
+<script src="../common/common.js?v=1.74.0"></script>
 <script>
-const APP_VER='1.73.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.74.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -263,7 +272,7 @@ let CCOLS=new Set(),CONTACTS=[],CONTACTS_OK=false,CSTATUS='all';
 let LEADS=[],LEADS_OK=false;const LEAD_SP=new Map();
 let ESTS=[],ESTS_OK=false;const EST_SP=new Map(); /* item 44: estimates, one row per revision */
 /* Items 42, 43: opening a project needs the cost-code and handoff lists and Projects' leadId column */
-let HANDS=[],OPEN_OK=false,PCOLS=new Set();const HAND_SP=new Map();
+let HANDS=[],CODES=[],CODES_OK=false,OPEN_OK=false,PCOLS=new Set();const HAND_SP=new Map();
 /* Item 11: closeout and documents are columns on the project's row; the activity log is a list */
 let ACTS=[],ACT_OK=false,CLOSE_OK=false,DOCS_OK=false;const PROJ_SP=new Map();
 
@@ -372,7 +381,7 @@ const readHands=async()=>(await store.list('handoff')).map(it=>{const f=it.field
 const handToFields=h=>({Title:h.system,projectId:h.projectId,state:h.state,externalId:h.ext,recordedBy:h.by,recordedAt:h.at,note:h.note});
 async function loadOpening(){
   const [c,h,cols]=await Promise.all([readTemp(readCodes,'the cost codes'),readTemp(readHands,'the handoffs'),store.columns('proj').catch(()=>[])]);
-  PCOLS=new Set(cols.map(x=>x.name));if(h)HANDS=h;OPEN_OK=!!c&&!!h&&PCOLS.has('leadId');
+  PCOLS=new Set(cols.map(x=>x.name));if(h)HANDS=h;CODES_OK=!!c;if(c)CODES=c;OPEN_OK=!!c&&!!h&&PCOLS.has('leadId');
   CLOSE_OK=PCOLS.has('closeoutStatus');DOCS_OK=PCOLS.has('folderPath');
   const a=await readTemp(async()=>(await store.list('activity')).map(it=>({text:it.fields.Title||'',projectId:it.fields.projectId||'',leadId:it.fields.leadId||'',who:it.fields.who||'',at:it.fields.at||'',kind:it.fields.kind||''})),'the activity');
   ACT_OK=!!a;if(a)ACTS=a;}
@@ -460,10 +469,12 @@ function paintShell(){
   document.getElementById('who').innerHTML=nm?esc(nm)+(rosterAdmin(PEOPLE)&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
 }
 /* Item 103: the rail, as the Office wireframe has it. Only the pages that are built show;
-   Reports and Administration join it with their own build. Overview joined with item 45. */
+   Overview joined with item 45; Reports and Administration with items 104 and 128. */
 const RAIL=[['overview','Overview','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>'],
   ['projects','Projects','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/>'],
-  ['clients','Clients','<rect x="4" y="2" width="12" height="20" rx="1"/><path d="M16 8h4v14H4M8 6h4M8 10h4M8 14h4M9 22v-4h2v4"/>']];
+  ['clients','Clients','<rect x="4" y="2" width="12" height="20" rx="1"/><path d="M16 8h4v14H4M8 6h4M8 10h4M8 14h4M9 22v-4h2v4"/>'],
+  ['reports','Reports','<path d="M4 21v-3M8 21v-7M12 21v-5M16 21v-7M20 21V10M3 13l6-6 4 4 8-8"/>'],
+  ['administration','Administration','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
 function paintRail(on){
   const el=document.getElementById('rail');
   el.classList.toggle('hidden',!on);document.getElementById('shell').classList.toggle('norail',!on);
@@ -512,6 +523,8 @@ function paint(){
     M().classList.remove('rec-open');
     if(PAGE==='projects'){if(FRAME!=='projects'){FRAME='projects';paintRegisterFrame();}paintRegister();}
     else if(PAGE==='overview'){FRAME='overview';paintOverview();}
+    else if(PAGE==='reports'){FRAME='reports';paintReports();}
+    else if(PAGE==='administration'){FRAME='administration';paintAdmin();}
     else{FRAME='record';paintProject();}
   }
 }
@@ -546,6 +559,7 @@ function route(){
   if((m=/^#\/project\/([^/?#]+)(?:\/([^/?#]+))?/.exec(h))){
     const tab=m[2]?dec(m[2]):'';
     return {page:'record',rec:dec(m[1]),tab:TABS.includes(tab)?tab:'Overview'};}
+  if((m=/^#\/(reports|administration)(?:[/?]|$)/.exec(h)))return {page:m[1]};
   if(/^#\/clients(?:[/?]|$)/.test(h))return {page:'clients',sel:null,view:null};
   m=/^#\/client\/([^/?#]+)(?:\/past\/([^/?#]+))?/.exec(h);if(!m)return {page:'overview'};
   const k=dec(m[1]),c=CLIENTS.find(x=>ckey(x)===k)||CLIENTS.find(x=>x.name===k);
@@ -568,7 +582,7 @@ function followHash(){
   const r=route();
   if(r.page===PAGE&&(r.page==='clients'?r.sel===SEL&&r.view===VIEW:r.page==='record'?r.rec===REC&&r.tab===TAB:true))return;
   if(!leaveEdit()){ /* stay: put the address back (the Clients page's, or the lead form's page) */
-    if(PAGE==='clients')syncHash();else history.replaceState(history.state,'',location.pathname+location.search+(PAGE==='record'?'#/project/'+encodeURIComponent(REC)+(TAB==='Overview'?'':'/'+encodeURIComponent(TAB)):'#/overview'));
+    if(PAGE==='clients')syncHash();else history.replaceState(history.state,'',location.pathname+location.search+(PAGE==='record'?'#/project/'+encodeURIComponent(REC)+(TAB==='Overview'?'':'/'+encodeURIComponent(TAB)):'#/'+PAGE));
     return;}
   EDIT=null;document.getElementById('lead-dlg').close(); /* an unchanged form closes with the page it was on */
   setRoute(r);paint();
@@ -776,8 +790,10 @@ function tabBody(r){
   }
   if(TAB==='Financials')return '<div class="two">'
     +panelHtml('Budget & Actuals',lockedProps(['Approved value','Original cost budget','Actual cost','Open commitments','Uncommitted cost to finish','Forecast final cost','Forecast variance','Forecast margin']))
-    +panelHtml('Billing',lockedProps(['Contract value','Invoiced','Payments received','Unbilled balance','Outstanding receivables']))
-    +'</div>'+lockedNote('Dollar figures','Nothing is missing from this project.');
+    +panelHtml('Billing',propsHtml([...['Contract value','Invoiced','Payments received','Unbilled balance','Outstanding receivables'].map(k=>[k,lockedField()]),
+      x&&CLOSE_OK?['Billing state',chip(x.p.billingStatus==='invoiced'?'Invoice sent':x.p.billingStatus==='exception'?'Exception':'Not invoiced')]:null]))
+    +'</div>'+lockedNote('Dollar figures','Nothing is missing from this project.')
+    +'<p class="mut">Sources, once connected: budget from Office · actuals from QuickBooks and TimeClock+ · commitments from purchasing.</p>';
   if(TAB==='Documents'){
     if(y&&y.folder)return panelHtml('Project Documents',propsHtml([['Project folder','<span class="folder"><span class="code" id="pv-path">'+esc(y.folder)+'</span><button class="btn" id="pv-copy">Copy</button></span>']]));
     return y?'<p class="mut">No project folder recorded. Add its location from the client\'s record.</p>'
@@ -811,6 +827,53 @@ function paintProject(){
   const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
   bindOpenTab(r);bindCloseTab(r);
   M().querySelectorAll('[data-est]').forEach(b=>b.addEventListener('click',()=>b.dataset.est==='create'?createEst(r.l,b):openEst(b.dataset.est,r.l)));
+}
+
+/* ===================== REPORTS AND ADMINISTRATION (items 104, 128, v1.74.0) ===================== */
+/* Both pages are worked out from the register and the lists Office already reads; nothing is
+   stored and nothing here writes. Every dollar figure is a locked field; the counts are live. */
+function paintReports(){
+  const rows=regRows(),of=s=>rows.filter(r=>r.stage===s),act=of('Active');
+  const pipe=['Leads','Estimates','Ready to open'],most=Math.max(1,...pipe.map(s=>of(s).length));
+  const metric=(k,v)=>'<div class="metric flat"><span class="k">'+k+'</span>'+v+'</div>';
+  const none=t=>'<p class="mut">'+(PROJ_OK?t:'Couldn\'t read the projects from SharePoint.')+'</p>';
+  M().innerHTML='<div class="head"><div class="grow"><h1>Reports</h1><p class="sub">Portfolio review · counts are live; dollar figures wait on the Systems database.</p></div></div>'
+    +'<div class="metrics">'+['Pipeline value','Active contract value','Closed known revenue'].map(k=>metric(k,lockedField())).join('')
+      +metric('Needs closeout','<b>'+(PROJ_OK?of('Closing out').length:'—')+'</b>')+'</div>'
+    +'<div class="two">'+panelHtml('Pipeline by Stage',pipe.map(s=>'<div class="barline"><span>'+s+'</span><progress class="bar" max="'+most+'" value="'+of(s).length+'" aria-label="'+s+'"></progress>'
+        +'<span class="n">'+plural(of(s).length,'project','projects')+'</span>'+lockedField()+'</div>').join('')+'<p class="mut">Unweighted values; not booked revenue.</p>')
+      +panelHtml('Closeout Exceptions',of('Closing out').map(r=>'<div class="qline"><div class="grow"><a href="#/project/'+encodeURIComponent(r.key)+'/Closeout">'+esc(r.name)+'</a>'
+        +'<div class="mut">'+esc([r.pm,r.sub].filter(Boolean).join(' · '))+'</div></div>'+chip(closeoutWord(r.x.p))+'</div>').join('')||none('No jobs in closeout.'))+'</div>'
+    +'<div class="sechead"><h2>Active Project Financials</h2></div>'
+    +'<div class="panel tablewrap"><table class="reg"><thead><tr>'+['Project','Approved value','Budget','Actual cost','Forecast cost','Forecast margin'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'
+      +(act.map(r=>'<tr><td><a class="nm" href="#/project/'+encodeURIComponent(r.key)+'/Financials">'+esc(r.name)+'</a><div class="mut">'+esc(r.client||'—')+'</div></td>'+('<td>'+lockedField()+'</td>').repeat(5)+'</tr>').join('')
+        ||'<tr><td colspan="6" class="empty">'+(PROJ_OK?'No active projects.':'Couldn\'t read the projects from SharePoint.')+'</td></tr>')
+    +'</tbody></table></div>'+lockedNote('Dollar figures','Nothing is missing from these projects.');
+}
+/* Item 128: the registry is every client's alias with what it has been issued, counted the way
+   an opening counts (codeNum); the integrations say what is true today; the roles are the
+   wireframe's, not enforced until the owner names the people. */
+const INTEGRATIONS=[['QuickBooks','Not connected · setup is recorded by hand'],['TimeClock+','Not connected · handoff is recorded by hand'],
+  ['Timeline','Connected · the shared project list'],['SharePoint','Connected · lists and project folders'],['Systems database','Not built · waits on management\'s approval']];
+const ROLES=[['Estimating','Leads, estimate revisions and approvals'],['Project Management','Project setup, project details, PM closeout'],
+  ['Accounting','Financial reconciliation, billing exceptions'],['Leadership','Verification, portfolio reporting'],['Purchasing','Commitments and outstanding costs']];
+function paintAdmin(){
+  const at=(document.querySelector('.scrolly')||{}).scrollTop||0; /* a refresh keeps the registry where it was scrolled to */
+  const al=c=>String(c.alias||'').trim().toUpperCase(),used=[...CODES.map(k=>k.code),...PROJECTS.map(p=>p.jobCode),...PAST.map(y=>y.code)];
+  const reg=[...CLIENTS].sort((a,b)=>(al(a)||'~').localeCompare(al(b)||'~')||a.name.localeCompare(b.name)).map(c=>{const a=al(c);
+    const n=a?new Set(used.map(s=>codeNum(a,s)).filter(Boolean)).size:0; /* by number: "ALD-051" and "ALD051" are one code */
+    return '<tr><td class="code">'+(a?esc(a):'<span class="chip" data-k="warn">No alias</span>')+'</td><td>'+esc(c.name)
+      +(a&&CLIENTS.some(o=>o!==c&&al(o)===a)?' <span class="chip" data-k="warn">Shared alias</span>':'')+'</td><td>'+n+'</td><td class="code">'+(a?esc(a+String(nextSeq(a,CODES)).padStart(3,'0')):'—')+'</td></tr>';});
+  M().innerHTML='<div class="head"><div class="grow"><h1>Administration</h1><p class="sub">Business rules, data ownership and integration readiness.</p></div></div>'
+    +'<div class="two">'+panelHtml('Cost Code Registry','<p class="mut">A code is the client\'s alias and its next number, as in the cost code workbook. Office issues it when a project is opened.'
+        +(CODES_OK?'':' The cost codes list isn\'t set up in SharePoint yet.')+'</p><div class="divider"></div>'
+        +'<div class="tablewrap scrolly" tabindex="0" role="region" aria-label="Cost Code Registry"><table class="reg"><thead><tr>'+['Alias','Client','Codes issued','Next code'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'
+        +(reg.join('')||'<tr><td colspan="4" class="empty">No clients yet.</td></tr>')+'</tbody></table></div>')
+      +panelHtml('Integrations',propsHtml(INTEGRATIONS.map(([k,v])=>[k,esc(v)]))+'<div class="divider"></div><p class="mut">Nothing is sent to QuickBooks or TimeClock+. Office records that each step was done.</p>')+'</div>'
+    +panelHtml('Access &amp; Responsibilities','<div class="tablewrap"><table class="reg"><thead><tr><th scope="col">Role</th><th scope="col">Example authority</th></tr></thead><tbody>'
+      +ROLES.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</tbody></table></div>'
+      +'<p class="mut">Not enforced yet. Office is open to admins, and any Office user may take any step, until these people are named.</p>');
+  document.querySelector('.scrolly').scrollTop=at;
 }
 
 /* ===================== THE OVERVIEW PAGE AND A LEAD (item 45, v1.70.0) ===================== */
@@ -1034,18 +1097,20 @@ function bindOpenTab(r){
   const go=document.getElementById('op-go');if(go)go.addEventListener('click',()=>openProject(r.l));
   M().querySelectorAll('[data-hand]').forEach(b=>b.addEventListener('click',()=>markHand(r.x.p.id,b.dataset.hand)));
 }
+/* the number after the alias in a code this client already has ("ALD042", "ALD-042"), else 0.
+   "ALD042" is not one of alias AL's: what follows the alias must be digits alone. */
+const codeNum=(alias,s)=>{s=String(s||'').trim().toUpperCase();if(!s.startsWith(alias))return 0;const t=s.slice(alias.length).replace('-','');return /^[0-9]+$/.test(t)?+t:0;};
+const nextSeq=(alias,codes)=>Math.max(0,...codes.map(k=>codeNum(alias,k.code)),...PROJECTS.map(p=>codeNum(alias,p.jobCode)),...PAST.map(y=>codeNum(alias,y.code)))+1;
 async function openProject(l){
   if(OPEN_BUSY)return;
   const c=CLIENTS.find(c=>String(c.spId)===l.clientId),alias=((c&&c.alias)||'').trim().toUpperCase();
   if(!alias){toast('Give the client an alias first: the cost code starts with it.','err');return;}
-  /* the number after the alias in a code this client already has ("ALD042", "ALD-042"), else 0 */
-  const numOf=s=>{s=String(s||'').trim().toUpperCase();if(!s.startsWith(alias))return 0;const t=s.slice(alias.length).replace('-','');return /^[0-9]+$/.test(t)?+t:0;};
   let mine=null;OPEN_BUSY=true;SAVING++;setSync('busy');
   try{
     await PAST_CHAIN;if(!LEAD_SP.get(l.id))throw new Error('the lead isn\'t saved yet'); /* its own save comes first */
     let codes=await readCodes();mine=codes.find(k=>k.leadId===l.id); /* a code held from an opening that stopped halfway is used again */
     for(let tries=0;!mine;tries++){
-      const seq=Math.max(0,...codes.map(k=>numOf(k.code)),...PROJECTS.map(p=>numOf(p.jobCode)),...PAST.map(y=>numOf(y.code)))+1,code=alias+String(seq).padStart(3,'0'),pid=genId();
+      const seq=nextSeq(alias,codes),code=alias+String(seq).padStart(3,'0'),pid=genId();
       try{await store.create('code',{Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()});
         mine={code,projectId:pid};}
       catch(e){ /* the list refuses a code twice: if someone was issued this one a moment ago, take the next */
