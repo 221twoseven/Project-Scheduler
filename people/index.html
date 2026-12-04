@@ -910,10 +910,12 @@ function cdArchive(on){
   const r=CD_EDIT,live=r&&PEOPLE.find(x=>x.id===r.id);if(!live)return;
   if(on&&live.admin&&!PEOPLE.some(x=>x.id!==live.id&&x.admin&&!staffArchived(x))){toast('You can\'t archive the last admin — make someone else an admin first.','err');return;}
   if(on&&!confirm('Archive '+live.name+'? They leave the pickers in Timeline and Office and keep their history.'))return;
-  const put=st=>savePeople(PEOPLE.map(x=>x.id===live.id?{...x,status:st}:x));
-  CD_EDIT=null;put(on?'Archived':'');
+  const put=ch=>savePeople(PEOPLE.map(x=>x.id===live.id?{...x,...ch}:x));
+  /* owner, 2026-12-04: archiving takes the admin permission with it (someone who has left must not keep
+     edit access); Restore does not hand it back. A row that never carried the flag is left alone. */
+  CD_EDIT=null;put(on?{status:'Archived',...(live.admin==null?{}:{admin:false,developer:false})}:{status:''});
   const prev=document.querySelector('#toasts .toast:last-child');if(prev&&prev._undo)prev.remove(); /* one Undo at a time: each reverses only its own save (as Office, item 114) */
-  toast(live.name+(on?' archived':' restored'),null,()=>put(live.status==null?'':live.status));
+  toast(live.name+(on?' archived':' restored'),null,()=>put({status:live.status==null?'':live.status,admin:live.admin,developer:live.developer}));
 }
 function cdPaintEditor(el){
   const r=CD_EDIT;

@@ -108,6 +108,14 @@ async function run(){
   await b.open('Pat Doe');b.click(b.q('#cdd-edit'));await wait(30);b.click(b.q('#cde-arch'));await wait(40);
   ok('P4 answering no archives nothing',b.writes().length===0&&!!b.q('#cde-arch'));
 
+  sec('P6b archiving an admin');
+  {const two=copy(staff);two[1].admin='1';const e=await people({staff:two});
+   await e.open('Pat Doe');e.click(e.q('#cdd-edit'));await wait(30);e.click(e.q('#cde-arch'));await wait(60);
+   let x=e.writes().pop();
+   ok('P6b archiving an admin removes the admin permission in the same save',x.f.status==='Archived'&&x.f.admin==='');
+   e.click([...e.qa('#toasts .toast')].pop().querySelector('.undo'));await wait(60);x=e.writes().pop();
+   ok('P6b Undo gives it back',x.f.status==='Active'&&x.f.admin==='1');}
+
   sec('P6 the last admin');
   await a.open('Sam');a.click(a.q('#cdd-edit'));await wait(30);
   const n1=a.writes().length,q1=a.asked.length;a.click(a.q('#cde-arch'));await wait(40);

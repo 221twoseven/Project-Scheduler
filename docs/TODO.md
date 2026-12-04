@@ -169,8 +169,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         `tests/test-v1760.js`.
       - *Limits left in place, 2026-12-04:* the directory keeps today's columns and its
         side-by-side layout until the new fields arrive (the next part); Activity keeps no
-        history yet; an archived person who is an admin keeps that permission until it is
-        unticked; Restore clears the status, and the next import writes HR's back.
+        history yet; archiving an admin leaves them the permission (changed 2026-12-04, owner: "Yes, remove
+        it": archiving now removes it, Undo gives it back and Restore does not; built, and
+        ships with the next People build, which adds its release-notes line); Restore clears the status, and the next import writes HR's back.
       - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
         waits on nothing.
       [owner, 2026-12-03; the People wireframe]
