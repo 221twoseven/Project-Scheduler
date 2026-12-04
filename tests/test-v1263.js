@@ -27,7 +27,7 @@ const staff=[
 
 /* v1.43.0: Office Extension became column 4 (nine columns), and the widths moved to a new key so
    ones saved by position never land a column off. Email and Perms each move one cell right. */
-const OX=src.indexOf('Office Extension')>=0,K=OX?'shopTimelineCdColW2':'shopTimelineCdColW',N=OX?9:8;
+const OX=src.indexOf('Office Extension')>=0,K=OX?'shopTimelineCdColW2':'shopTimelineCdColW',V77=src.indexOf("['dept','Department']")>=0,N=V77?11:OX?9:8; /* v1.77.0: Department and Engagement joined at the end, unpinned */
 const W=(a)=>JSON.stringify(OX?[...a,96]:a);
 const dom=bootPeople({data:{projects:[],tasks:[],staff,todos:[]},
   localStorage:{[K]:W([100,120,null,150,60,48,90,96])}});
@@ -44,7 +44,7 @@ setTimeout(()=>{
 
 function main(){
   sec('#13 R2 / R3 — fixed px tracks, the table as wide as its columns');
-  ok('R2/R3: the People template is '+N+' px tracks, no fr or auto', new RegExp('\\.cd-cols,\\.cd-row\\.pp7\\{grid-template-columns:\\s*(var\\(--cdc[1-9],\\d+px\\)\\s*){'+N+'};\\s*width:max-content;min-width:100%').test(src));
+  ok('R2/R3: the People template is '+N+' px tracks, no fr or auto', new RegExp('\\.cd-cols,\\.cd-row\\.pp7\\{grid-template-columns:\\s*(var\\(--cdc\\d+,\\d+px\\)\\s*){'+N+'};\\s*width:max-content;min-width:100%').test(src));
   ok('R1: header and rows share one template and the same side padding', qa('.cd-cols>span').length===N&&qa('.cd-row.pp7').length===4&&qa('.cd-row.pp7').every(r=>r.children.length===N), qa('.cd-row.pp7').map(r=>r.children.length).join());
   ok('R3 setup: the remembered widths are applied, the unpinned column 3 reads the stylesheet default', v(1)==='100px'&&v(2)==='120px'&&v(3)===''&&v(4)==='150px', [v(1),v(2),v(3),v(4)].join(' '));
   E("cdColDrag(new MouseEvent('mousedown',{clientX:100}),document.querySelectorAll('.cd-cols>span')[1],1)");
@@ -105,7 +105,9 @@ function main(){
   ok('R1: a data repaint keeps the sideways and the vertical scroll', q('#cd-rows').scrollLeft===30&&q('#cd-rows').scrollTop===40, q('#cd-rows').scrollLeft+' / '+q('#cd-rows').scrollTop);
 
   sec('#27 R2 — the divider and the column edge lines');
-  ok('R2: the list/detail divider is present and the split handle rides it', !!q('#cd-split')&&/\.cd-list\{[^}]*border-right:1px solid #E2E8F0/.test(src)&&/#cd-split\{flex:0 0 6px;margin-left:-3px/.test(src));
+  ok('R2: the list/detail divider is present and the split handle rides it (v1.77.0: the record sits below the table, under a line, and the handle is gone)',
+    V77?(!q('#cd-split')&&/\.cd-list\{[^}]*border-bottom:1px solid #E2E8F0/.test(src))
+      :(!!q('#cd-split')&&/\.cd-list\{[^}]*border-right:1px solid #E2E8F0/.test(src)&&/#cd-split\{flex:0 0 6px;margin-left:-3px/.test(src)));
   ok('R2 plan 3: every column edge draws its thin line', qa('.cd-cols>i.cd-grip').length===N&&/\.cd-grip::after\{[^}]*width:1px;background:#D8E2EF\}/.test(src));
 
   /* v1.58.0 (item 86) checked here that Timeline's Clients page took none of these columns;

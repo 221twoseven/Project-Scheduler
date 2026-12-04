@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.76.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.77.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -75,7 +75,6 @@ which you apply part by part ("Waiting on someone").
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
-| You | Apply Part E of the lists spec, before People's build: [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Parts A to D are applied (owner, 2026-12-04) | People's new fields saving |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
 | You | The company's Excel estimate template, saved on C: (item 136). The owner asked to be reminded: Claude asks for it again from 2026-12-07 | The estimate's export page, laid out to match the document the company already sends |
 | You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
@@ -167,10 +166,20 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         `Archived` to the existing `status` column; the pickers in Timeline and Office leave
         an archived person out; the import leaves their status alone. Suite
         `tests/test-v1760.js`.
-      - *Limits left in place, 2026-12-04:* the directory keeps today's columns and its
-        side-by-side layout until the new fields arrive (the next part); Activity keeps no
-        history yet; an archived person who is an admin keeps that permission until it is
-        unticked; Restore clears the status, and the next import writes HR's back.
+      - *2026-12-04, the second part is built (v1.77.0, build 9 of 12):* the lists spec's Part E
+        (applied by the owner): who a person reports to, their engagement (employee,
+        freelance, contractor, seasonal), skills and a profile note, in the editor and on the
+        Overview tab; the directory in the wireframe's layout (the table across the page, the
+        record under it) with today's nine columns kept and Department and Engagement added;
+        search by skill. Archiving now also removes the admin permission (owner, 2026-12-04).
+        Suite `tests/test-v1770.js`.
+      - *Still to build:* the Availability, Organization and Administration pages (build 10).
+      - *Limits left in place, 2026-12-04:* Department and Engagement are the last two
+        columns, not beside the name as the wireframe has them, so the widths people saved
+        for the other nine still fit; on a narrow window the table scrolls sideways to reach
+        them. Engagement and the older Freelance box are kept in step by the editor; someone
+        edited only in Timeline keeps what they had. Activity keeps no history yet. Restore
+        clears the status, and the next import writes HR's back.
       - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
         waits on nothing.
       [owner, 2026-12-03; the People wireframe]

@@ -520,6 +520,8 @@ const PERSON_COLS=[
   ['availability','text'],     /* v1.18.0: manual available/unavailable (freelancers); OOO ranges override */
   ['schedule','json'],         /* v1.22.0: weekly hours {days:[getDay ints],start:'HH:MM',end:'HH:MM'} */
   ['freelance','flag'],        /* v1.23.0: freelancer — no set weekly schedule */
+  ['reportsTo','text'],['reportsToId','text'], /* item 129 (v1.77.0, the lists spec Part E): their manager, by ID with the name beside it */
+  ['skills','text'],['engagement','text'],['profileNote','text'], /* skills, comma-separated; employee / freelance / contractor / seasonal; a note admins keep */
   ['listeningTo','text'],['listeningLink','text'],['listeningVerb','text'],['listeningShow','flag'] /* v1.12.0 (item 30): the "Listening to" quartet */
 ];
 function personToFields(p){const f={Title:p.name||'',depts:JSON.stringify(p.depts||[]),ooo:JSON.stringify(p.ooo||[]),email:p.email||'',phone:p.phone||'',role:p.role||'',appId:p.id};

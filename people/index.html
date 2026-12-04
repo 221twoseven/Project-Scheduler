@@ -14,7 +14,7 @@
      import. Merging two people moves the duplicate's names on projects, phases and to-dos to the
      kept person (the owner's pick, 2026-11-19): it changes names and refs only, and creates and
      deletes nothing there. Everyone signed in reads the roster; admins edit it. -->
-<link rel="stylesheet" href="../common/common.css?v=1.76.0">
+<link rel="stylesheet" href="../common/common.css?v=1.77.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -47,18 +47,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-head h1{font-size:22px;line-height:1.25;font-weight:600;color:#16202E}
 .cd-sub{font-size:12px;color:var(--ts-muted)}
 .cd-head .cd-src{margin-left:auto}
-.cd-body{flex:1;display:flex;min-height:0;position:relative}
+.cd-body{flex:1;display:flex;flex-direction:column;overflow:auto;min-height:0;position:relative} /* item 129 (v1.77.0): the wireframe's layout, the table above the record */
 .tb-menu{position:absolute;z-index:40;min-width:150px;padding:6px;background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:var(--ts-radius-dialog);box-shadow:var(--ts-shadow-floating)}
 .sm-item{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-radius:5px;background:none;font-size:12.5px;cursor:pointer}
 .sm-item:hover{background:var(--ts-selected)}
-.cd-list{width:56%;min-width:320px;max-width:820px;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cd-list{flex:none;max-height:46vh;border-bottom:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .cd-cols{display:grid;gap:4px 12px;align-items:center;padding:6px 14px 4px;
   font-size:var(--fs-fine);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts-muted);border-bottom:1px solid #EDF1F7}
 /* Each column reads its width from a var so the header grips can resize it (v1.17.0, v1.26.3);
-   nine tracks, column 4 is Office Extension (v1.43.0). */
+   eleven tracks: Department and Engagement are the last two (v1.77.0), so the nine before them keep their
+   places and the widths people saved. */
 .cd-cols,.cd-row.pp7{grid-template-columns:
   var(--cdc1,170px) var(--cdc2,150px) var(--cdc3,110px) var(--cdc4,120px) var(--cdc5,190px)
-  var(--cdc6,64px) var(--cdc7,48px) var(--cdc8,92px) var(--cdc9,96px);
+  var(--cdc6,64px) var(--cdc7,48px) var(--cdc8,92px) var(--cdc9,96px) var(--cdc10,130px) var(--cdc11,96px);
   width:max-content;min-width:100%;box-sizing:border-box}
 .cd-sched{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .cd-sched label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#33415A;text-transform:none;letter-spacing:0;font-weight:400;margin-bottom:0}
@@ -79,8 +80,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-grip:hover::after{left:4px;width:3px;background:#94A3B8}
 .cd-drv{text-align:center}
 .cd-row .cd-drv{font-size:12px;color:#11756F;font-weight:700}
-#cd-split{flex:0 0 6px;margin-left:-3px;cursor:col-resize}
-#cd-split:hover{background:#E2E8F0}
 .cd-perm{font-family:var(--mono);font-size:var(--fs-fine);font-weight:700;letter-spacing:.06em;color:#3B6FB5;background:#EAF1FB;border-radius:5px;padding:0 4px;margin-right:3px}
 .cd-perm.dev{color:#7C4FB0;background:#F2EBFA}
 .cdd-nick{font-weight:500;color:var(--ts-muted);font-size:.92em}
@@ -101,7 +100,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-avail.off{color:var(--ts-muted)}
 .cd-avset{grid-template-columns:1fr;gap:5px}
 .cd-avset .n{color:var(--ts-muted);font-size:11.5px}
-.cd-detail{flex:1;overflow-y:auto;padding:18px 26px;min-width:0}
+.cd-detail{flex:none;padding:18px 26px;min-width:0}
+.cdd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+.cdd-two h4{font-size:13px;font-weight:600}
+.cdd-two h4:not(:first-child){margin-top:22px}
+.cdd-av{margin-top:10px}
+.cdd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.cdd-chips span{font-size:11px;padding:3px 7px;border:1px solid var(--ts-line);border-radius:4px;color:var(--ts-muted)}
+#cd-tabpanel .cdd-note{border-left:2px solid var(--ts-line);padding-left:12px;margin-top:10px;white-space:pre-wrap;font-size:12.5px;color:#33415A}
+.cd-fg select,.cd-fg textarea{display:block;width:100%;max-width:420px;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid #CBD6E4;border-radius:6px;color:#16202E;background:var(--ts-panel)}
+.cd-fg textarea{min-height:72px;resize:vertical}
 /* item 129 (v1.76.0): the rail beside the page, the record's tabs, an archived person's mark */
 .shell{flex:1;min-height:0;display:flex}
 .shell .rail{position:static;height:auto;width:168px;flex:none;align-self:stretch}
@@ -156,7 +164,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   .cd-cols>span:nth-child(n+3):not(:nth-child(8)),.cd-row.pp7>:nth-child(n+3):not(:nth-child(8)),.cd-grip{display:none}
   .cd-tools{flex-wrap:wrap}.cd-tools input{flex:1 1 100%}
   .cd-head{padding:12px 16px 10px}.cd-detail{padding:16px}}
-@media(max-width:900px){.cd-body{flex-direction:column;overflow:auto}.cd-list{width:auto!important;max-width:none;border-right:none;border-bottom:1px solid #E2E8F0;max-height:45vh}#cd-split{display:none}#who{display:none}}
+@media(max-width:900px){.cdd-two{grid-template-columns:1fr}#who{display:none}}
 </style>
 </head>
 <body>
@@ -188,9 +196,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.76.0"></script>
+<script src="../common/common.js?v=1.77.0"></script>
 <script>
-const APP_VER='1.76.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.77.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SAVING=0,PENDING=null,RETRY=[];
@@ -205,8 +213,15 @@ const cdLive=()=>PEOPLE.filter(p=>!staffArchived(p));
 /* item 112: sortable columns. A key per column (Perms has none); blanks always sort last, then by name. */
 let CD_SORT={k:'name',dir:1};
 const CD_COLS=[['name','Name'],['role','Title'],['phone','Phone'],['ext','Office Extension'],['email','Email'],[null,'Perms'],
-  ['driver','Driver'],['status','Status'],['sched','Schedule']];
-const cdSortVal=(p,k)=>k==='role'?cdTitle(p.role):k==='driver'?(p.driver?'✓':''):k==='status'?cdAvail(p).txt:k==='sched'?schedTxt(p):String(p[k]||'');
+  ['driver','Driver'],['status','Status'],['sched','Schedule'],['dept','Department'],['engagement','Engagement']];
+/* item 129 (v1.77.0, the lists spec Part E): how someone is engaged; who they report to; their skills. A person with
+   no engagement saved reads as Freelance if the older freelance flag is set, and as nothing otherwise. */
+const ENGAGE={employee:'Employee',freelance:'Freelance',contractor:'Contractor',seasonal:'Seasonal'};
+const engOf=p=>{const k=String(p.engagement||'').trim().toLowerCase();return ENGAGE[k]?k:p.freelance?'freelance':'';};
+const reportsOf=p=>{const m=p.reportsToId&&PEOPLE.find(x=>x.id===p.reportsToId);return m?m.name:p.reportsTo||'';};
+const skillsOf=p=>String(p.skills||'').split(',').map(s=>s.trim()).filter(Boolean);
+const deptsOf=p=>[...new Set((p.depts||[]).map(pdCanon))].map(cdDeptLbl).join(' · ');
+const cdSortVal=(p,k)=>k==='dept'?deptsOf(p):k==='engagement'?(ENGAGE[engOf(p)]||''):k==='role'?cdTitle(p.role):k==='driver'?(p.driver?'✓':''):k==='status'?cdAvail(p).txt:k==='sched'?schedTxt(p):String(p[k]||'');
 function cdCmp(a,b){
   const k=CD_SORT.k,x=cdSortVal(a,k).trim(),y=cdSortVal(b,k).trim();
   if(!x!==!y)return x?-1:1;
@@ -460,7 +475,8 @@ async function cdMergePerson(keepId,dupId){
     paint();
     toast('Merged "'+dup.name+'" into "'+keep.name+'"'+(n?' — '+n+' assignment field'+(n===1?'':'s')+' rewritten.':'.'));
   };
-  const list=PEOPLE.filter(p=>p.id!==dup.id).map(p=>p.id===keep.id?merged:p);
+  /* v1.77.0: whoever reported to the duplicate reports to the person kept */
+  const list=PEOPLE.filter(p=>p.id!==dup.id).map(p=>p.id===keep.id?merged:p.reportsToId===dup.id?{...p,reportsToId:keep.id,reportsTo:keep.name}:p);
   GEN++;const old=PEOPLE;PEOPLE=list;paint();
   runSync(old,false,renames);
 }
@@ -635,15 +651,13 @@ function cdApplyTeam(ms){
 
 /* ===================== PANE AND COLUMN SIZES (v1.17.0, v1.26.3) ===================== */
 /* Remembered per browser, under Timeline's keys, so the sizes people set there carry over. */
-let CD_LISTW=null,CD_COLW=null;
-try{CD_LISTW=parseInt(localStorage.getItem('shopTimelineCdListW'),10)||null;
-    CD_COLW=JSON.parse(localStorage.getItem('shopTimelineCdColW2')||'null');}catch(e){}
+let CD_COLW=null;
+try{CD_COLW=JSON.parse(localStorage.getItem('shopTimelineCdColW2')||'null');}catch(e){}
 function cdApplySizes(){
   const list=document.querySelector('.cd-list');if(!list)return;
-  if(CD_LISTW){list.style.width=CD_LISTW+'px';list.style.maxWidth='none';}
   if(CD_COLW)CD_COLW.forEach((w,i)=>{if(w)list.style.setProperty('--cdc'+(i+1),w+'px');});
   /* a column nobody pinned fits its content on every paint; pinned ones never move */
-  for(let i=0;i<9;i++)if(!(CD_COLW&&CD_COLW[i]))cdFitCol(i,false);
+  for(let i=0;i<CD_COLS.length;i++)if(!(CD_COLW&&CD_COLW[i]))cdFitCol(i,false);
   cdGripSync();
 }
 /* Fit column i to its widest header or cell text, capped. Measures real layout — with no layout
@@ -674,18 +688,6 @@ function cdColDrag(e,sp,i){
     try{localStorage.setItem('shopTimelineCdColW2',JSON.stringify(CD_COLW));}catch(err){}};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
 }
-function cdSplitDrag(e){
-  e.preventDefault();
-  const list=document.querySelector('.cd-list');if(!list)return;
-  const body=list.parentElement,x0=e.clientX,w0=list.getBoundingClientRect().width;
-  const mv=ev=>{CD_LISTW=Math.round(Math.max(320,Math.min(body.clientWidth-280,w0+ev.clientX-x0)));
-    list.style.width=CD_LISTW+'px';list.style.maxWidth='none';
-    cdGripSync();};
-  const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);
-    try{localStorage.setItem('shopTimelineCdListW',String(CD_LISTW));}catch(err){}};
-  document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
-}
-
 /* ===================== THE PAGE ===================== */
 const M=()=>document.getElementById('main');
 function paintShell(){
@@ -725,7 +727,7 @@ function paintHead(){
 function paintFrame(){
   M().innerHTML='<div class="cd-head" id="cd-head"></div>'
    +'<div class="cd-body"><div class="cd-list"><div class="cd-tools">'
-   +'<input id="cd-q" type="search" placeholder="Search people…" aria-label="Search people">'
+   +'<input id="cd-q" type="search" placeholder="Search name, role or skill…" aria-label="Search people">'
    +('<select id="cd-dept" title="Show one department" aria-label="Show one department"><option value="all">All departments</option>'
       +SM_DEPTS.map(d=>'<option value="'+d[0]+'"'+(CD_DEPT===d[0]?' selected':'')+'>'+esc(d[1])+'</option>').join('')
       +(SCOLS.has('status')?'<option value="archived"'+(CD_DEPT==='archived'?' selected':'')+'>Archived</option>':'')+'</select>')
@@ -739,7 +741,6 @@ function paintFrame(){
    +'<div class="cd-cols">'+CD_COLS.map(([k,l])=>'<span'+(k==='driver'?' class="cd-drv"':'')+'>'
       +(k?'<button class="cd-sort" data-k="'+k+'">'+l+'</button>':l)+'</span>').join('')+'</div>'
    +'<div id="cd-rows-in"></div></div></div>'
-   +'<div id="cd-split" title="Drag to resize the two panes"></div>'
    +'<div class="cd-detail" id="cd-detail" aria-live="polite"></div>'
    +'<div id="cd-colmenu" class="tb-menu hidden" role="menu"><button class="sm-item" id="cd-reset-w" role="menuitem">Reset widths</button></div>'
    +'</div>';
@@ -749,7 +750,6 @@ function paintFrame(){
   document.getElementById('cd-dept').addEventListener('change',ev=>{CD_DEPT=ev.target.value;cdPaintRows();});
   const pf=document.getElementById('cd-perm');
   if(pf){pf.value=CD_PF;pf.addEventListener('change',()=>{CD_PF=pf.value;cdPaintRows();});}
-  document.getElementById('cd-split').addEventListener('mousedown',cdSplitDrag);
   document.querySelectorAll('.cd-sort').forEach(b=>b.addEventListener('click',()=>{
     CD_SORT=CD_SORT.k===b.dataset.k?{k:b.dataset.k,dir:-CD_SORT.dir}:{k:b.dataset.k,dir:1};
     cdSortMarks();cdPaintRows();}));
@@ -769,7 +769,7 @@ function paintFrame(){
   cm.addEventListener('click',ev=>ev.stopPropagation());
   document.getElementById('cd-reset-w').addEventListener('click',()=>{
     CD_COLW=null;try{localStorage.removeItem('shopTimelineCdColW2');}catch(e){}
-    const list=document.querySelector('.cd-list');for(let i=1;i<=9;i++)list.style.removeProperty('--cdc'+i);
+    const list=document.querySelector('.cd-list');for(let i=1;i<=CD_COLS.length;i++)list.style.removeProperty('--cdc'+i);
     cdApplySizes();cm.classList.add('hidden');});
 }
 const colMenuClose=()=>{const cm=document.getElementById('cd-colmenu');if(cm&&!cm.classList.contains('hidden')){cm.classList.add('hidden');return true;}return false;};
@@ -783,7 +783,7 @@ function cdPaintRows(){
    /* v1.17.0: the permission slice — admins include developers; viewer = no admin flag */
    .filter(p=>CD_PF==='all'||!permsLive()
      ||(CD_PF==='admin'?p.admin:CD_PF==='dev'?p.developer:CD_PF==='fb'?p.feedbackRecipient:!p.admin))
-   .filter(p=>!qq||[p.name,p.role,p.email,p.phone,p.ext].some(v=>String(v||'').toLowerCase().includes(qq))
+   .filter(p=>!qq||[p.name,p.role,p.email,p.phone,p.ext,p.skills].some(v=>String(v||'').toLowerCase().includes(qq))
      ||(qq.replace(/\D/g,'').length>=3&&String(p.phone||'').replace(/\D/g,'').includes(qq.replace(/\D/g,'')))) /* v1.43.0 (9c): a number finds its person however it's typed */
    .map(p=>{const av=cdAvail(p);
      const perm=permsLive()
@@ -800,7 +800,8 @@ function cdPaintRows(){
       +'<span>'+perm+'</span>'
       +'<span class="cd-drv">'+(p.driver?'✓':'')+'</span>'
       +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.txt)+'</span>'
-      +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span></div>';});
+      +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span>'
+      +'<span class="cd-mut">'+esc(deptsOf(p))+'</span><span class="cd-mut">'+(ENGAGE[engOf(p)]||'')+'</span></div>';});
   /* item 108: a miss names the search and offers Clear (search and filters) */
   const fl=CD_DEPT!=='all'||(CD_PF!=='all'&&permsLive());
   box.innerHTML=rows.join('')||'<div class="cd-empty">'
@@ -820,8 +821,7 @@ function cdPaintRows(){
       if(CD_EDIT&&!confirm('Discard the changes to this record?'))return;
       CD_EDIT=null;CD_SEL=r.dataset.id;
       cdPaintRows();cdPaintDetail();
-      /* item 115: stacked (900px and under), the record sits below the list; bring it into view */
-      if(window.matchMedia&&matchMedia("(max-width:900px)").matches){const d=document.getElementById("cd-detail");if(d.scrollIntoView)d.scrollIntoView({block:"start"});}};
+      };
     r.addEventListener('click',pick);
     r.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();}});
   });
@@ -858,21 +858,7 @@ function cdPaintDetail(){
    +(per.nickname&&per.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(per.nickname.trim())+'&rdquo;</span>':'')+(staffArchived(per)?'<span class="cd-arch">Archived</span>':'')+'</h3>'
    +(per.role?'<div class="cdd-role">'+esc(cdTitle(per.role))+'</div>':'')+'</div>'
    +'<div class="tabs" role="tablist" aria-label="Person record">'+CD_TABS.map((t,i)=>'<button role="tab" id="cd-tab-'+i+'" aria-controls="cd-tabpanel" aria-selected="'+(CD_TAB===t)+'" tabindex="'+(CD_TAB===t?0:-1)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div>'
-   +'<div id="cd-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="cd-tab-'+CD_TABS.indexOf(CD_TAB)+'">'+(CD_TAB!=='Overview'?cdTabBody(per,asn):'<dl>'
-   +'<div class="cdd-f"><dt>Work email</dt><dd>'+(per.email?esc(per.email):'—')+'</dd></div>'
-   +'<div class="cdd-f"><dt>Phone</dt><dd>'+(per.phone?esc(per.phone):'—')+'</dd></div>'
-   +(per.ext?'<div class="cdd-f"><dt>Office Extension</dt><dd>'+esc(per.ext)+'</dd></div>':'')
-   +(schedTxt(per)?'<div class="cdd-f"><dt>Schedule</dt><dd>'+esc(schedTxt(per))+'</dd></div>':'')
-   +(per.driver!=null?'<div class="cdd-f"><dt>Driver</dt><dd>'+(per.driver?'Yes':'—')+'</dd></div>':'')
-   +'<div class="cdd-f"><dt>Departments</dt><dd>'+([...new Set((per.depts||[]).map(pdCanon))].map(d=>esc(cdDeptLbl(d))).join(' · ')||'—')+'</dd></div>'
-   +'<div class="cdd-f"><dt>Availability</dt><dd>'
-     +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.now?av.txt:'Available')+'</span>'
-     +(upcoming.length?upcoming.map(o=>'<div class="cdd-ooo"><span>'+fmtNice(o.start)+' – '+fmtNice(o.end)+'</span>'+(oooNote(o)?'<span class="n">'+esc(oooNote(o))+'</span>':'')+'</div>').join(''):'<div class="cdd-ooo"><span class="n">No upcoming time off</span></div>')
-   +'</dd></div>'
-   +(permsLive()?'<div class="cdd-f"><dt>Permissions</dt><dd>'
-     +([per.admin?'Admin':'',per.feedbackRecipient?'Receives feedback':''].filter(Boolean).join(' · ')||'—')
-   +'</dd></div>':'')
-   +'</dl>')+'</div>'
+   +'<div id="cd-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="cd-tab-'+CD_TABS.indexOf(CD_TAB)+'">'+(CD_TAB!=='Overview'?cdTabBody(per,asn):cdOverview(per,av,upcoming))+'</div>'
    +'<div class="cdd-foot"><span style="flex:1"></span>'
    +(isAdmin()?'<button class="btn btn-primary" id="cdd-edit">Edit</button>':'')+'</div></div>';
   /* a click or an arrow key picks a tab (Design-Language §9) */
@@ -886,6 +872,24 @@ function cdPaintDetail(){
   });
 }
 
+/* item 129 (v1.77.0): the Overview tab, in the wireframe's two columns. The new fields show once
+   the staff list has their columns. */
+function cdOverview(per,av,upcoming){
+  const f=(k,v)=>'<div class="cdd-f"><dt>'+k+'</dt><dd>'+v+'</dd></div>',sk=skillsOf(per);
+  return '<div class="cdd-two"><section><h4>Work Profile</h4><dl>'
+    +f('Work email',per.email?esc(per.email):'—')+f('Phone',per.phone?esc(per.phone):'—')
+    +(per.ext?f('Office Extension',esc(per.ext)):'')
+    +(SCOLS.has('reportsToId')?f('Reports to',esc(reportsOf(per)||'—')):'')
+    +(engOf(per)?f('Engagement',ENGAGE[engOf(per)]):'')
+    +(schedTxt(per)?f('Schedule',esc(schedTxt(per))):'')
+    +(per.driver!=null?f('Driver',per.driver?'Yes':'—'):'')
+    +f('Departments',esc(deptsOf(per))||'—')
+    +(permsLive()?f('Permissions',[per.admin?'Admin':'',per.feedbackRecipient?'Receives feedback':''].filter(Boolean).join(' · ')||'—'):'')+'</dl>'
+    +(sk.length?'<div class="cdd-chips" aria-label="Skills">'+sk.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>':'')
+    +'</section><section><h4>Availability</h4><div class="cdd-av"><span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.now?av.txt:'Available')+'</span>'
+    +(upcoming.length?upcoming.map(o=>'<div class="cdd-ooo"><span>'+fmtNice(o.start)+' – '+fmtNice(o.end)+'</span>'+(oooNote(o)?'<span class="n">'+esc(oooNote(o))+'</span>':'')+'</div>').join(''):'<div class="cdd-ooo"><span class="n">No upcoming time off</span></div>')+'</div>'
+    +(SCOLS.has('profileNote')?'<h4>Profile Note</h4><p class="cdd-note">'+esc(String(per.profileNote||'').trim()||'No profile note.')+'</p>':'')+'</section></div>';
+}
 /* item 129: the tabs beside Overview. Assignments are Timeline's, read here; the HR details wait
    for a protected store (item 27), so they are locked fields; People keeps no history yet. */
 function cdTabBody(per,asn){
@@ -910,10 +914,12 @@ function cdArchive(on){
   const r=CD_EDIT,live=r&&PEOPLE.find(x=>x.id===r.id);if(!live)return;
   if(on&&live.admin&&!PEOPLE.some(x=>x.id!==live.id&&x.admin&&!staffArchived(x))){toast('You can\'t archive the last admin — make someone else an admin first.','err');return;}
   if(on&&!confirm('Archive '+live.name+'? They leave the pickers in Timeline and Office and keep their history.'))return;
-  const put=st=>savePeople(PEOPLE.map(x=>x.id===live.id?{...x,status:st}:x));
-  CD_EDIT=null;put(on?'Archived':'');
+  const put=ch=>savePeople(PEOPLE.map(x=>x.id===live.id?{...x,...ch}:x));
+  /* owner, 2026-12-04: archiving takes the admin permission with it (someone who has left must not keep
+     edit access); Restore does not hand it back. A row that never carried the flag is left alone. */
+  CD_EDIT=null;put(on?{status:'Archived',...(live.admin==null?{}:{admin:false,developer:false})}:{status:''});
   const prev=document.querySelector('#toasts .toast:last-child');if(prev&&prev._undo)prev.remove(); /* one Undo at a time: each reverses only its own save (as Office, item 114) */
-  toast(live.name+(on?' archived':' restored'),null,()=>put(live.status==null?'':live.status));
+  toast(live.name+(on?' archived':' restored'),null,()=>put({status:live.status==null?'':live.status,admin:live.admin,developer:live.developer}));
 }
 function cdPaintEditor(el){
   const r=CD_EDIT;
@@ -926,6 +932,11 @@ function cdPaintEditor(el){
       phones, its own field and never part of the phone number; Employee Contacts doesn't carry one */
    +'<div class="cd-fg"><label for="cde-ext">Office Extension</label><input id="cde-ext" type="text" inputmode="numeric" placeholder="Optional — for calls between office phones"></div>'
    +'<div class="cd-fg"><label for="cde-role">Role / title</label><input id="cde-role" type="text"></div>'
+   /* item 129 (v1.77.0): each of these shows once the staff list has its column (the lists spec, Part E) */
+   +(SCOLS.has('reportsToId')?'<div class="cd-fg"><label for="cde-reports">Reports to</label><select id="cde-reports"></select></div>':'')
+   +(SCOLS.has('engagement')?'<div class="cd-fg"><label for="cde-eng">Engagement</label><select id="cde-eng">'+Object.entries(ENGAGE).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></div>':'')
+   +(SCOLS.has('skills')?'<div class="cd-fg"><label for="cde-skills">Skills</label><input id="cde-skills" type="text" placeholder="Separated by commas"></div>':'')
+   +(SCOLS.has('profileNote')?'<div class="cd-fg"><label for="cde-pnote">Profile note</label><textarea id="cde-pnote" placeholder="A note admins keep about this person. Not private HR detail."></textarea></div>':'')
    +'<div class="cd-fg"><label>Driver</label><div class="cd-depts">'
      +'<label><input type="checkbox" id="cde-driver"> Drives for the company</label></div></div>'
    +'<div class="cd-fg"><label>Departments</label><div class="cd-depts" id="cde-depts"></div></div>'
@@ -980,6 +991,16 @@ function cdPaintEditor(el){
     if(m&&!r.email){r.email=m.email;em.value=m.email;}});
   em.addEventListener('input',()=>{r.email=em.value;});
   ro.addEventListener('input',()=>{r.role=ro.value;});
+  const rp=document.getElementById('cde-reports'),eg=document.getElementById('cde-eng'),sk=document.getElementById('cde-skills'),pn=document.getElementById('cde-pnote');
+  if(rp){ /* someone who has left People stays offered where they are already named */
+    rp.innerHTML='<option value="">No one</option>'+(r.reportsToId&&!cdLive().some(p=>p.id===r.reportsToId)?'<option value="'+esc(r.reportsToId)+'">'+esc(reportsOf(r)||'Someone no longer in People')+'</option>':'')
+      +cdLive().filter(p=>p.id!==r.id).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+    rp.value=r.reportsToId||'';rp.addEventListener('change',()=>{r.reportsToId=rp.value;});}
+  if(sk){sk.value=r.skills||'';sk.addEventListener('input',()=>{r.skills=sk.value;});}
+  if(pn){pn.value=r.profileNote||'';pn.addEventListener('input',()=>{r.profileNote=pn.value;});}
+  /* Freelance here ticks the older Freelance box (Timeline reads that one), and the box sets this back */
+  if(eg){eg.value=engOf(r)||'employee';eg.addEventListener('change',()=>{r.engagement=eg.value;const fr=document.getElementById('cde-free');
+    if(fr.checked!==(eg.value==='freelance')){fr.checked=eg.value==='freelance';fr.dispatchEvent(new Event('change'));}});}
   const dp=document.getElementById('cde-depts');
   for(const[did,lbl]of SM_DEPTS){
     const lb=document.createElement('label');
@@ -1009,7 +1030,8 @@ function cdPaintEditor(el){
    const frSync=()=>['cde-sched','cde-sched-hrs'].forEach(id=>{const b=document.getElementById(id);
      b.classList.toggle('off',fr.checked);b.querySelectorAll('input').forEach(i=>i.disabled=fr.checked);});
    fr.checked=!!r.freelance;frSync();
-   fr.addEventListener('change',()=>{r.freelance=fr.checked;frSync();});}
+   fr.addEventListener('change',()=>{r.freelance=fr.checked;frSync();
+     const eg=document.getElementById('cde-eng');if(eg&&fr.checked!==(eg.value==='freelance')){eg.value=fr.checked?'freelance':'employee';r.engagement=eg.value;}});}
   /* v1.18.0: keep the radios honest — an active OOO range selects the automatic option;
      otherwise the manual choice (default Available) shows. */
   const avSync=()=>{
@@ -1086,6 +1108,10 @@ function cdSavePerson(){
     availability:r.availability==null?null:r.availability,
     schedule:r.schedule==null?null:{days:(r.schedule.days||[]).map(Number).sort(),start:r.schedule.start||'',end:r.schedule.end||''},
     freelance:r.freelance==null?null:!!r.freelance,
+    /* item 129 (v1.77.0): written once the list has the column; a manager is saved as their ID with the name beside it */
+    ...(()=>{const col=(k,v)=>SCOLS.has(k)?v:(r[k]==null?null:r[k]),m=r.reportsToId&&PEOPLE.find(x=>x.id===r.reportsToId);
+      return {reportsToId:col('reportsToId',r.reportsToId||''),reportsTo:col('reportsTo',m?m.name:r.reportsToId?r.reportsTo||'':''),
+        skills:col('skills',skillsOf(r).join(', ')),engagement:col('engagement',engOf(r)||'employee'),profileNote:col('profileNote',String(r.profileNote||'').trim())};})(),
     listeningTo:r.listeningTo==null?null:r.listeningTo,
     listeningLink:r.listeningLink==null?null:r.listeningLink,
     listeningVerb:r.listeningVerb==null?null:r.listeningVerb,

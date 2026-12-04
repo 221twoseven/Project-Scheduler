@@ -80,7 +80,7 @@ async function run(){
   sec('R2: the directory');
   const rows=()=>qa('#cd-rows .cd-row');
   ok('everyone, A–Z', rows().map(r=>txt(r.querySelector('b'))).join('|')==='Alex Reyes|Pat D.|Pat Doe|Sam');
-  ok('the nine columns', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule');
+  ok('the nine columns', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule|Department|Engagement'); /* v1.77.0: two more, last */
   ok('a title shows without its HR code, a phone in the one format', rows()[3].children[1].textContent==='Project Manager'&&rows()[2].children[2].textContent==='555-555-0102');
   type(q('#cd-q'),'5550102');
   ok('a phone number finds its person however it\'s typed', rows().length===1&&/Pat Doe/.test(txt(rows()[0])));
