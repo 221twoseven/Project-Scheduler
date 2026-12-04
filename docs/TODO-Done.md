@@ -7,6 +7,67 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
+      **Shipped v1.74.0 (PR #269, 2026-12-04), build 7 of 12.**
+      item 102; the last step, after item 11). Office shows money; it never becomes a
+      ledger.
+      - *Per project (a Financials tab on item 103's record):* the approved baseline from
+        the locked estimate (item 44); actual costs, invoices and payments imported from
+        QuickBooks; labor hours from TimeClock+; open commitments from wherever they live.
+        Every figure shows its source and when it was last imported; a missing value is
+        never shown as zero.
+      - *Then, portfolio reports:* pipeline by stage, closeout aging, outstanding billing,
+        estimate against actual. Quoted pipeline, approved contract value, invoiced and
+        collected are kept apart.
+      - *Before any of it:* the definitions — how a commitment becomes an actual, labor
+        cost basis, change orders against the budget, which margin — and who may see each
+        figure (item 26). The Office wireframe's forecast (actual + commitments + cost to
+        finish) holds only if those amounts never overlap.
+      - Behind the Systems API only (Office's shape, ruling 3).
+      - *Waits on:* items 44, 11, 26; the integrations decision (the formats); the
+        Bookkeeper's and Purchasing's answers ("Material to gather"); item 51 and the
+        data-platform ruling.
+      - *v2 (owner, 2026-12-03):* v2 builds the Financials tab and the Reports page to the
+        wireframe now, with every dollar figure a locked field (item 126) and the counts
+        live (projects per stage, needs closeout, closeout exceptions). Real figures still
+        wait on the Systems API, as below.
+      - *As built (v1.74.0):* the Reports page, to the wireframe: Pipeline value, Active
+        contract value and Closed known revenue as locked fields beside a live Needs closeout
+        count; Pipeline by Stage (how many leads, estimates and jobs ready to open, each
+        stage's value locked); Closeout Exceptions (each job in closeout with its PM, its age
+        and its status); Active Project Financials (a row per active job, five locked
+        columns). A project's Financials tab gains a live Billing state (not invoiced,
+        invoice sent, exception) from closeout's `billingStatus`, and a line naming where
+        each figure will come from. Neither writes. Suite `tests/test-v1740.js`.
+      - *Limits left in place, 2026-12-04:* every dollar figure is locked until the Systems
+        database ("Later"); the definitions and who may see each figure are still to be
+        gathered from the Bookkeeper ("Material to gather"). No report by period, no export.
+      [`Office-Reconciliation.md` §3, item B]
+
+- [x] **128. Office's Administration page** (owner, 2026-12-03: the whole Office
+      **Shipped v1.74.0 (PR #269, 2026-12-04), build 7 of 12.**
+      wireframe). Three panels: the cost-code registry (each client's alias and the codes
+      issued, read from items 105 and 42); integrations (QuickBooks, TimeClock+, Timeline,
+      SharePoint, the Azure API, each with its real state today); who does what (the roles
+      and their authority, as the owner rules them). Read-only in v2.
+      - *Waits on:* items 42 and 105; the owner's answer on who uses Office ("Waiting on
+        someone").
+      - *As built (v1.74.0):* the Administration page, to the wireframe. Cost Code Registry:
+        a row per client with its alias, how many codes it has been issued (the codes list,
+        Timeline's projects and past projects, counted once) and the next code an opening
+        would issue; a client with no alias and two clients on one alias are marked.
+        Integrations: what is true today (QuickBooks and TimeClock+ recorded by hand,
+        Timeline and SharePoint connected, the Systems database not built). Access &
+        Responsibilities: the wireframe's five roles, marked as not enforced. Read-only.
+        The numbering was checked against the cost code workbook (owner's copy,
+        2026-12-04): the alias, two or three letters, then three digits, the next number one
+        after the client's last.
+      - *Limits left in place, 2026-12-04:* the registry does not edit an alias (that is the
+        client's record) and does not import the workbook's history; the owner pastes it
+        into `SystemsTemp_CostCodes`. The roles are not enforced until the owner names the
+        people.
+      [owner, 2026-12-03; the Office wireframe]
+
 - [x] **10. Automatic status vs closeout.** A project set to Automatic marks itself
       **Shipped v1.73.0 (PR #268, 2026-12-04), build 6 of 12.**
       Complete when its last install *or shipping* bar ends (v1.20.6). Under item 11,

@@ -9,6 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.74.0 — Dec 4, 2026
+- Office: a Reports page. It counts the jobs that need closeout and the leads, estimates and approved jobs in the pipeline, lists each job in closeout with its status and age, and lists the active projects. Dollar figures are drawn locked until the Systems database.
+- Office: an Administration page. The cost code registry shows each client's alias, how many codes it has been issued and the next code Office will issue; a client with no alias, or two clients sharing one, is marked. It also says which outside systems are connected today.
+- Office: a project's Financials tab shows its billing state (not invoiced, invoice sent or exception) once closeout has recorded it.
+
 ## v1.73.0 — Dec 4, 2026
 - Office: closeout, on a finished job's Closeout tab. The PM ticks four lines and submits; the closeout is verified or returned with a reason; the invoice is recorded as sent, or an exception is raised; then the job is closed.
 - Office: a finished job opened in Office shows under Needs closeout with how long ago its work ended, until it is closed. An earlier finished job stays closed unless someone starts its closeout.

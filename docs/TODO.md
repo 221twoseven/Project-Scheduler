@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.73.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.74.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -56,16 +56,15 @@ which you apply part by part ("Waiting on someone").
 1. **The estimator, with made-up figures on one sample client** — the pricing mechanics of
    the Project Director's estimating tool, in Office; dollar fields that take numbers on the
    sample client only (items 134, 135).
-2. **Financials, Reports and Administration**, dollars locked (items 104, 128).
-3. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1 and 2.
-4. **Each fact in one place** — Timeline stops creating staff rows; one client link
+2. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1.
+3. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-5. **The Systems page says what each product does** (item 131).
-6. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-7. **The backend's case for management** — what each locked field needs, the Azure cost
+4. **The Systems page says what each product does** (item 131).
+5. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+6. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
-8. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+7. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -76,8 +75,8 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | Apply Part E of the lists spec, before People's build: [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Parts A to D are applied (owner, 2026-12-04) | People's new fields saving |
-| You | Put the cost-code workbook's history into `SystemsTemp_CostCodes` (paste the codes into `Title`), or put the workbook on C: for me to load (item 42). The workbook holds only each client's code history and next number (owner, 2026-12-04) | Office never issuing a number the workbook already used; retiring the workbook for new codes |
-| You | The estimating tool's code or workbook, somewhere I can read it (a folder in this repository's private tracker, or a path on C:), and who can answer questions about its rules (item 134) | The estimator |
+| You | Paste the cost-code workbook's history into `SystemsTemp_CostCodes`, in the `Title` column (item 42). Claude read the owner's copy on 2026-12-04 and wrote the codes out, once each, as a list to paste; it can't write to SharePoint itself. Office's numbering matches the workbook's (item 128) | Office never issuing a number the workbook already used; retiring the workbook for new codes |
+| You | The estimating tool's source code, on C: (item 134): the owner is asking its developer (2026-12-04). Claude read the pricing math itself from the tool's page script on 2026-12-04, so the estimator can be built; the source adds the tool's 50 pricing tests to check a copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | The estimator |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -138,40 +137,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
-      item 102; the last step, after item 11). Office shows money; it never becomes a
-      ledger.
-      - *Per project (a Financials tab on item 103's record):* the approved baseline from
-        the locked estimate (item 44); actual costs, invoices and payments imported from
-        QuickBooks; labor hours from TimeClock+; open commitments from wherever they live.
-        Every figure shows its source and when it was last imported; a missing value is
-        never shown as zero.
-      - *Then, portfolio reports:* pipeline by stage, closeout aging, outstanding billing,
-        estimate against actual. Quoted pipeline, approved contract value, invoiced and
-        collected are kept apart.
-      - *Before any of it:* the definitions — how a commitment becomes an actual, labor
-        cost basis, change orders against the budget, which margin — and who may see each
-        figure (item 26). The Office wireframe's forecast (actual + commitments + cost to
-        finish) holds only if those amounts never overlap.
-      - Behind the Systems API only (Office's shape, ruling 3).
-      - *Waits on:* items 44, 11, 26; the integrations decision (the formats); the
-        Bookkeeper's and Purchasing's answers ("Material to gather"); item 51 and the
-        data-platform ruling.
-      - *v2 (owner, 2026-12-03):* v2 builds the Financials tab and the Reports page to the
-        wireframe now, with every dollar figure a locked field (item 126) and the counts
-        live (projects per stage, needs closeout, closeout exceptions). Real figures still
-        wait on the Systems API, as below.
-      [`Office-Reconciliation.md` §3, item B]
-
-- [ ] **128. Office's Administration page** (owner, 2026-12-03: the whole Office
-      wireframe). Three panels: the cost-code registry (each client's alias and the codes
-      issued, read from items 105 and 42); integrations (QuickBooks, TimeClock+, Timeline,
-      SharePoint, the Azure API, each with its real state today); who does what (the roles
-      and their authority, as the owner rules them). Read-only in v2.
-      - *Waits on:* items 42 and 105; the owner's answer on who uses Office ("Waiting on
-        someone").
-      [owner, 2026-12-03; the Office wireframe]
 
 - [ ] **129. People, to its wireframe** (owner, 2026-12-03: "Whole wireframe; private HR
       fields greyed"). People is Timeline's old page moved as it was (item 87). v2 builds
@@ -239,8 +204,13 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         deletes (item 44's notes).
       - *Where the figures are kept:* on the sample client, a temporary list (item 135). On
         every other client the fields stay locked until the Systems database.
-      - *Waits on:* the tool's code or workbook, readable from here ("Waiting on someone");
-        item 135. This is a build beyond the twelve planned (owner's budget, 2026-12-03):
+      - *2026-12-04:* the pricing math was read from the tool's own page script (the
+        owner signed in; the script holds the whole pricing function): line pricing, flat
+        rate against per item, the spread across locations, design and percentage fees,
+        rounding, discount, global markup, tax per location, the print formulas. Its real
+        rates and estimates are not copied; item 135's figures are made up.
+      - *Waits on:* item 135's spec (how a client is marked as the sample, and its list).
+        The tool's source would add its 50 tests to check against ("Waiting on someone"). This is a build beyond the twelve planned (owner's budget, 2026-12-03):
         it is either a thirteenth or it takes one of the five corrections.
       [owner, 2026-12-04]
 

@@ -38,7 +38,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 4 | The estimate record | 44 | [v1.71.0](2026-12-04-office-estimate-record.md) |
 | 5 | Cost codes; opening the project in Office; Timeline's "schedule this job" | 42, 43 | [v1.72.0](2026-12-04-office-opening-a-project.md) |
 | 6 | Closeout, with the Meeting Sheet's closeout column; a project's documents and activity | 11, 10 | [v1.73.0](2026-12-04-office-closeout.md) |
-| 7 | Financials, Reports and Administration, dollars locked | 104, 128 | |
+| 7 | Financials, Reports and Administration, dollars locked | 104, 128 | [v1.74.0](2026-12-04-office-reports-administration.md) |
 | 8 | People: the rail, the record's tabs, archive | 129 | |
 | 9 | People: the new fields and directory columns | 129 | |
 | 10 | People: the Availability, Organization and Administration pages; HR fields locked | 129 | |

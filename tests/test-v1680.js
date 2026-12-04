@@ -76,7 +76,7 @@ async function run(){
   ok('with no address, the client list shows', !!q('#list')&&txt(q('#main h1'))==='Clients');
 
   sec('R1: the rail');
-  ok('the rail lists Overview (v1.70.0), Projects, then Clients', qa('#rail a').map(txt).join('|')==='Overview|Projects|Clients', qa('#rail a').map(txt).join('|'));
+  ok('the rail lists Overview (v1.70.0), Projects, then Clients (and v1.74.0\'s two pages)', qa('#rail a').map(txt).join('|').startsWith('Overview|Projects|Clients'), qa('#rail a').map(txt).join('|'));
   ok('…and marks Clients as the page you\'re on', txt(q('#rail a[aria-current="page"]'))==='Clients');
   ok('it is a labelled navigation landmark', q('#rail').tagName==='NAV'&&q('#rail').getAttribute('aria-label')==='Office');
   await go('#/projects');
