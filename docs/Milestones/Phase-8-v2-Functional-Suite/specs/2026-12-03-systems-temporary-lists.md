@@ -48,7 +48,7 @@ budget or an invoice amount.**
 
 | Column | Type | Holds |
 |---|---|---|
-| `status` | Text | `active`, `prospect` or `inactive`. Empty reads as active. An inactive client leaves the pickers and keeps its history |
+| `status` | Text | `active`, `prospect`, `inactive` or `sample` (Part F). Empty reads as active. An inactive client leaves the pickers and keeps its history |
 | `sector` | Text | The client's line of business, typed freely ("Retail & display") |
 | `accountOwner` | Text | The name of the person here who looks after the client, picked from People |
 | `accountOwnerId` | Text | That person's ID in the staff list, so a renamed person stays linked |
@@ -211,10 +211,33 @@ One row per checklist line per person. `Title` = the line ("Issue shop keys").
 
 ---
 
+## Part F — the sample client's estimate figures (the estimator, build 13)
+
+The one exception to "no dollar figure" (owner, 2026-12-04): made-up figures on a sample
+client, so the estimator can be shown working. Nothing here holds a real job's money.
+
+### One new column on `SystemsTemp_Estimates`
+
+| Column | Type | Holds |
+|---|---|---|
+| `figures` | Notes | One estimate revision's inputs, as one JSON document: its markups, rounding, global markup and discount, its locations (name, tax rate, exempt) and its items with their lines. Written only for a sample client. Totals are worked out, never stored |
+
+"Notes" is **Multiple lines of text**, plain text, as in Part C. Until the column exists,
+a sample client's Estimate tab says the figures aren't set up.
+
+### No new column to mark the sample
+
+A client is the sample when its `status` (Part A) is `sample`: pick **Sample** in the
+client's Status field in Office. The column already exists; if it is a Choice column on
+your list rather than Text, add `sample` to its choices.
+
+---
+
 ## Not in this spec, on purpose
 
-- **Any dollar figure.** Estimate prices and costs, budgets, actuals, commitments, invoice
-  and payment amounts are drawn locked in the apps and stored nowhere.
+- **Any real dollar figure.** Estimate prices and costs, budgets, actuals, commitments, invoice
+  and payment amounts are drawn locked in the apps and stored nowhere, except a sample
+  client's made-up estimate figures (Part F).
 - **Private HR details** (pay basis, payroll source, company ID). Drawn locked until HR
   names them and a protected store exists.
 - **Permissions.** These lists inherit the site's permissions, as the other

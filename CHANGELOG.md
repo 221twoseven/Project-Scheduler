@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.75.0 — Dec 4, 2026
+- Office: an estimate on the sample client prices itself. Add locations and items, enter labor, materials and install lines, and the cost, the invoiced total and each location's tax work out as you type, with the estimating tool's arithmetic.
+- Office: every markup, the rounding step, the global markup and discount, and each line's rate, method and markup can be changed on the estimate itself. A new revision starts from the figures of the one before it.
+- Office: a client can be given the status Sample. Only a sample client's estimates take dollar figures, and those are made up; every other client's stay locked.
+- Office: a client's cost-code alias can be four letters.
+
 ## v1.74.0 — Dec 4, 2026
 - Office: a Reports page. It counts the jobs that need closeout and the leads, estimates and approved jobs in the pipeline, lists each job in closeout with its status and age, and lists the active projects. Dollar figures are drawn locked until the Systems database.
 - Office: an Administration page. The cost code registry shows each client's alias, how many codes it has been issued and the next code Office will issue; a client with no alias, or two clients sharing one, is marked. It also says which outside systems are connected today.

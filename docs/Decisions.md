@@ -65,11 +65,19 @@ ruling 4 and keep ruling 3:
 5. *The estimator copies the estimating tool's arithmetic* (owner, 2026-12-04): "we
    should duplicate all math: variables, operators, and mechanics from that estimator, as
    its provenance has roots in our project director's tenure and his project documents
-   now in use company-wide" (item 134).
+   now in use company-wide" (item 134). *Same fields and math, Office's look* (owner,
+   2026-12-04): every input the tool lets a user change stays changeable on each estimate
+   ("all variables are editable by the user (e.g. markup can be changed per estimate). this
+   feature should remain"); it sits in a lead's Estimate tab, on Office's clients, leads and
+   revisions, and the tool's screens, client list and shared password are not copied.
 6. *A cost code is the client's alias, then three digits* (owner, 2026-12-04): "ALD042
    and AL042 would both be correct, depending on what's been established for the client.
    New clients' aliases would depend on whether there are any conflicts with similarly
-   spelled clients." Office issues it at opening and nobody types it (item 42).
+   spelled clients." Office issues it at opening and nobody types it (item 42). *The cost
+   code workbook is canon* (owner, 2026-12-04): "it may have errors, but we can't feasibly
+   audit 1.5k codes. if there's a 4 character alias, allow it and add it to the
+   convention." So an alias is two to four letters, and the workbook's codes stand as
+   issued; the owner pasted them into `SystemsTemp_CostCodes` on 2026-12-04.
 7. *Timeline's New Project only schedules a job opened in Office* (owner, 2026-12-04:
    "Picker only, now"), from the moment the Projects list has `leadId` (item 43).
 8. *A finished job goes through closeout if Office opened it, or its closeout was started by
@@ -683,6 +691,8 @@ column exists.
   `closeoutBy`, `closeoutAt`, `closeoutNote`, `folderPath`, `docLinks` on `ShopTimeline_Projects`;
   the list `SystemsTemp_Activity` (in use from v1.73.0, item 11). `closeoutStatus` also takes
   `open`: closeout started by hand on a job from before Office.
+- *Part F:* the `figures` column on `SystemsTemp_Estimates`, and the client status `sample`
+  (items 134, 135; read from v1.75.0). Confirmed here when the owner adds the column.
 - *Part E:* People. Confirmed here when the owner creates it. The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 

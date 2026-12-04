@@ -424,7 +424,7 @@ function rosterAdmin(people){
 /* status (item 105, v1.69.0): 'prospect', 'inactive', or '' for active. An inactive client
    leaves the pickers and keeps its history; the column may not exist yet, which reads active. */
 function clientFromItem(it){return{spId:it.id,name:it.fields.Title||'',alias:it.fields.field_2||'',status:clientStatus(it.fields.status)};}
-function clientStatus(v){v=String(v||'').trim().toLowerCase();return v==='prospect'||v==='inactive'?v:'';}
+function clientStatus(v){v=String(v||'').trim().toLowerCase();return v==='prospect'||v==='inactive'||v==='sample'?v:'';} /* sample: the one client whose dollar fields take made-up figures (item 135) */
 async function readConfig(){
   const raw={},ids={};
   for(const it of await store.list('config')){raw[it.fields.Title]=String(it.fields.value||'');ids[it.fields.Title]=it.id;}
