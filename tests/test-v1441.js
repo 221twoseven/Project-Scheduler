@@ -58,7 +58,7 @@ async function main(){
   const CLS=require('fs').readFileSync(require('path').join(__dirname,'..','office','index.html'),'utf8');
   ok('the Clients app\'s line says "cost-code aliases" (was the Clients menu tooltip)', CLS.includes("The company\\'s clients and their cost-code aliases."));
   ok('the Clients subtitle says "cost-code aliases"', /cost-code aliases/.test(CLS));
-  ok('the alias placeholder says "cost-code prefix"', CLS.includes('placeholder="2–3 letter cost-code prefix"'));
+  ok('the alias placeholder says "cost-code prefix"', CLS.includes('placeholder="2–4 letter cost-code prefix"'));
 
   sec('R3 — the value shows unchanged everywhere it did');
   ok('sidebar sub-line', /WMU004/.test(q('#sidebar').textContent));

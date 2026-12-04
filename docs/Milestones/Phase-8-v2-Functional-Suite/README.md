@@ -27,7 +27,7 @@ when v2's tests pass and the owner says so; until then it gets hotfixes only.
 
 ## The build, as planned
 
-Twelve build pull requests, and up to five for corrections from the owner's reviews on
+Twelve build pull requests (a thirteenth, the estimator, added by the owner on 2026-12-04), and up to five for corrections from the owner's reviews on
 preview (owner, 2026-12-03). The record column is filled as each one merges.
 
 | # | What it builds | Items | Record |
@@ -44,6 +44,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 10 | People: the Availability, Organization and Administration pages; HR fields locked | 129 | |
 | 11 | Each fact in one place; the Systems page's wording | 130, 131 | |
 | 12 | The backend's case for management | 132 | |
+| 13 | The estimator, on the sample client (a thirteenth build: owner, 2026-12-04) | 134, 135 | [v1.75.0](2026-12-04-office-estimator.md) |
 
 **Corrections** (up to five), newest last:
 

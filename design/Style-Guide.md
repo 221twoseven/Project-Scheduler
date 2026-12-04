@@ -969,6 +969,14 @@ muted at 80px, then the locked value); and a long table inside a panel (`.scroll
 most, scrolling inside its `.tablewrap`, focusable and named; a `.reg` table inside a panel's
 `.pad` drops the register's 760px minimum width).
 
+Also in `office/`, v1.75.0 (items 134, 135), the estimator (`.est`): figures are typed into the
+tables themselves, so a field there is 30px high (not the form's 36px) with the control
+border and a 6px radius; a number field is right-aligned and at most 88px wide (`input.n`);
+a worked-out figure is right-aligned and never wraps (`.r`); a disabled field is on the
+soft background in muted text; an item's lines sit in a row on the soft background
+(`tr.sub`), each group under a 12px semibold `h4`; the settings are a grid of labelled
+fields, 120px at least (`.estset`); the three totals reuse `.metric.flat`, three across.
+
 Also in `office/`, v1.72.0 (items 42, 43), the opening checklist: a row per line (`.oline`:
 flex, 10px gap, 10px above and below, a `--ts-line` rule under it) holding a "Done" / "To do"
 chip or a 16px checkbox in `--ts-action`, the line's text, and what it still needs in 12px

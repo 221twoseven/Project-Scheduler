@@ -80,7 +80,7 @@ async function run(){
   ok('empty details read as a dash, and an empty note isn\'t listed', kv().includes('Sector=—')&&kv().includes('Account owner=—')&&!kv().some(x=>/^Note=/.test(x)), kv().join('|'));
 
   sec('C4: the status filter');
-  ok('the filter offers All statuses, Active, Prospect, Inactive', qa('#cstatus option').map(txt).join('|')==='All statuses|Active|Prospect|Inactive');
+  ok('the filter offers All statuses, Active, Prospect, Inactive (and v1.75.0\'s Sample)', qa('#cstatus option').map(txt).join('|')==='All statuses|Active|Prospect|Inactive|Sample');
   const rows=()=>qa('#list .row b').map(txt).join('|');
   ok('it starts on all three clients', rows()==='Alder Studio|Common Ground|Old Mill', rows());
   pick(q('#cstatus'),'inactive');ok('Inactive keeps the inactive one', rows()==='Old Mill', rows());

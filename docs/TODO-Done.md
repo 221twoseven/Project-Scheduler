@@ -7,6 +7,49 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **134. The estimator in Office** (owner, 2026-12-04). The pricing part of the Estimate
+      **Shipped v1.75.0 (PR #270, 2026-12-04), the thirteenth build.**
+      tab: line items and their prices, built on the estimate record (item 44).
+      - *The rule:* "we should duplicate all math: variables, operators, and mechanics from
+        that estimator, as its provenance has roots in our project director's tenure and his
+        project documents now in use company-wide." So the estimating tool the owner shared
+        (item 44's reference material) is the specification for the arithmetic: the same
+        inputs, the same formulas, the same results, checked against estimates the tool has
+        already produced. Office supplies the records around it (client, lead, revision,
+        approval); it does not redesign the pricing.
+      - *Not copied:* the tool's shared password, its own client and project lists, its hard
+        deletes (item 44's notes).
+      - *Where the figures are kept:* on the sample client, a temporary list (item 135). On
+        every other client the fields stay locked until the Systems database.
+      - *2026-12-04:* the pricing math was read from the tool's own page script (the
+        owner signed in; the script holds the whole pricing function): line pricing, flat
+        rate against per item, the spread across locations, design and percentage fees,
+        rounding, discount, global markup, tax per location, the print formulas. Its real
+        rates and estimates are not copied; item 135's figures are made up.
+      - *Waits on:* item 135's spec (how a client is marked as the sample, and its list).
+        The tool's source would add its 50 tests to check against ("Waiting on someone"). This is a build beyond the twelve planned (owner's budget, 2026-12-03):
+        it is either a thirteenth or it takes one of the five corrections.
+      - *Decided, 2026-12-04:* "Same fields and math, Office's look" (the owner, asked
+        whether it should be a copy of the tool): every input the tool lets a user change is
+        changeable on each estimate; it sits in a lead's Estimate tab, on Office's clients,
+        leads and revisions. It counts as a thirteenth build.
+      - *As built (v1.75.0):* on a sample client's lead (item 135), the Estimate tab takes
+        an estimate's figures and prices it as the tool does. Settings: global markup,
+        global discount, the rounding step and six markups. Locations, each with its tax
+        rate and exemption. Items (Common, Custom, and the four fee types) with a quantity
+        per location; an item's labor, materials and services, and install and shipping
+        lines, each with its quantity, method (per item or flat rate), rate and its own
+        markup. Cost, invoiced total, each location's tax and the total to the client are
+        worked out as figures are typed, and never stored. A revision that was sent keeps
+        its figures; a new revision starts from them. The print formulas are in the pricing
+        and tested. Suite `tests/test-v1750.js` works each rule by hand.
+      - *Limits left in place, 2026-12-04:* print lines' entry fields and the materials
+        catalog (item 136); the tool's other views, compare, PDF and per-figure Undo (item
+        136); the whole estimate is saved on each change. The pricing was ported from the
+        tool's page script and checked against hand-worked cases, not yet against the tool's
+        own 50 tests (they are in its source code).
+      [owner, 2026-12-04]
+
 - [x] **104. Project financials and portfolio reports in Office** (owner, 2026-11-25,
       **Shipped v1.74.0 (PR #269, 2026-12-04), build 7 of 12.**
       item 102; the last step, after item 11). Office shows money; it never becomes a

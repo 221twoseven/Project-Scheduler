@@ -130,8 +130,9 @@ The current infrastructure values (for reference — do not change without instr
   `docs/Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md`;
   the owner applies it part by part, and `docs/Decisions.md` ("Data and schema") says
   which parts exist. **No list or column ever holds a real dollar figure**: those are locked
-  fields (`lockedField()` in `common/`). The one exception, not built yet: made-up figures on
-  the one sample client (owner, 2026-12-04; item 135). In use: `SystemsTemp_Contacts`,
+  fields (`lockedField()` in `common/`). The one exception: made-up figures on a client whose
+  status is `sample` (owner, 2026-12-04; item 135): its estimates' figures, in the `figures`
+  column of `SystemsTemp_Estimates` (v1.75.0). In use: `SystemsTemp_Contacts`,
   `SystemsTemp_Leads`, `SystemsTemp_Estimates`, `SystemsTemp_CostCodes`, `SystemsTemp_Handoffs`,
   `SystemsTemp_Activity` (Office)
 - Entra (public SPA / PKCE, single-tenant): Client ID `5ba3aabe-81f7-41c9-92a4-83a45d5407ab`,

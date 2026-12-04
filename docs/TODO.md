@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-04:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.74.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.75.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,18 +53,19 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **The estimator, with made-up figures on one sample client** — the pricing mechanics of
-   the Project Director's estimating tool, in Office; dollar fields that take numbers on the
-   sample client only (items 134, 135).
-2. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1.
-3. **Each fact in one place** — Timeline stops creating staff rows; one client link
+1. **The sample client's invoices and budget** — the dollar fields beyond the estimate
+   (budget, invoice amounts) take made-up numbers on the sample client (item 135). Its
+   estimates already do.
+2. **Print lines and the materials catalog in the estimator** (item 136).
+3. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
+   organization, checklists; HR-private fields locked (item 129). Can run beside 1 and 2.
+4. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-4. **The Systems page says what each product does** (item 131).
-5. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-6. **The backend's case for management** — what each locked field needs, the Azure cost
+5. **The Systems page says what each product does** (item 131).
+6. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+7. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
-7. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+8. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -75,8 +76,8 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
 | You | Apply Part E of the lists spec, before People's build: [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md). Parts A to D are applied (owner, 2026-12-04) | People's new fields saving |
-| You | Paste the cost-code workbook's history into `SystemsTemp_CostCodes`, in the `Title` column (item 42). Claude read the owner's copy on 2026-12-04 and wrote the codes out, once each, as a list to paste; it can't write to SharePoint itself. Office's numbering matches the workbook's (item 128) | Office never issuing a number the workbook already used; retiring the workbook for new codes |
-| You | The estimating tool's source code, on C: (item 134): the owner is asking its developer (2026-12-04). Claude read the pricing math itself from the tool's page script on 2026-12-04, so the estimator can be built; the source adds the tool's 50 pricing tests to check a copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | The estimator |
+| You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
+| You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -191,29 +192,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         means"), with the owner and the Project Director watching. Waits on the steps before
         it in "Now", and the job's name.
 
-- [ ] **134. The estimator in Office** (owner, 2026-12-04). The pricing part of the Estimate
-      tab: line items and their prices, built on the estimate record (item 44).
-      - *The rule:* "we should duplicate all math: variables, operators, and mechanics from
-        that estimator, as its provenance has roots in our project director's tenure and his
-        project documents now in use company-wide." So the estimating tool the owner shared
-        (item 44's reference material) is the specification for the arithmetic: the same
-        inputs, the same formulas, the same results, checked against estimates the tool has
-        already produced. Office supplies the records around it (client, lead, revision,
-        approval); it does not redesign the pricing.
-      - *Not copied:* the tool's shared password, its own client and project lists, its hard
-        deletes (item 44's notes).
-      - *Where the figures are kept:* on the sample client, a temporary list (item 135). On
-        every other client the fields stay locked until the Systems database.
-      - *2026-12-04:* the pricing math was read from the tool's own page script (the
-        owner signed in; the script holds the whole pricing function): line pricing, flat
-        rate against per item, the spread across locations, design and percentage fees,
-        rounding, discount, global markup, tax per location, the print formulas. Its real
-        rates and estimates are not copied; item 135's figures are made up.
-      - *Waits on:* item 135's spec (how a client is marked as the sample, and its list).
-        The tool's source would add its 50 tests to check against ("Waiting on someone"). This is a build beyond the twelve planned (owner's budget, 2026-12-03):
-        it is either a thirteenth or it takes one of the five corrections.
-      [owner, 2026-12-04]
-
 - [ ] **135. Made-up dollar figures on one sample client** (owner, 2026-12-04: "at least a
       temporary List so we can demonstrate estimator function… a single sample client
       through which to create a sample project that we can run from lead to closeout…
@@ -223,9 +201,32 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         temporary list. The figures are made up; no real job's money is entered.
       - Every other client's dollar fields stay locked ("Money is never kept in a
         SharePoint list" still holds for real figures: Decisions.md, Office in v2).
-      - ⚠ Needs a spec: how a client is marked as the sample, and the temporary list for
-        its figures (a new part of the lists spec, delivered with the build).
-      - *Waits on:* closeout (item 11) for the invoicing steps; item 134 for the estimate's.
+      - *2026-12-04, the estimate's part is built (v1.75.0, with item 134):* a client is the
+        sample when its status is Sample (no new column); its estimates' figures are kept in
+        the `figures` column of `SystemsTemp_Estimates` (⚠ the lists spec, Part F). The
+        register's Value column shows a sample lead's price.
+      - *Still to build:* the budget and the invoice amounts on a sample project (the
+        Financials and Closeout tabs), and Reports' totals for the sample.
+      - *Limit left in place, 2026-12-04:* Office does not stop a second client being marked
+        Sample.
+      - *Waits on:* nothing.
+      [owner, 2026-12-04]
+
+- [ ] **136. Print lines and the materials catalog in the estimator** (owner, 2026-12-04:
+      "print and catalog next"). The estimating tool prices 2D print (vinyl, laminate, die
+      cut) and 3D print lines from a print catalog, and picks materials from a catalog of
+      sheets with vendor prices.
+      - The print formulas are already in Office's pricing and tested (v1.75.0); this item
+        adds their entry fields and a catalog to pick from. Until then a material's cost is
+        typed on its line.
+      - The catalog's real vendor prices are dollar figures: on the sample client the
+        catalog is made up; the real one waits for the Systems database.
+      - Also from the tool, not yet in Office: the views by trade, labor review, materials
+        review and profit/loss; comparing two revisions; the client's PDF; Undo and Redo of
+        each typed figure; templates.
+      - ⚠ Needs a spec for where the sample catalog is kept, delivered with the build.
+      - *Waits on:* the tool's source code for its 50 tests and its catalog rules ("Waiting
+        on someone"); it can start without them.
       [owner, 2026-12-04]
 
 - [ ] **132. The backend's case for management** (owner, 2026-12-03: v2 presents as "just
@@ -463,7 +464,7 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       warning, and reconcile them against QuickBooks and TCP exports.
       - *Owners:* the Project Director and the Bookkeeper.
       - *App today:* `jobCode` is free text, with no format, duplicate or lifecycle check.
-        The Clients list already holds a 2–3 letter alias per client (`field_2`, imported
+        The Clients list already holds a 2 to 4 letter alias per client (`field_2`, imported
         from the Excel client master). The registry design must adopt or replace it, so
         there aren't two masters for abbreviations.
       - *App later (Phase 8):* pick confirmed codes from the registry instead of typing

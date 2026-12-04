@@ -124,7 +124,7 @@ async function run(){
   const calls=()=>W.__spCalls;const n0=calls().length;
   click(q('#add'));
   ok('+ Add client opens "New client" with Client name and Client alias', txt(q('.rec-top h2'))==='New client'
-    &&qa('#rec .field span').map(s=>txt(s)).join()==='Client name,Client alias'&&q('#ce-alias').placeholder==='2–3 letter cost-code prefix'&&!q('#ce-del'));
+    &&qa('#rec .field span').map(s=>txt(s)).join()==='Client name,Client alias'&&q('#ce-alias').placeholder==='2–4 letter cost-code prefix'&&!q('#ce-del'));
   type(q('#ce-name'),'  Bergdorf  ');type(q('#ce-alias'),'bgd');click(q('#ce-save'));await wait(150);
   ok('save trims and uppercases, and the toast says so', E("CLIENTS.some(c=>c.name==='Bergdorf'&&c.alias==='BGD')")&&/Bergdorf saved/.test(txt(q('#toasts'))));
   ok('…POSTs Title + field_2 to the Clients list', calls().slice(n0).some(c=>c.method==='POST'&&/ShopTimeline_Clients/.test(c.url)&&c.body.fields.Title==='Bergdorf'&&c.body.fields.field_2==='BGD'));
