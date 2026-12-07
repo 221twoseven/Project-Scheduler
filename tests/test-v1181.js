@@ -61,7 +61,7 @@ function main(){
   ok('the Milestones block carries its own door', /data-vk="subtasks"/.test(src));
   ok('dashboard Notes match who to the person (refs resolve legacy names since v1.55.0)', /\(t\.who\|\|\[\]\)\.includes\(PERSON\)/.test(src));
   ok('unnamed calendar markers get the Gantt fallback', /mk\.nm\|\|\(mk\.k==='ev'\?'Untitled milestone'/.test(src));
-  ok('the pane split reseats the grips (the People app)', /CD_LISTW\+'px';list\.style\.maxWidth='none';\s*cdGripSync\(\)/.test(psrc));
+  ok('the pane split reseats the grips (the People app; v1.77.0: the record is under the table, so there is no split)', /CD_LISTW/.test(psrc)?/CD_LISTW\+'px';list\.style\.maxWidth='none';\s*cdGripSync\(\)/.test(psrc):!/cd-split|cdSplitDrag/.test(psrc));
   ok('applyRoute runs applyPerms at the door', /function applyRoute\(\)\{\n[^]{0,200}applyPerms\(\);/.test(src));
 
   sec('view-state migration and the seeded Everything view');

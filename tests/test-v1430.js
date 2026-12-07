@@ -55,7 +55,7 @@ async function main(){
   ok('ext survives the mapper round trip', rt.ext==='204'&&rt.phone==='555-555-5555');
   ok('the People table has an Office Extension column right after Phone',
      (()=>{const h=[...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent);
-       return h[2]==='Phone'&&h[3]==='Office Extension'&&h.length===9&&[...doc.querySelectorAll('.cd-row.pp7')].every(r=>r.children.length===9);})());
+       return h[2]==='Phone'&&h[3]==='Office Extension'&&h.length===11&&[...doc.querySelectorAll('.cd-row.pp7')].every(r=>r.children.length===11);})()); /* v1.77.0: Department and Engagement joined at the end */
 
   sec('the People page: editor, save, list, detail, search');
   E("CD_SEL=PEOPLE.find(p=>p.name==='Pat').id;cdPaintDetail()");

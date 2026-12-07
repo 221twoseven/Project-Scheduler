@@ -9,6 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.77.0 — Dec 4, 2026
+- People: a person now has who they report to, how they are engaged (employee, freelance, contractor or seasonal), their skills and a profile note. Admins fill them in from Edit.
+- People: the list runs the full width with the record under it, and has two more columns, Department and Engagement. Search finds people by skill as well as by name and role.
+- People: archiving a person also removes their admin permission.
+
 ## v1.76.0 — Dec 4, 2026
 - People: a person's record has tabs. Overview is their profile; Assignments lists their current projects, from Timeline; Administration shows their employment status, with the private HR details locked; Activity is there for the history to come. People also has the side rail the other apps have.
 - People: Archive replaces Remove. An archived person leaves the pickers in Timeline and Office and keeps their name on the work they did. Choose Archived in the department filter to see them; Restore brings them back, and only an archived person can be removed for good.

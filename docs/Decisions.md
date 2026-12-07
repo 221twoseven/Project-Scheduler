@@ -89,7 +89,11 @@ ruling 4 and keep ruling 3:
    HR's employment status. The Employee Contacts import leaves an archived person's status
    alone. An archived person leaves the pickers in Timeline and Office and keeps their
    history; Restore clears the mark; only an archived person can be removed for good
-   (item 129).
+   (item 129). *Archiving also removes their admin permission* (owner, 2026-12-04: "Yes,
+   remove it"); Undo gives it back, Restore does not.
+   *People's directory is the wireframe's layout with today's columns kept* (owner,
+   2026-12-04): the table across the page, the record under it; the nine columns stay and
+   Department and Engagement join them.
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|
@@ -699,7 +703,9 @@ column exists.
   `open`: closeout started by hand on a job from before Office.
 - *Part F:* the `figures` column on `SystemsTemp_Estimates`, and the client status `sample`
   (items 134, 135; read from v1.75.0). Confirmed here when the owner adds the column.
-- *Part E:* People. Confirmed here when the owner creates it. The candidates below
+- *Part E, applied (owner, 2026-12-04):* `reportsTo`, `reportsToId`, `skills`, `engagement`,
+  `profileNote` on `ShopTimeline_Staff` (in use from v1.77.0, item 129), and the list
+  `SystemsTemp_Checklists` (for the Administration page, not read yet). The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 
 **Candidates this phase** (the spec is delivered with the item's batch):
