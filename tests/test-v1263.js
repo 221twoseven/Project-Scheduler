@@ -27,7 +27,7 @@ const staff=[
 
 /* v1.43.0: Office Extension became column 4 (nine columns), and the widths moved to a new key so
    ones saved by position never land a column off. Email and Perms each move one cell right. */
-const OX=src.indexOf('Office Extension')>=0,K=OX?'shopTimelineCdColW2':'shopTimelineCdColW',V77=src.indexOf("['dept','Department']")>=0,N=V77?11:OX?9:8; /* v1.77.0: Department and Engagement joined at the end, unpinned */
+const OX=src.indexOf('Office Extension')>=0,V77=src.indexOf("['dept','Department']")>=0,K=V77?'shopTimelineCdColW3':OX?'shopTimelineCdColW2':'shopTimelineCdColW',N=V77?11:OX?9:8,D=V77?2:0; /* 2026-12-07: they moved beside the name, under a third key; D is how far the later cells shifted */ /* v1.77.0: Department and Engagement joined at the end, unpinned */
 const W=(a)=>JSON.stringify(OX?[...a,96]:a);
 const dom=bootPeople({data:{projects:[],tasks:[],staff,todos:[]},
   localStorage:{[K]:W([100,120,null,150,60,48,90,96])}});
@@ -67,10 +67,10 @@ function main(){
   ok('the shared rule covers header cells and every People cell', /\.cd-cols span,\.cd-row\.pp7>\*\{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis\}/.test(src));
   const max=rowOf('Maximiliana');
   ok('a long title shows in full on hover', !!max&&max.children[1].title==='Seasonal Fabricator and Lead Paint Technician', max&&max.children[1].title);
-  ok('a long email shows in full on hover', !!max&&max.children[OX?4:3].title===LONGMAIL);
+  ok('a long email shows in full on hover', !!max&&max.children[(OX?4:3)+D].title===LONGMAIL);
   ok('the name shows in full on hover', !!max&&max.children[0].title.startsWith('Maximiliana'));
   const sam=rowOf('Sam');
-  ok('permission chips keep their own tooltips (no parent title)', !!sam&&sam.children[OX?5:4].title===''&&/^Developer/.test((sam.querySelector('.cd-perm.dev')||{title:''}).title), sam&&(sam.querySelector('.cd-perm.dev')||{}).title);
+  ok('permission chips keep their own tooltips (no parent title)', !!sam&&sam.children[(OX?5:4)+D].title===''&&/^Developer/.test((sam.querySelector('.cd-perm.dev')||{title:''}).title), sam&&(sam.querySelector('.cd-perm.dev')||{}).title);
 
   sec('#13 R4 — double-click fits and remembers; Reset widths in the column menu');
   col(0).forEach(c=>stub(c,140));

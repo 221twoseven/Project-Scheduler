@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.78.0 — Dec 7, 2026
+- People: three new pages. Availability shows the week: who is in, away or working by the job. Organization shows departments and who reports to whom. Administration (admins) has the Employee Contacts import, freelancers' availability, and onboarding and offboarding checklists.
+- People: Department and Engagement now sit beside the name in the list.
+
 ## v1.77.0 — Dec 4, 2026
 - People: a person now has who they report to, how they are engaged (employee, freelance, contractor or seasonal), their skills and a profile note. Admins fill them in from Edit.
 - People: the list runs the full width with the record under it, and has two more columns, Department and Engagement. Search finds people by skill as well as by name and role.

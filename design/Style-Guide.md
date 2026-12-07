@@ -981,6 +981,13 @@ the page, at most 46% of the window's height and scrolling inside itself, with t
 under it. The Overview tab is two columns with a 32px gap (`.cdd-two`, one column at 900px
 and under), each part under a 13px semibold `h4`; skills are chips (`.cdd-chips`: 11px muted,
 a 1px line, 4px radius); the profile note sits behind a 2px line on its left (`.cdd-note`).
+From v1.78.0 People's other pages (`.pg`: 22px side padding, scrolling inside itself) share the
+Directory's header line (`.cd-head`), with sections up to 860px wide under 13px semibold `h2`s
+and a 1px rule between them. The week grid is a real table (`.pg-t`: 12.5px, 7px rows, micro
+uppercase heads; Away in the amber `#8F5E08`, Holiday, Not available and — muted). A person's
+name on these pages is a link in the action blue (`.pg-who`). Reporting lines nest behind a
+1px line. A checklist (`.ck`) is 14px checkboxes with 12.5px labels, the tick's "who and when"
+at 11.5px muted, and a remove button per line (`.ck-x`, red on hover).
 
 Also in `office/`, v1.75.0 (items 134, 135), the estimator (`.est`): figures are typed into the
 tables themselves, so a field there is 30px high (not the form's 36px) with the control

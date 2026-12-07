@@ -74,14 +74,14 @@ async function run(){
   ok('the heading and its line, unchanged', txt(q('#cd-head h1'))==='People'&&txt(q('.cd-sub'))==='The company roster — roles, departments and availability');
   ok('the count: "4 people · SharePoint"', txt(q('.cd-src'))==='4 people · SharePoint', txt(q('.cd-src')));
   ok('no breadcrumb or × (the header replaces them)', !q('#cd-back')&&!q('#cd-x'));
-  ok('the rail (v1.76.0) lists the one page there is, marked as the current one', qa('#rail a').map(txt).join('|')==='Directory'&&q('#rail a').getAttribute('aria-current')==='page');
+  ok('the rail (v1.76.0) lists Directory first (v1.78.0: three more pages follow), marked as the current one', qa('#rail a').map(txt).join('|').startsWith('Directory|Availability|Organization')&&qa('#rail a[aria-current]').length===1&&q('#rail a').getAttribute('aria-current')==='page');
   ok('the sign-in-expired box, in the owner\'s words', app.includes('People paused while you were away. Sign in to pick up where you left off. Anything you changed is still on screen and saves once you\'re back.'));
 
   sec('R2: the directory');
   const rows=()=>qa('#cd-rows .cd-row');
   ok('everyone, A–Z', rows().map(r=>txt(r.querySelector('b'))).join('|')==='Alex Reyes|Pat D.|Pat Doe|Sam');
-  ok('the nine columns', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule|Department|Engagement'); /* v1.77.0: two more, last */
-  ok('a title shows without its HR code, a phone in the one format', rows()[3].children[1].textContent==='Project Manager'&&rows()[2].children[2].textContent==='555-555-0102');
+  ok('the nine columns', qa('.cd-cols>span').map(txt).join('|')==='Name|Title|Department|Engagement|Phone|Office Extension|Email|Perms|Driver|Status|Schedule'); /* v1.77.0: two more; 2026-12-07: beside the name */
+  ok('a title shows without its HR code, a phone in the one format', rows()[3].children[1].textContent==='Project Manager'&&rows()[2].children[4].textContent==='555-555-0102');
   type(q('#cd-q'),'5550102');
   ok('a phone number finds its person however it\'s typed', rows().length===1&&/Pat Doe/.test(txt(rows()[0])));
   type(q('#cd-q'),'zzz');

@@ -152,6 +152,15 @@ function makeFetch(data,opts){
       if(!opts.activityList)return fail(404);
       return init&&init.method==='POST'?ok({id:String(950+calls.length)}):ok({value:(data.activity||[]).map(toItem)});
     }
+    /* item 129: People's checklists (opts.checklistsList); a created line is remembered, so the
+       next read finds it */
+    if(u.includes('SystemsTemp_Checklists')){
+      if(!opts.checklistsList)return fail(404);
+      data.checklists=data.checklists||[];
+      if(!init||!init.method||init.method==='GET')return ok({value:data.checklists.map(toItem)});
+      if(init.method!=='POST')return ok({});
+      const id=String(600+calls.length);data.checklists.push({...JSON.parse(init.body).fields,__id:id});return ok({id});
+    }
     /* item 93: the Clients app's past projects — read when opts.pastList, else the list is missing */
     if(u.includes('ShopTimeline_PastProjects')){
       if(!opts.pastList)return fail(404);

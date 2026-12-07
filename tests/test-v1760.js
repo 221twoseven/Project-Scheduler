@@ -50,7 +50,7 @@ async function run(){
   let a=await people();
 
   sec('P1 the rail');
-  ok('P1 the rail lists Directory, the page you are on',a.qa('#rail a').map(a.txt).join('|')==='Directory'&&a.q('#rail a').getAttribute('aria-current')==='page'&&a.q('#rail').getAttribute('aria-label')==='People pages');
+  ok('P1 the rail lists Directory, the page you are on',a.qa('#rail a').map(a.txt).join('|').startsWith('Directory|Availability|Organization')&&a.qa('#rail a[aria-current]').length===1&&a.q('#rail a').getAttribute('aria-current')==='page'&&a.q('#rail').getAttribute('aria-label')==='People pages');
   a.W.location.hash='#/directory';a.W.dispatchEvent(new a.W.HashChangeEvent('hashchange'));await wait(30);
   ok('P1 its link keeps the directory as it is',a.rows().length===3&&a.txt(a.q('#cd-head h1'))==='People');
 

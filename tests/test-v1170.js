@@ -47,7 +47,7 @@ function main(){
     const v43=src.indexOf('Office Extension')>=0; /* v1.43.0 added Office Extension after Phone */
     const v77=src.indexOf("['dept','Department']")>=0; /* v1.77.0 added Department and Engagement at the end, and stacked the record under the table */
     ok('header names the seven columns',
-       [...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent).join(',')==='Name,Title,Phone,'+(v43?'Office Extension,':'')+'Email,Perms,Driver,Status'+(v22?',Schedule':'')+(v77?',Department,Engagement':''));
+       [...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent).join(',')==='Name,Title,'+(v77?'Department,Engagement,':'')+'Phone,'+(v43?'Office Extension,':'')+'Email,Perms,Driver,Status'+(v22?',Schedule':'')); /* 2026-12-07: the two new ones sit beside the name */
     ok('rows carry seven cells', doc.querySelector('.cd-row.pp7').children.length===(v77?11:v43?9:v22?8:7));
     const rowOf=n=>[...doc.querySelectorAll('#cd-rows .cd-row')].find(r=>r.querySelector('b').textContent.startsWith(n));
     ok('"SFAB1 - Seasonal Fabricator" reads as "Seasonal Fabricator"',
@@ -105,7 +105,7 @@ function main(){
       doc.dispatchEvent(new win.MouseEvent('mouseup'));
       ok('a header drag pins the column var',
          doc.querySelector('.cd-list').style.getPropertyValue('--cdc1')==='60px');
-      ok('…and remembers it', win.localStorage.getItem(v43?'shopTimelineCdColW2':'shopTimelineCdColW')==='[60]'); /* v1.43.0: a new key, so widths saved for eight columns never land a column off */
+      ok('…and remembers it', win.localStorage.getItem(v77?'shopTimelineCdColW3':v43?'shopTimelineCdColW2':'shopTimelineCdColW')==='[60]'); /* 2026-12-07: the columns moved, so a third key */ /* v1.43.0: a new key, so widths saved for eight columns never land a column off */
       if(v77)ok('v1.77.0: the record is under the table, so there is no pane divider to drag',!doc.getElementById('cd-split'));
       else{E("cdSplitDrag(new MouseEvent('mousedown',{clientX:500}))");
       doc.dispatchEvent(new win.MouseEvent('mousemove',{clientX:560}));

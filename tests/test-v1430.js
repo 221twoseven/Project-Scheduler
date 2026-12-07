@@ -55,7 +55,7 @@ async function main(){
   ok('ext survives the mapper round trip', rt.ext==='204'&&rt.phone==='555-555-5555');
   ok('the People table has an Office Extension column right after Phone',
      (()=>{const h=[...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent);
-       return h[2]==='Phone'&&h[3]==='Office Extension'&&h.length===11&&[...doc.querySelectorAll('.cd-row.pp7')].every(r=>r.children.length===11);})()); /* v1.77.0: Department and Engagement joined at the end */
+       return h[4]==='Phone'&&h[5]==='Office Extension'&&h.length===11&&[...doc.querySelectorAll('.cd-row.pp7')].every(r=>r.children.length===11);})()); /* v1.77.0: Department and Engagement joined; 2026-12-07: beside the name, so Phone is fifth */
 
   sec('the People page: editor, save, list, detail, search');
   E("CD_SEL=PEOPLE.find(p=>p.name==='Pat').id;cdPaintDetail()");
@@ -75,7 +75,7 @@ async function main(){
   ok('a person with no extension shows no Office Extension field', (()=>{E("CD_SEL=PEOPLE.find(p=>p.name==='Sam').id;cdPaintDetail()");const r=fld('Office Extension')===null;E("CD_SEL=PEOPLE.find(p=>p.name==='Pat').id;cdPaintDetail()");return r;})());
   E("cdPaintRows()");
   const row=[...doc.querySelectorAll('.cd-row.pp7')].find(r=>/Pat/.test(r.textContent));
-  ok('the list row has the phone and the extension in their own cells', !!row&&row.children[2].textContent==='555-555-0199'&&row.children[3].textContent==='204', row&&[...row.children].map(c=>c.textContent).join('|'));
+  ok('the list row has the phone and the extension in their own cells', !!row&&row.children[4].textContent==='555-555-0199'&&row.children[5].textContent==='204', row&&[...row.children].map(c=>c.textContent).join('|'));
   E("CD_Q='204';cdPaintRows()");
   ok('searching an extension finds its person', [...doc.querySelectorAll('.cd-row.pp7')].map(r=>r.querySelector('b').textContent).join()==='Pat');
   E("CD_Q='5555555555';cdPaintRows()");
