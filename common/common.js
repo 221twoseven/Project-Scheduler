@@ -431,6 +431,16 @@ function rosterAdmin(people){
    leaves the pickers and keeps its history; the column may not exist yet, which reads active. */
 function clientFromItem(it){return{spId:it.id,name:it.fields.Title||'',alias:it.fields.field_2||'',status:clientStatus(it.fields.status)};}
 function clientStatus(v){v=String(v||'').trim().toLowerCase();return v==='prospect'||v==='inactive'||v==='sample'?v:'';} /* sample: the one client whose dollar fields take made-up figures (item 135) */
+/* Item 131 (v1.80.0): the records someone opened lately, kept in their browser for the Systems page's
+   "Recently opened". A product notes a record when it shows one; root is the folder the suite is
+   served from, so production and preview keep apart. */
+const RECENT_KEY='systemsRecent_v1';
+function recentNote(app,kind,name){
+  if(!String(name||'').trim())return;
+  try{const href=location.pathname+location.hash,l=JSON.parse(localStorage.getItem(RECENT_KEY))||[];
+    if(l[0]&&l[0].href===href&&l[0].name===name)return;
+    localStorage.setItem(RECENT_KEY,JSON.stringify([{app,kind,name,href,root:location.pathname.replace(/[^/]+\/(index\.html)?$/,'')},...l.filter(r=>r.href!==href)].slice(0,12)));}catch(e){}
+}
 async function readConfig(){
   const raw={},ids={};
   for(const it of await store.list('config')){raw[it.fields.Title]=String(it.fields.value||'');ids[it.fields.Title]=it.id;}

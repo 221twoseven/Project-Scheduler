@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.79.0">
+<link rel="stylesheet" href="../common/common.css?v=1.80.0">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -1815,10 +1815,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.79.0"></script>
+<script src="../common/common.js?v=1.80.0"></script>
 <script>
 'use strict';
-const APP_VER='1.79.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.80.0'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -4980,28 +4980,13 @@ function renderAppSettings(){
    +'<h3>Projects</h3>'
    +'<label class="as-row"><span class="as-txt"><b>Stale after</b><span>A project with no edits in this many days gets a "Stale" tag in the sidebar.</span></span>'
    +'<input type="number" id="as-stale" min="1" max="365" value="'+staleDays()+'" style="width:5em"> days</label>'
-   /* v1.33.0: the force-update lever — writes update.minVersion; tabs on an older build
-      show the retired notice and reload (see updCheck). Press it from the build everyone
-      should run, i.e. production, not /preview/. */
-   +'<h3>Updates</h3>'
-   +'<div class="as-note">Every open tab checks for a newer build twice a day and when it comes back into view, and offers Reload. '
-   +'This button makes it mandatory: it sets <code>update.minVersion</code> to v'+esc(APP_VER)+', and any tab on an older build reloads within '+UPD_GRACE+' seconds '
-   +'once its user is not creating a project, editing, dragging or saving (nobody loses work; a dirty New Project draft is kept across the reload). Press it from the build everyone should run — production, not /preview/. '
-   +'Currently: '+(CFG_RAW['update.minVersion']?'v'+esc(CFG_RAW['update.minVersion']):'not set')+'.</div>'
-   +'<button class="btn" id="as-reload-all"'+(CFG_OK?'':' disabled title="Needs the ShopTimeline_Config list"')+'>Ask everyone to reload</button>'
+   /* v1.80.0 (item 138): "Ask everyone to reload" moved to the Systems page's Company Settings */
    +'</div></div>';
   pg.innerHTML=h;
   document.getElementById('as-stale').addEventListener('change',ev=>{
     const n=parseInt(ev.target.value,10);
     if(!(n>=1&&n<=365)){ev.target.value=staleDays();toast('Pick a number of days from 1 to 365.','err');return;}
     saveConfigKey('stale.days',String(n));toast('Projects go stale after '+n+' days without an edit.');
-  });
-  document.getElementById('as-reload-all').addEventListener('click',()=>{
-    if(/\/preview\//.test(location.pathname)){toast('Press this from the production build, not /preview/ — a minVersion production can’t reach retires nothing.','err');return;}
-    if(!confirm('Every open tab on a build older than v'+APP_VER+' will reload within '+UPD_GRACE+' seconds. Continue?'))return;
-    saveConfigKey('update.minVersion',APP_VER);
-    toast('Asked everyone on an older build to reload.');
-    renderAppSettings();
   });
   document.getElementById('cd-back').addEventListener('click',goTimeline);
   document.getElementById('cd-x').addEventListener('click',goTimeline);
@@ -5848,6 +5833,7 @@ function renderProjectPage(){
   PP_KEEP=false;
   const p=ppProject();
   if(!p){goTimeline();return;}
+  if(!isNew)recentNote('Timeline','Project',p.name); /* item 131: the Systems page's Recently opened */
   NPV_LIVE=!isNew;
   const st=isNew?'estimating':projectStatus(p);
 
@@ -11223,6 +11209,8 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.80.0",d:"Dec 7, 2026",n:["Systems: the page now lists the last records you opened, and Office's and People's tiles say what they are for.",
+   "Systems: admins have a Company Settings page for the company's address, website and phone number. \"Ask everyone to reload\" moved there from Timeline's App Settings."]},
  {v:"v1.79.0",d:"Dec 7, 2026",n:["Office: an estimate on the sample client now has the workbook's six reports (Invoice, Labor Review, Bill of Materials, Outsourcing, Hours Per Item, Material Cost Per Item), each ready to print or save as a PDF."]},
  {v:"v1.78.0",d:"Dec 7, 2026",n:["People: three new pages. Availability shows the week: who is in, away or working by the job. Organization shows departments and who reports to whom. Administration (admins) has the Employee Contacts import, freelancers' availability, and onboarding and offboarding checklists.",
    "People: Department and Engagement now sit beside the name in the list."]},
@@ -11701,14 +11689,10 @@ async function boot(){
   if(store.who())try{
     const remote=await spLoadStaff();
     STAFF_OK=true;
-    if(!remote.length&&PEOPLE.length){
-      /* First run after upgrade: push this browser's people up to SharePoint */
-      await spSyncStaff([],PEOPLE);
-      toast('Moved your staff list to SharePoint — it now syncs everywhere');
-    }else{
-      PEOPLE=remote;
-      localStorage.setItem(PEOPLE_KEY,JSON.stringify(PEOPLE));
-    }
+    /* item 130 (v1.80.0): the staff list is People's. Timeline no longer pushes a browser's saved
+       roster up to an empty list (the 2026 move to SharePoint is long done): what the list says is the roster. */
+    PEOPLE=remote;
+    localStorage.setItem(PEOPLE_KEY,JSON.stringify(PEOPLE));
   }catch(e){
     console.error(e);
     STAFF_OK=false;

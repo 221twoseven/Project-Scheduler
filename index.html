@@ -10,17 +10,18 @@
      Clients, v1.58.0; item 94 renamed it Office, v1.61.0), People in people/ (item 87, v1.62.0).
      It signs in like the products (item 124, v1.67.0): the tiles show once you're signed in,
      and someone who isn't an admin sees Office's tile locked (item 118). The wireframe's Apps
-     menu, avatar, recent work and signed-in footer are still to come. -->
+     menu and avatar are still to come. Since v1.80.0: Recently opened and the signed-in footer
+     (item 131), and Company Settings at #/settings, for admins (item 138). -->
 <script>
 /* Old links and bookmarks: a #/… route or a #view= link belonged to Timeline when it lived
    here. Send it on to timeline/ with the route intact. A sign-in reply (#code=…) stays put. */
 if(/^#\/people(\/|$)/.test(location.hash))location.replace('people/'); /* item 87: People is its own app */
-else if(/^#(\/|view=)/.test(location.hash))location.replace('timeline/'+location.hash);
+else if(/^#(\/|view=)/.test(location.hash)&&location.hash!=='#/settings')location.replace('timeline/'+location.hash); /* #/settings is this page's own */
 </script>
 <!-- A Timeline tab opened before the move still checks this page for a newer build, so this
      page names the move's release for it: APP_VER='1.56.0' (fixed; only pre-move tabs read it). -->
 <!-- The suite tokens and the shell's header come from the shared stylesheet (item 52 step 4). -->
-<link rel="stylesheet" href="common/common.css?v=1.79.0">
+<link rel="stylesheet" href="common/common.css?v=1.80.0">
 <style>
 /* The look of the owner's Portal Option 1 wireframe (design/wireframes/), in the target
    guide's tokens and normalised values (design/TwoSeven-Application-Style-Guide.md §2–§5, §10). */
@@ -57,8 +58,29 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:var(--ts-radius-control);border:1px solid var(--ts-line);background:var(--ts-panel);font:inherit;font-weight:600;cursor:pointer}
 .btn.primary{background:var(--ts-action);border-color:var(--ts-action);color:var(--ts-on-action)}
 .btn.primary:hover{background:var(--ts-action-hover)}
-.help{margin-top:24px;font-size:12px}
+/* item 131: Recently opened (the wireframe's two columns of records) and the signed-in footer */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 8px}
+h2{font-size:15px;line-height:1.35;font-weight:600}
+.micro{font-size:11px;color:var(--ts-muted)}
+.recent{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.recent a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ts-line);color:var(--ts-text);text-decoration:none}
+.recent a:hover b{color:var(--ts-link)}
+.recent b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent small{display:block;font-size:11px;color:var(--ts-muted)}
+.none{color:var(--ts-muted)}
+.help{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;margin-top:28px;padding-top:14px;border-top:1px solid var(--ts-line);font-size:12px;color:var(--ts-muted)}
 .help a{color:var(--ts-link)}
+.help span+span{display:flex;gap:6px 18px;flex-wrap:wrap}
+/* item 138: Company Settings — a reading-width form (guide §5: 36px fields) */
+#settings{max-width:560px}
+#settings h1:focus{outline:none} /* focused by the page, to move a screen reader there; not a control */
+#settings .back{display:inline-block;margin-bottom:18px;font-size:12px;color:var(--ts-link);text-decoration:none}
+#settings h2{margin:26px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--ts-line)}
+#settings label{display:block;margin-bottom:12px;font-size:12px;font-weight:600}
+#settings input{display:block;width:100%;height:36px;margin-top:4px;padding:0 10px;border:1px solid var(--ts-line);border-radius:var(--ts-radius-control);background:var(--ts-panel);font:inherit;color:var(--ts-text)}
+#settings .foot{display:flex;justify-content:flex-end;margin-top:6px}
+#settings p{color:var(--ts-muted);font-size:12px;margin-bottom:12px}
+@media (max-width:760px){.recent{grid-template-columns:1fr}}
 @media (max-width:760px){main{padding:24px 20px}.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:500px){.app-grid{grid-template-columns:1fr}.app-link{min-height:125px}.app-description{min-height:0}}
 </style>
@@ -71,28 +93,82 @@ a.app-link:hover{border-color:var(--ts-action);background:var(--ts-selected)}
   <span id="who" title="Who you're signed in as"></span>
 </header>
 <main>
+  <div id="home">
   <div class="intro">
     <h1>Your workspace</h1>
-    <p>Open an app to get started.</p>
+    <p>Open an app to get started, or return to recent work.</p>
   </div>
   <!-- Icons: the wireframe's line icons (Lucide shapes), inline. -->
   <p id="gate" class="gate" role="status">Signing in…</p>
   <ul class="app-grid" hidden>
     <li><a class="app-link" href="timeline/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 16h8"/></svg></span><span class="app-name">Timeline</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Plan schedules, assignments and production.</span><span class="app-foot">Open Timeline</span></a></li>
-    <li><a class="app-link" id="tile-office" href="office/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/></svg></span><span class="app-name">Office</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find clients, their cost codes and their full project history.</span><span class="app-foot">Open Office · admins only</span></a></li>
-    <li><a class="app-link" href="people/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg></span><span class="app-name">People</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find colleagues, roles and availability.</span><span class="app-foot">Open People</span></a></li>
+    <li><a class="app-link" id="tile-office" href="office/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h.01M12 12h3M9 16h.01M12 16h3"/></svg></span><span class="app-name">Office</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Leads, estimates, job setup and closeout, with every client's contacts and project history.</span><span class="app-foot">Open Office · admins only</span></a></li>
+    <li><a class="app-link" href="people/"><span class="app-head"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg></span><span class="app-name">People</span><span class="go" aria-hidden="true">→</span></span><span class="app-description">Find colleagues, their roles, availability and who reports to whom.</span><span class="app-foot">Open People</span></a></li>
   </ul>
+  <!-- item 131: the records opened lately in this browser (each product notes them: recentNote in common/) -->
+  <div id="recent-box" hidden><div class="section-head"><h2>Recently opened</h2><span class="micro">For you</span></div><ul class="recent" id="recent"></ul></div>
+  </div>
+  <section id="settings" hidden></section>
   <!-- item 117: the wireframe's footer link; it opens Timeline's Report a Bug or Request a Feature form (owner, 2026-12-01). -->
-  <p class="help"><a href="timeline/#/issues">Get help or request access</a></p>
+  <p class="help"><span id="signed" hidden>Signed in with your company account</span><span><a href="timeline/#/issues">Get help or request access</a><a href="#/settings" id="to-settings" hidden>Company Settings</a></span></p>
 </main>
+<div id="toasts" aria-live="polite"></div>
 <script src="common/msal-browser.min.js"></script>
-<script src="common/common.js?v=1.79.0"></script>
+<script src="common/common.js?v=1.80.0"></script>
 <script>
 /* Item 124 (owner, 2026-12-02: "add sign in"): the Systems page signs in with the products'
    shared sign-in, which returns to this page's own address. The tiles show once you're in.
    Item 118 (owner, 2026-12-02: "Locked tile"): someone who isn't an admin sees Office's tile
    locked, and it opens the request form. Only the look: Office still turns them away itself. */
 const GATE=document.getElementById('gate'),GRID=document.querySelector('.app-grid');
+let ADMIN=false,CFG={raw:{},ids:{}},CFG_READ=false;
+/* Item 131: the last four records opened in this browser, under this copy of the suite. */
+function paintRecent(){
+  let l=[];try{l=(JSON.parse(localStorage.getItem(RECENT_KEY))||[]).filter(r=>r&&r.root===location.pathname.replace(/index\.html$/,'')&&r.href&&r.name).slice(0,4);}catch(e){}
+  const ul=document.getElementById('recent');
+  ul.innerHTML=l.map(r=>'<li><a><span><b>'+esc(r.name)+'</b><small>'+esc(r.app)+' · '+esc(r.kind)+'</small></span><span aria-hidden="true">→</span></a></li>').join('')
+    ||'<li class="none">Nothing opened yet.</li>';
+  ul.querySelectorAll('a').forEach((a,i)=>{a.href=l[i].href;}); /* set here, not written into the markup: the address is the browser's own record */
+  document.getElementById('recent-box').hidden=false;
+}
+/* Item 138 (owner, 2026-12-07): the settings every product shares, in ShopTimeline_Config, edited
+   here by admins. The gate is this page's: the list itself is readable by anyone on the site, so
+   nothing private goes in it. */
+const COMPANY=[['address','Address'],['website','Website'],['phone','Phone number']];
+const BUILD=("common/common.js?v=1.80.0".match(/v=([\d.]+)/)||[])[1]; /* this build: npm run notes stamps it, as it does the tags above */
+async function saveKey(k,v){
+  if(CFG.ids[k])await store.update('config',CFG.ids[k],{value:v});
+  else{const r=await store.create('config',{Title:k,value:v});if(r&&r.id)CFG.ids[k]=r.id;}
+  CFG.raw[k]=v;
+}
+function paintSettings(){
+  const el=document.getElementById('settings'),on=location.hash==='#/settings';
+  document.getElementById('home').hidden=on;el.hidden=!on;
+  if(!on)return;
+  const back='<a class="back" href="#">← Back to your workspace</a><h1 tabindex="-1">Company Settings</h1>';
+  if(!ADMIN){el.innerHTML=back+'<p>Company Settings is for admins.</p>';return;}
+  if(!CFG_READ){el.innerHTML=back+'<p>Couldn\'t read the settings from SharePoint. Reload to try again.</p>';return;}
+  const min=CFG.raw['update.minVersion'];
+  el.innerHTML=back+'<p>Settings every Systems app shares. Admins only.</p>'
+    +'<h2>Company</h2><form id="co">'+COMPANY.map(([k,n])=>'<label>'+n+'<input id="co-'+k+'" value="'+esc(CFG.raw['company.'+k]||'')+'" maxlength="255" autocomplete="off"></label>').join('')
+    +'<p>Shown on an estimate\'s reports.</p><div class="foot"><button class="btn primary" id="co-save">Save</button></div></form>'
+    +'<h2>Updates</h2><p>Every open tab checks for a newer version twice a day and offers Reload. This makes it mandatory: any tab older than v'+esc(BUILD)
+    +' reloads once its user isn\'t editing or saving. Currently: '+(min?'v'+esc(min):'not set')+'.</p><div class="foot"><button class="btn" id="reload-all">Ask everyone to reload</button></div>';
+  document.getElementById('co').addEventListener('submit',async ev=>{ev.preventDefault();
+    const b=document.getElementById('co-save');b.disabled=true;
+    try{for(const [k] of COMPANY){const v=document.getElementById('co-'+k).value.trim();if(v!==(CFG.raw['company.'+k]||''))await saveKey('company.'+k,v);}
+      toast('Saved.');}
+    catch(e){console.error(e);toast('Couldn\'t save the settings to SharePoint: '+store.explain(e),'err',null,String(e&&e.message));}
+    b.disabled=false;});
+  document.getElementById('reload-all').addEventListener('click',async()=>{
+    /* as in Timeline's developer page, where this lived: pressed from the build everyone should run */
+    if(/\/preview\//.test(location.pathname)){toast('Press this from the live Systems page, not the preview: a version the live apps can\'t reach retires nothing.','err');return;}
+    if(!confirm('Every open tab older than v'+BUILD+' will reload once its user isn\'t editing or saving. Continue?'))return;
+    try{await saveKey('update.minVersion',BUILD);toast('Asked everyone on an older version to reload.');paintSettings();}
+    catch(e){console.error(e);toast('Couldn\'t save the settings to SharePoint: '+store.explain(e),'err',null,String(e&&e.message));}});
+  el.querySelector('h1').focus();
+}
+window.addEventListener('hashchange',()=>{if(!GRID.hidden)paintSettings();});
 function lockOffice(){
   const a=document.getElementById('tile-office');
   a.classList.add('locked');a.setAttribute('href','timeline/#/issues');
@@ -114,11 +190,14 @@ async function systemsBoot(clicked){
   let people;
   try{people=(await store.list('staff')).map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin)}));}
   catch(e){try{people=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(_){people=[];}}
-  if(!rosterAdmin(people))lockOffice();
-  GATE.hidden=true;GRID.hidden=false;
+  ADMIN=rosterAdmin(people);
+  if(!ADMIN)lockOffice();
+  else{document.getElementById('to-settings').hidden=false;try{CFG=await readConfig();CFG_READ=true;}catch(e){console.error(e);}}
+  GATE.hidden=true;GRID.hidden=false;document.getElementById('signed').hidden=false;
+  paintRecent();paintSettings();
   if(clicked)GRID.querySelector('a').focus(); /* the Sign in button is gone: keyboard users land on the first tile */
 }
-if(!/^#(\/|view=)/.test(location.hash))systemsBoot(); /* an old link is on its way to timeline/ */
+if(!/^#(\/|view=)/.test(location.hash)||location.hash==='#/settings')systemsBoot(); /* an old link is on its way to timeline/ */
 </script>
 </body>
 </html>

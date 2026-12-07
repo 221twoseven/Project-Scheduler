@@ -119,5 +119,5 @@ async function run(){
   sec('Item 116: the tile sentences');
   {const d=[...sysSrc.matchAll(/<span class="app-name">([^<]+)<\/span>[\s\S]*?<span class="app-description">([^<]+)<\/span>/g)].map(m=>m[1]+': '+m[2]).join('|');
     ok('R9 each tile says in a sentence what its product is for, in the approved wording',
-      d==='Timeline: Plan schedules, assignments and production.|Office: Find clients, their cost codes and their full project history.|People: Find colleagues, roles and availability.', d);}
+      d==='Timeline: Plan schedules, assignments and production.|Office: Leads, estimates, job setup and closeout, with every client\'s contacts and project history.|People: Find colleagues, their roles, availability and who reports to whom.', d);}
 }

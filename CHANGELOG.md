@@ -9,6 +9,10 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.80.0 — Dec 7, 2026
+- Systems: the page now lists the last records you opened, and Office's and People's tiles say what they are for.
+- Systems: admins have a Company Settings page for the company's address, website and phone number. "Ask everyone to reload" moved there from Timeline's App Settings.
+
 ## v1.79.0 — Dec 7, 2026
 - Office: an estimate on the sample client now has the workbook's six reports (Invoice, Labor Review, Bill of Materials, Outsourcing, Hours Per Item, Material Cost Per Item), each ready to print or save as a PDF.
 

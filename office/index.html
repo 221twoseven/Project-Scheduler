@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.79.0">
+<link rel="stylesheet" href="../common/common.css?v=1.80.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -273,9 +273,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.79.0"></script>
+<script src="../common/common.js?v=1.80.0"></script>
 <script>
-const APP_VER='1.79.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.80.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -621,6 +621,7 @@ function paintRecord(){
   if(EDIT){paintEditor(el);return;}
   const c=CLIENTS.find(x=>x.name===SEL);
   if(!c){el.innerHTML='<div class="empty">Select a client to see its record.</div>';return;}
+  recentNote('Office','Client',c.name); /* item 131: the Systems page's Recently opened */
   const v=VIEW&&PAST.find(y=>y.spId===VIEW);
   if(v){paintPastView(el,c,v);return;}
   VIEW=null;
@@ -832,6 +833,7 @@ function paintProject(){
   const r=regRows().find(z=>z.key===REC);
   if(!r){M().innerHTML='<div class="note"><h2>That project isn\'t in the register.</h2><p>'
       +(PROJ_OK?'It may have been removed, or the link is old.':'Couldn\'t read the projects from SharePoint.')+'</p><a class="btn primary" href="#/projects">Open the register</a></div>';return;}
+  recentNote('Office',r.l&&!r.x?'Lead':'Project',r.name);
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.est||r.name)+'</span></nav>'
     +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?r.est||'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
     +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)

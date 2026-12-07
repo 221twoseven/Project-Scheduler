@@ -7,6 +7,42 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **131. The Systems page says what each product does** (owner, 2026-12-03). Office's
+      tile was reworded on 2026-12-02 to fit what was built (item 116); it goes back to
+      what Office is for once that is true. Also the wireframe's "Recently opened" and
+      signed-in footer, left out of item 124. The wording is shown to the owner first.
+      **Shipped v1.80.0 (PR #275, 2026-12-07), build 11 of 12.**
+      - *Waits on:* Office's steps in "Now", so the tile is true when it changes.
+      - *As built:* Office's and People's tiles reworded (owner, 2026-12-07: "Use it");
+        Recently opened, the last four records opened in that browser; the signed-in footer.
+      - *Limits left in place, 2026-12-07:* the wireframe's avatar is not built (the header
+        names who is signed in). Recently opened is per browser.
+      [owner, 2026-12-03; the Portal wireframe]
+
+- [x] **138. A Company Settings page on the Systems page** (owner, 2026-12-07: "We need app
+      settings permission gated somewhere app agnostic. Systems portal could have a global
+      company settings page?"). The settings that belong to the whole suite, edited in one
+      place by admins, and read by every product from `ShopTimeline_Config`.
+      **Shipped v1.80.0 (PR #275, 2026-12-07), build 11 of 12.**
+      - *Company:* address, website and phone number, each its own field (rows
+        `company.address`, `company.website`, `company.phone`). An estimate's reports already
+        read them (item 137).
+      - *Suite:* "Ask everyone to reload", which today is in Timeline's developer App
+        Settings.
+      - *Not the app's to set:* DNS and domain settings live at the registrar and in GitHub
+        Pages. The page can show the address the suite is served at, read-only, once there
+        is a company domain.
+      - The admin gate is on the page. Anyone who can open the SharePoint site can read the
+        settings list, so nothing private goes in it.
+      - No schema change: rows in the existing list. Built with item 131 (build 11). Its
+        wording is shown to the owner first.
+      - *As built:* at the Systems page's `#/settings`, linked from its footer for admins.
+        Company (Address, Website, Phone number) and Updates ("Ask everyone to reload").
+        Suite `tests/test-v1800.js`.
+      - *Limit left in place, 2026-12-07:* no page shows the address the suite is served at;
+        that waits for a company domain.
+      [owner, 2026-12-07]
+
 - [x] **137. The estimating workbook's six reports, from the estimator** (owner, 2026-12-07: "If
       these outputs are currently available from the workbook, then they need to be outputs
       from our estimating tool. We need to maintain functionality.").

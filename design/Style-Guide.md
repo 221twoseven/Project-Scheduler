@@ -989,6 +989,12 @@ name on these pages is a link in the action blue (`.pg-who`). Reporting lines ne
 1px line. A checklist (`.ck`) is 14px checkboxes with 12.5px labels, the tick's "who and when"
 at 11.5px muted, and a remove button per line (`.ck-x`, red on hover).
 
+On the Systems page, v1.80.0 (items 131, 138): Recently opened is the wireframe's two columns of
+records (one at 760px and under), each a row with a 1px rule under it: the name semibold over
+its app and kind at 11px muted, an arrow on the right. The footer sits on a 1px rule at 12px
+muted. Company Settings is a 560px form: 36px fields under 12px semibold labels, each part
+under a 15px `h2` with a rule below it, its button on the right.
+
 Also in `office/`, v1.79.0 (item 137), an estimate's report (`#est-rep`): a page over the app
 (fixed, the panel colour, 880px wide at most) with a sticky bar holding Print and Close. Its
 head is the wordmark font at 15px over the company's address, website and phone (11px muted, 28px apart), the report's name at

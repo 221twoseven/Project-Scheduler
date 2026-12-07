@@ -104,7 +104,10 @@ ruling 4 and keep ruling 3:
    website, phone number… a company wide and systems-wide variable"): Config rows
    `company.address`, `company.website`, `company.phone`, edited on a Company Settings page
    on the Systems page, for admins (item 138). DNS and domain settings are not the app's to
-   set: they live at the registrar and in GitHub Pages. *The letterhead reads them* (owner: "From App
+   set: they live at the registrar and in GitHub Pages. Built v1.80.0 at the Systems page's
+   `#/settings`; "Ask everyone to reload" moved there from Timeline's developer page. *The
+   Systems page's "Recently opened"* is kept in each person's browser (`systemsRecent_v1`), not
+   in a list: it is theirs alone, and nothing about who opened what is stored on the site. *The letterhead reads them* (owner: "From App
    Settings"), so the address and phone are not in the public code. The workbook itself is
    read on the owner's computer only; its rates and its legal notice are not copied.
    *People's other pages* (owner, 2026-12-07, wording approved): Availability, Organization

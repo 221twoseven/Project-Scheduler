@@ -24,7 +24,7 @@ const txt=el=>el?el.textContent.trim():'';
 /* Laid out as the owner's Portal Option 1 wireframe (design/wireframes/), wording approved 2026-11-17 */
 /* v1.57.0 (item 52 step 4): the header is the shell's, from common/common.css */
 ok('the header: the wordmark, then "Systems"', txt(pd.querySelector('.ts-top .ts-brand'))==='TWOSEVEN INC.'&&txt(pd.querySelector('.ts-top .ts-app'))==='Systems');
-ok('the page title and its line', txt(pd.querySelector('h1'))==='Your workspace'&&txt(pd.querySelector('.intro p'))==='Open an app to get started.');
+ok('the page title and its line', txt(pd.querySelector('h1'))==='Your workspace'&&txt(pd.querySelector('.intro p'))==='Open an app to get started, or return to recent work.');
 ok('the title names Systems', /^Systems/.test(pd.title), pd.title);
 const tiles=[...pd.querySelectorAll('.app-grid > li > .app-link')];
 /* v1.58.0 (item 86): Clients opens its own app; People shows greyed until launch 2.
@@ -32,8 +32,8 @@ const tiles=[...pd.querySelectorAll('.app-grid > li > .app-link')];
    v1.61.1 (item 99): Office before People (owner, 2026-11-19).
    v1.62.0 (item 87): People is its own app, so its card opens people/ ("Open People"). */
 const want=[['Timeline','Plan schedules, assignments and production.','Open Timeline','timeline/'],
-  ['Office','Find clients, their cost codes and their full project history.','Open Office · admins only','office/'],
-  ['People','Find colleagues, roles and availability.','Open People','people/']];
+  ['Office','Leads, estimates, job setup and closeout, with every client\'s contacts and project history.','Open Office · admins only','office/'],
+  ['People','Find colleagues, their roles, availability and who reports to whom.','Open People','people/']];
 const part=(t,c)=>t?txt(t.querySelector(c)):'';
 ok('three cards, in order', tiles.length===3&&want.every((w,i)=>part(tiles[i],'.app-name')===w[0]), tiles.map(t=>part(t,'.app-name')).join(','));
 want.forEach((w,i)=>ok(w[0]+' reads "'+w[1]+'" over "'+w[2]+'"',
@@ -121,8 +121,8 @@ async function run(){
     &&!!pfont&&fs.existsSync(path.join(ROOT,'common',pfont)), pfont);
   ok('sign-in returns to timeline/ (the redirect URI the owner registers)',
     NE('PCA.cfg.auth.redirectUri')==='https://example.github.io/Project-Scheduler/timeline/', NE('PCA.cfg.auth.redirectUri'));
-  ok('"Ask everyone to reload" still knows /preview/timeline/ is the preview',
-    src.includes('if(/\\/preview\\//.test(location.pathname))')&&/\/preview\//.test('/Project-Scheduler/preview/timeline/'));
+  ok('"Ask everyone to reload" still knows the preview from the live page (v1.80.0: the lever moved to the Systems page\'s Company Settings)',
+    fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').includes('if(/\\/preview\\//.test(location.pathname))')&&/\/preview\//.test('/Project-Scheduler/preview/'));
   ok('a saved project renders at timeline/#/project/p1', NE('ROUTE.view')==='project'&&!!nq('#npv-body .npv-bar'), NE('ROUTE.view'));
   nw.location.hash='#/project/new';await wait(400);
   ok('the New Project draft renders at timeline/#/project/new', NE('ROUTE.creating')===true&&!!nq('#pp-name,#npv-body'), String(NE('ROUTE.creating')));
