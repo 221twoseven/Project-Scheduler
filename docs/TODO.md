@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-07:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.78.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.79.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -74,7 +74,7 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
-| You | The company's Excel estimate template, saved on C: (item 136). The owner asked to be reminded: Claude asks for it again from 2026-12-07 | The estimate's export page, laid out to match the document the company already sends |
+| You | Add one row to `ShopTimeline_Config`: Title `estimate.letterhead`, value the line under the wordmark on the workbook's sheets (address, website, phone) (item 137) | The letterhead line on an estimate's reports; until then the head shows the company's name alone |
 | You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -195,13 +195,9 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         typed on its line.
       - The catalog's real vendor prices are dollar figures: on the sample client the
         catalog is made up; the real one waits for the Systems database.
-      - *The export page* (owner, 2026-12-04: "i need to give you our excel estimate
-        template so we can format an export page to match exist document formatting"): the
-        estimate the client receives is laid out as the company's Excel template, not as the
-        tool's PDF. Waits on the template ("Waiting on someone").
-      - Also from the tool, not yet in Office: the views by trade, labor review, materials
-        review and profit/loss; comparing two revisions; the client's PDF; Undo and Redo of
-        each typed figure; templates.
+      - *The export page* is built: the workbook's six reports, item 137 (v1.79.0).
+      - Also from the tool, not yet in Office: the views by trade and profit/loss; comparing
+        two revisions; Undo and Redo of each typed figure; templates.
       - ⚠ Needs a spec for where the sample catalog is kept, delivered with the build.
       - *Waits on:* the tool's source code for its 50 tests and its catalog rules ("Waiting
         on someone"); it can start without them.

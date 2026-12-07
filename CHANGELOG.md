@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.79.0 — Dec 7, 2026
+- Office: an estimate on the sample client now has the workbook's six reports (Invoice, Labor Review, Bill of Materials, Outsourcing, Hours Per Item, Material Cost Per Item), each ready to print or save as a PDF.
+
 ## v1.78.0 — Dec 7, 2026
 - People: three new pages. Availability shows the week: who is in, away or working by the job. Organization shows departments and who reports to whom. Administration (admins) has the Employee Contacts import, freelancers' availability, and onboarding and offboarding checklists.
 - People: Department and Engagement now sit beside the name in the list.

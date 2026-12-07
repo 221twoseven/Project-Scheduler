@@ -45,6 +45,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 11 | Each fact in one place; the Systems page's wording | 130, 131 | |
 | 12 | The backend's case for management | 132 | |
 | 13 | The estimator, on the sample client (a thirteenth build: owner, 2026-12-04) | 134, 135 | [v1.75.0](2026-12-04-office-estimator.md) |
+| 14 | The estimating workbook's six reports from the estimator (a fourteenth build: owner, 2026-12-07) | 137 | [v1.79.0](2026-12-07-office-estimate-reports.md) |
 
 **Corrections** (up to five), newest last:
 

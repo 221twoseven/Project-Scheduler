@@ -95,6 +95,13 @@ ruling 4 and keep ruling 3:
    2026-12-04): the table across the page, the record under it; the nine columns stay and
    Department and Engagement join them, *beside the name* (owner, 2026-12-07: third and
    fourth; the widths people saved follow their columns).
+   *The estimator gives every output the estimating workbook gives* (owner, 2026-12-07: "If
+   these outputs are currently available from the workbook, then they need to be outputs from
+   our estimating tool. We need to maintain functionality."): Invoice, Labor Review, Bill of
+   Materials, Outsourcing, Hours Per Item, Material Cost Per Item (item 137, a fourteenth
+   build). *The letterhead line is a Config row* (`estimate.letterhead`; owner: "From App
+   Settings"), so the address and phone are not in the public code. The workbook itself is
+   read on the owner's computer only; its rates and its legal notice are not copied.
    *People's other pages* (owner, 2026-12-07, wording approved): Availability, Organization
    and Administration. *The Employee Contacts import lives on the Administration page only*
    ("Administration only"), not in the Directory's header. *A checklist starts with the
