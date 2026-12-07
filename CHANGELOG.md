@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.81.0 — Dec 7, 2026
+- Office and the Systems page: if the staff list can't be read, nobody is treated as an admin until it can, and Office says it couldn't check. A roster saved in the browser no longer decides.
+
 ## v1.80.0 — Dec 7, 2026
 - Systems: the page now lists the last records you opened, and Office's and People's tiles say what they are for.
 - Systems: admins have a Company Settings page for the company's address, website and phone number. "Ask everyone to reload" moved there from Timeline's App Settings.

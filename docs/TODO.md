@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-07:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.80.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.81.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -57,19 +57,17 @@ which you apply part by part ("Waiting on someone").
    (budget, invoice amounts) take made-up numbers on the sample client (item 135). Its
    estimates already do.
 2. **Print lines and the materials catalog in the estimator** (item 136).
-3. **Each fact in one place** — what is left: who is an admin when the staff list can't be
-   read, and a past project's team as picked people (item 130).
-4. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-5. **The backend's case for management** — what each locked field needs, the Azure cost
-   and who runs it (item 132).
-6. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+3. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+4. **The backend's case for management** — written
+   ([`Backend-Case-for-Management.md`](Backend-Case-for-Management.md)); it still needs the
+   measured Azure cost and the three names (item 132).
+5. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
-| You | Say whether a roster saved in the browser may still decide who is an admin when the staff list can't be read (item 130) | Finishing "each fact in one place" |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
@@ -136,28 +134,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 
 ## Now — build v2
 
-- [ ] **130. Each fact in one place** (owner, 2026-12-03: "zero redundancies"). What the
-      2026-12-03 review found still stored or created twice:
-      - Timeline can create Staff rows: on first run it pushes a browser's saved roster up
-        to the staff list. People owns that list; the push goes.
-      - A past project points at its client by number, a live project by name with the ID
-        beside it. One scheme for both.
-      - A past project's team is typed text. It becomes picked people where they exist.
-      - The cost code is typed in Timeline. That ends with item 43.
-      - Office and the Systems page fall back to a roster saved in the browser to decide who
-        is an admin. Decide whether that stays.
-      - *2026-12-07, the first part is built (v1.80.0, build 11 of 12):* Timeline no longer
-        pushes a browser's saved roster up to an empty staff list. The client link needed no
-        change: a past project and a live one both point at the client's list ID (a live
-        project also keeps the name, which a rename rewrites). The cost code is issued by
-        Office since item 43.
-      - *Still open:* the admin fallback, asked of the owner 2026-12-07 (he asked how an admin
-        gets back in; answered: tick `admin` on the staff list on SharePoint). A past
-        project's team stays typed text: linking it to people needs a new column on
-        `ShopTimeline_PastProjects`, not specified yet.
-      - *Waits on:* the owner's answer on the admin fallback.
-      [owner, 2026-12-03]
-
 - [ ] **18. Preload the pilot projects.** The Project Director and the owner enter the pilot
       jobs, so PMs check them instead of re-entering them. Set the end date for parallel
       entry up front, and limit how many projects the pilot covers. [brief §10, §10.2]
@@ -210,8 +186,13 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       Azure database and API cost a month, from the Azure test (item 51); who runs it (the
       billing owner, a second administrator, who gets alerts); what moves from the
       temporary lists, and how; what is asked of management.
-      - *Waits on:* v2's pages existing, so the locked fields can be listed from the apps;
-        item 51's cost report for the real figure.
+      - *2026-12-07, written (build 12 of 12):*
+        [`Backend-Case-for-Management.md`](Backend-Case-for-Management.md): what is asked,
+        why the fields are locked, every locked field listed from the apps, the cost as an
+        estimate, who runs it (three names still blank), what moves and how.
+      - *Still open:* the measured monthly cost, from the Azure test's report (item 51), and
+        the three names. Both replace placeholders in the document.
+      - *Waits on:* item 51's cost report; leadership naming the three people.
       [owner, 2026-12-03]
 
 - [ ] **88. Rename the repository to `Systems`** (owner, 2026-11-18). Done immediately

@@ -7,6 +7,29 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **130. Each fact in one place** (owner, 2026-12-03: "zero redundancies"). What the
+      2026-12-03 review found still stored or created twice:
+      **Shipped v1.81.0 (PR #276, 2026-12-07), in two builds: v1.80.0, v1.81.0.**
+      - Timeline can create Staff rows: on first run it pushes a browser's saved roster up
+        to the staff list. People owns that list; the push goes.
+      - A past project points at its client by number, a live project by name with the ID
+        beside it. One scheme for both.
+      - A past project's team is typed text. It becomes picked people where they exist.
+      - The cost code is typed in Timeline. That ends with item 43.
+      - Office and the Systems page fall back to a roster saved in the browser to decide who
+        is an admin. Decide whether that stays.
+      - *2026-12-07, the first part is built (v1.80.0, build 11 of 12):* Timeline no longer
+        pushes a browser's saved roster up to an empty staff list. The client link needed no
+        change: a past project and a live one both point at the client's list ID (a live
+        project also keeps the name, which a rename rewrites). The cost code is issued by
+        Office since item 43.
+      - *2026-12-07, the admin fallback is gone (v1.81.0):* the owner's answer, "No, nobody
+        is". When the staff list can't be read, Office and the Systems page treat nobody as an
+        admin until it answers, and Office says it couldn't check.
+      - *Limit left in place, 2026-12-07:* a past project's team stays typed text. Linking it
+        to people needs a new column on `ShopTimeline_PastProjects`, not specified.
+      [owner, 2026-12-03]
+
 - [x] **131. The Systems page says what each product does** (owner, 2026-12-03). Office's
       tile was reworded on 2026-12-02 to fit what was built (item 116); it goes back to
       what Office is for once that is true. Also the wireframe's "Recently opened" and

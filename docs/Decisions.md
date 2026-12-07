@@ -95,6 +95,12 @@ ruling 4 and keep ruling 3:
    2026-12-04): the table across the page, the record under it; the nine columns stay and
    Department and Engagement join them, *beside the name* (owner, 2026-12-07: third and
    fourth; the widths people saved follow their columns).
+   *Who is an admin comes from the staff list alone* (owner, 2026-12-07: "No, nobody is"):
+   when the list can't be read, Office and the Systems page treat nobody as an admin until it
+   answers; a roster a browser once saved no longer decides. An empty list, or one where
+   nobody has an admin value, still treats everyone as an admin, so first setup works; if
+   every admin box is ever unticked, the way back in is the SharePoint site (tick `admin` on
+   a row of `ShopTimeline_Staff`).
    *The estimator gives every output the estimating workbook gives* (owner, 2026-12-07: "If
    these outputs are currently available from the workbook, then they need to be outputs from
    our estimating tool. We need to maintain functionality."): Invoice, Labor Review, Bill of
