@@ -6,7 +6,7 @@
       the Report a Bug or Request a Feature form (timeline/#/issues); the other tiles unchanged
    R4 signed out with the popup blocked: no tiles, a Sign in button; clicking it signs in and
       shows them
-   R5 the staff list unreachable: the roster Timeline keeps in this browser decides
+   R5 the staff list unreachable: nobody is an admin until it answers (v1.81.0, item 130)
    R6 the sign-in returns to the Systems page's own address; an old #/… link goes on to
       timeline/ without signing in here
    Run: node tests/test-v1670.js timeline/index.html  (or via tests/run.js) */
@@ -58,7 +58,12 @@ async function run(){
     /* the first boot already read the list; boot again with the list down */
     W.document.getElementById('tile-office').setAttribute('href','office/');
     await W.eval('systemsBoot()');
-    ok('R5 the local roster decides: Sam isn\'t an admin there, so the tile is locked', office(W).locked&&!W.document.querySelector('.app-grid').hidden);
+    ok('R5 nobody is an admin until the list answers: the tile is locked, the tiles still show', office(W).locked&&!W.document.querySelector('.app-grid').hidden);
+  }
+  {const W=sys(null,{localStorage:{shopTimelinePeople_v1:JSON.stringify([{name:'Sam',email:'user@example.com',admin:true}])}});
+    W.eval("store.list=async()=>{throw new Error('SharePoint 503')};");W.document.getElementById('tile-office').setAttribute('href','office/');W.document.getElementById('tile-office').classList.remove('locked');
+    await W.eval('systemsBoot()');
+    ok('R5 a roster saved in the browser that says "admin" no longer unlocks it (v1.81.0, item 130)', office(W).locked&&W.document.getElementById('to-settings').hidden);
   }
   sec('R6: the sign-in address, and old links');
   {const W=sys([S('Sam','user@example.com','1')]);await wait(200);

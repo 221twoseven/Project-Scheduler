@@ -185,12 +185,12 @@ async function systemsBoot(clicked){
     return;
   }
   const w=store.who();document.getElementById('who').textContent=w?w.name:'';
-  /* The admin rule is Office's own (rosterAdmin). The staff list unreachable: the roster
-     Timeline keeps in this browser decides, as it does in Office. */
-  let people;
+  /* The admin rule is Office's own (rosterAdmin). The staff list unreachable: nobody is an admin
+     until it answers (owner, 2026-12-07; item 130), as in Office. */
+  let people=null;
   try{people=(await store.list('staff')).map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin)}));}
-  catch(e){try{people=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(_){people=[];}}
-  ADMIN=rosterAdmin(people);
+  catch(e){console.error(e);}
+  ADMIN=!!people&&rosterAdmin(people);
   if(!ADMIN)lockOffice();
   else{document.getElementById('to-settings').hidden=false;try{CFG=await readConfig();CFG_READ=true;}catch(e){console.error(e);}}
   GATE.hidden=true;GRID.hidden=false;document.getElementById('signed').hidden=false;

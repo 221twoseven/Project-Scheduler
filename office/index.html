@@ -438,13 +438,15 @@ const pastToFields=x=>{const f={Title:x.name,clientId:Number(x.clientId),jobCode
 async function loadPast(){try{
   const [rows,cols]=await Promise.all([readPast(),store.columns('past').catch(()=>[])]);
   PAST=rows;PAST_COLS=new Set(cols.map(c=>c.name));PAST_OK=true;}catch(e){console.warn('past projects not read',e);}}
+let STAFF_READ=false; /* the staff list answered: until it does, nobody is an admin */
+const isAdmin=()=>STAFF_READ&&rosterAdmin(PEOPLE);
 async function loadAll(){
   const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||'',status:it.fields.status||''}));
-  /* The staff list unreachable: the roster Timeline keeps in this browser decides, as it does in
-     Timeline — never "no roster, so everyone's an admin" on a blip. */
-  else try{PEOPLE=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(e){PEOPLE=[];}
+  /* The staff list unreachable: nobody is an admin until it answers (owner, 2026-12-07: "No, nobody
+     is"; item 130). The roster a browser once saved no longer decides: one source for who is an admin. */
+  STAFF_READ=s.status==='fulfilled';if(!STAFF_READ)PEOPLE=[];
   PROJ_OK=p.status==='fulfilled';
   if(g.status==='fulfilled'){SP_CFG_IDS=g.value.ids;CFG_RAW=g.value.raw;}
   if(p.status==='rejected')toast('Couldn\'t read the projects from SharePoint: '+store.explain(p.reason),'err',null,String(p.reason&&p.reason.message));
@@ -490,7 +492,7 @@ function retryPending(){const r=PAST_RETRY;PAST_RETRY=[];r.forEach(c=>runPast(c)
 const M=()=>document.getElementById('main');
 function paintShell(){
   const me=staffMe(PEOPLE),w=store.who(),nm=(me&&me.name)||(w&&w.name)||'';
-  document.getElementById('who').innerHTML=nm?esc(nm)+(rosterAdmin(PEOPLE)&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
+  document.getElementById('who').innerHTML=nm?esc(nm)+(isAdmin()&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
 }
 /* Item 103: the rail, as the Office wireframe has it. Only the pages that are built show;
    Overview joined with item 45; Reports and Administration with items 104 and 128. */
@@ -532,10 +534,11 @@ function paint(){
   paintShell();
   if(!LOADED)return;
   reindex();
-  if(!rosterAdmin(PEOPLE)){
+  if(!isAdmin()){
     paintRail(false);
     if(FRAME!=='note'){FRAME='note';
-      M().innerHTML='<div class="note"><h2>Office is for admins.</h2><p>Ask an admin to add or change a client. You can still pick a project\'s client in Timeline.</p>'
+      M().innerHTML=(STAFF_READ?'<div class="note"><h2>Office is for admins.</h2><p>Ask an admin to add or change a client. You can still pick a project\'s client in Timeline.</p>'
+        :'<div class="note"><h2>Couldn\'t check who is an admin.</h2><p>Office couldn\'t read the staff list from SharePoint. Reload to try again.</p>')
         +'<a class="btn primary" href="../timeline/">Open Timeline</a></div>';}
     return;
   }
@@ -1809,7 +1812,7 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   /* Other people's changes: the client list every 90 s; projects too when the tab comes back
      into view (their counts change in Timeline). Never mid-edit or mid-save. */
   setInterval(async()=>{
-    if(document.hidden||!LOADED||!store.who()||!rosterAdmin(PEOPLE)||updBusy()||document.querySelector('.est :focus'))return; /* a non-admin sees no list; a figure being typed is never repainted */
+    if(document.hidden||!LOADED||!store.who()||!isAdmin()||updBusy()||document.querySelector('.est :focus'))return; /* a non-admin sees no list; a figure being typed is never repainted */
     try{const g=GEN,fresh=await readClients();
       if(g===GEN&&!updBusy()&&JSON.stringify(fresh)!==JSON.stringify(CLIENTS)){CLIENTS=fresh;paint();}}catch(e){}
   },POLL_MS);

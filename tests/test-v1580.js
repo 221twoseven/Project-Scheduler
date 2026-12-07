@@ -166,8 +166,12 @@ async function run(){
   ok('a non-admin gets "Office is for admins." and the way back to Timeline',
     /Office is for admins\./.test(vd.getElementById('main').textContent)&&/Ask an admin to add or change a client\. You can still pick a project's client in Timeline\./.test(vd.getElementById('main').textContent)
     &&vd.querySelector('#main a.btn').getAttribute('href')==='../timeline/'&&!vd.getElementById('list'));
-  ok('the staff list unreachable: Timeline\'s cached roster decides, not "everyone\'s an admin"',
-    /else try\{PEOPLE=JSON\.parse\(localStorage\.getItem\('shopTimelinePeople_v1'\)\)\|\|\[\];\}/.test(app)&&raw.includes("const PEOPLE_KEY='shopTimelinePeople_v1'"));
+  ok('the staff list unreachable: nobody is an admin (v1.81.0, item 130), not "everyone\'s an admin", and no browser copy decides',
+    app.includes("STAFF_READ=s.status==='fulfilled';if(!STAFF_READ)PEOPLE=[];")&&app.includes('const isAdmin=()=>STAFF_READ&&rosterAdmin(PEOPLE);')&&!app.includes('shopTimelinePeople_v1'));
+  E("STAFF_READ=false;FRAME='';paint()");
+  ok('…and Office says it couldn\'t check, with nothing of the client list shown',
+    /Couldn't check who is an admin\.\s*Office couldn't read the staff list from SharePoint\. Reload to try again\./.test(d.getElementById('main').textContent)&&!d.getElementById('list'), d.getElementById('main').textContent);
+  E("STAFF_READ=true;FRAME='';paint()");
   E("PROJ_OK=false;SEL='Common Ground';paint()");
   ok('the projects unreachable: no count reads as "none", and the record says why',
     rows().every(r=>txt(r.querySelector('.mut'))==='')&&/Couldn't read the projects from SharePoint\./.test(txt(q('#rec'))));
