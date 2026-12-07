@@ -38,7 +38,7 @@ async function run(){
     const o=office(W);
     ok('R3 Office\'s tile is locked: "Request access · admins only" and ↗', o.locked&&o.foot==='Request access · admins only'&&o.go==='↗', JSON.stringify(o));
     ok('R3 …and opens the Report a Bug or Request a Feature form', o.href==='timeline/#/issues');
-    ok('R3 the tile keeps its name and sentence', /Office/.test(d.getElementById('tile-office').textContent)&&/Find clients/.test(d.getElementById('tile-office').textContent));
+    ok('R3 the tile keeps its name and sentence', /Office/.test(d.getElementById('tile-office').textContent)&&/Leads, estimates/.test(d.getElementById('tile-office').textContent));
     ok('R3 Timeline and People are unchanged', [...d.querySelectorAll('.app-link')].map(a=>a.getAttribute('href')).join()==='timeline/,timeline/#/issues,people/');
   }
   sec('R4: signed out, the popup blocked');
