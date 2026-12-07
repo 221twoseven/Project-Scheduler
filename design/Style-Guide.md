@@ -995,6 +995,10 @@ its app and kind at 11px muted, an arrow on the right. The footer sits on a 1px 
 muted. Company Settings is a 560px form: 36px fields under 12px semibold labels, each part
 under a 15px `h2` with a rule below it, its button on the right.
 
+Also in `office/`, v1.82.0 (item 135): a sample project's Financials tab reuses the estimator's
+compact fields (`.est`, 30px, numbers right-aligned at 88px) inside the property lists, and its
+Invoices table is the register's. No new token or component.
+
 Also in `office/`, v1.79.0 (item 137), an estimate's report (`#est-rep`): a page over the app
 (fixed, the panel colour, 880px wide at most) with a sticky bar holding Print and Close. Its
 head is the wordmark font at 15px over the company's address, website and phone (11px muted, 28px apart), the report's name at

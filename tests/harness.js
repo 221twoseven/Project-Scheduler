@@ -152,6 +152,14 @@ function makeFetch(data,opts){
       if(!opts.activityList)return fail(404);
       return init&&init.method==='POST'?ok({id:String(950+calls.length)}):ok({value:(data.activity||[]).map(toItem)});
     }
+    /* item 135: the Sample client's budget and invoices (opts.moneyList); a created row is remembered */
+    if(u.includes('SystemsTemp_ProjectMoney')){
+      if(!opts.moneyList)return fail(404);
+      data.money=data.money||[];
+      if(!init||!init.method||init.method==='GET')return ok({value:data.money.map(toItem)});
+      if(init.method!=='POST')return ok({});
+      const id=String(500+calls.length);data.money.push({...JSON.parse(init.body).fields,__id:id});return ok({id});
+    }
     /* item 129: People's checklists (opts.checklistsList); a created line is remembered, so the
        next read finds it */
     if(u.includes('SystemsTemp_Checklists')){

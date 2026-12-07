@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.81.0">
+<link rel="stylesheet" href="../common/common.css?v=1.82.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -273,9 +273,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.81.0"></script>
+<script src="../common/common.js?v=1.82.0"></script>
 <script>
-const APP_VER='1.81.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.82.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -441,7 +441,7 @@ async function loadPast(){try{
 let STAFF_READ=false; /* the staff list answered: until it does, nobody is an admin */
 const isAdmin=()=>STAFF_READ&&rosterAdmin(PEOPLE);
 async function loadAll(){
-  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),
+  const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),loadMoney(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
   if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||'',status:it.fields.status||''}));
   /* The staff list unreachable: nobody is an admin until it answers (owner, 2026-12-07: "No, nobody
@@ -804,8 +804,9 @@ function tabBody(r){
       ['Next action',esc(r.next)]])
       +'<div class="divider"></div>'+(r.stage==='Closing out'?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Closeout">Review closeout</a>':l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
         :'<a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>'))
-    +'</div>'+panelHtml('Commercial Summary','<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map(k=>'<div><div class="k">'+k+'</div>'+lockedField()+'</div>').join('')+'</div>'
-      +lockedNote('Dollar figures','Nothing is missing from this project.'),'wide');
+    +'</div>'+panelHtml('Commercial Summary',(()=>{const o=moneyOn(r)&&moneyOut(r),v=o&&[o.approved,o.budget,o.actual];
+      return '<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map((k,i)=>'<div><div class="k">'+k+'</div>'+(v?'<b>'+money(v[i])+'</b>':lockedField())+'</div>').join('')+'</div>'
+      +(v?SAMPLE_NOTE:lockedNote('Dollar figures','Nothing is missing from this project.'));})(),'wide');
   if(TAB==='Schedule'){
     if(l)return '<p class="mut">Not scheduled yet. A lead reaches Timeline once it\'s opened as a project.</p>';
     if(y)return '<p class="mut">No Timeline schedule for this record. It finished before Timeline.</p>';
@@ -816,7 +817,8 @@ function tabBody(r){
         +'<div class="divider"></div><a class="btn primary" href="../timeline/#/project/'+encodeURIComponent(x.p.id)+'">Open in Timeline ↗</a>')
       +panelHtml('Ownership','<p>Timeline owns phases, assignments, milestones and production dates. Office reads the shared schedule; editing remains in Timeline.</p>')+'</div>';
   }
-  if(TAB==='Financials')return '<div class="two">'
+  if(TAB==='Financials'&&moneyOn(r))return moneyTab(r);
+  if(TAB==='Financials')return (x&&sampleRec(r)&&!MONEY_OK?'<p class="mut">The sample\'s budget and invoices aren\'t set up in SharePoint yet.</p>':'')+'<div class="two">'
     +panelHtml('Budget & Actuals',lockedProps(['Approved value','Original cost budget','Actual cost','Open commitments','Uncommitted cost to finish','Forecast final cost','Forecast variance','Forecast margin']))
     +panelHtml('Billing',propsHtml([...['Contract value','Invoiced','Payments received','Unbilled balance','Outstanding receivables'].map(k=>[k,lockedField()]),
       x&&CLOSE_OK?['Billing state',chip(x.p.billingStatus==='invoiced'?'Invoice sent':x.p.billingStatus==='exception'?'Exception':'Not invoiced')]:null]))
@@ -856,7 +858,7 @@ function paintProject(){
   const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
   bindOpenTab(r);bindCloseTab(r);
   M().querySelectorAll('[data-est]').forEach(b=>b.addEventListener('click',()=>b.dataset.est==='create'?createEst(r.l,b):openEst(b.dataset.est,r.l)));
-  bindEst(r);
+  bindEst(r);bindMoney(r);
 }
 
 /* ===================== REPORTS AND ADMINISTRATION (items 104, 128, v1.74.0) ===================== */
@@ -866,17 +868,22 @@ function paintReports(){
   const rows=regRows(),of=s=>rows.filter(r=>r.stage===s),act=of('Active');
   const pipe=['Leads','Estimates','Ready to open'],most=Math.max(1,...pipe.map(s=>of(s).length));
   const metric=(k,v)=>'<div class="metric flat"><span class="k">'+k+'</span>'+v+'</div>';
+  /* item 135: the Sample client's records carry made-up figures; they are the only dollars shown */
+  const smp=rows.filter(sampleRec),sum=(rs,f)=>rs.reduce((n,r)=>n+f(r),0),val=r=>recValue(r)||0,inS=s=>smp.filter(r=>r.stage===s);
+  const fig=v=>smp.length?'<b>'+money(v)+'</b>':lockedField();
   const none=t=>'<p class="mut">'+(PROJ_OK?t:'Couldn\'t read the projects from SharePoint.')+'</p>';
-  M().innerHTML='<div class="head"><div class="grow"><h1>Reports</h1><p class="sub">Portfolio review · counts are live; dollar figures wait on the Systems database.</p></div></div>'
-    +'<div class="metrics">'+['Pipeline value','Active contract value','Closed known revenue'].map(k=>metric(k,lockedField())).join('')
+  M().innerHTML='<div class="head"><div class="grow"><h1>Reports</h1><p class="sub">'+(smp.length?'Portfolio review · counts are live. Dollar figures shown are the Sample client\'s, made up. Every other client\'s wait on the Systems database.'
+      :'Portfolio review · counts are live; dollar figures wait on the Systems database.')+'</p></div></div>'
+    +'<div class="metrics">'+metric('Pipeline value',fig(sum(smp.filter(r=>pipe.includes(r.stage)),val)))+metric('Active contract value',fig(sum(inS('Active'),val)))
+      +metric('Closed known revenue',fig(sum(inS('Closed').filter(moneyOn),r=>moneyOut(r).invoiced)))
       +metric('Needs closeout','<b>'+(PROJ_OK?of('Closing out').length:'—')+'</b>')+'</div>'
     +'<div class="two">'+panelHtml('Pipeline by Stage',pipe.map(s=>'<div class="barline"><span>'+s+'</span><progress class="bar" max="'+most+'" value="'+of(s).length+'" aria-label="'+s+'"></progress>'
-        +'<span class="n">'+plural(of(s).length,'project','projects')+'</span>'+lockedField()+'</div>').join('')+'<p class="mut">Unweighted values; not booked revenue.</p>')
+        +'<span class="n">'+plural(of(s).length,'project','projects')+'</span>'+(inS(s).length?'<span>'+money(sum(inS(s),val))+'</span>':lockedField())+'</div>').join('')+'<p class="mut">Unweighted values; not booked revenue.</p>')
       +panelHtml('Closeout Exceptions',of('Closing out').map(r=>'<div class="qline"><div class="grow"><a href="#/project/'+encodeURIComponent(r.key)+'/Closeout">'+esc(r.name)+'</a>'
         +'<div class="mut">'+esc([r.pm,r.sub].filter(Boolean).join(' · '))+'</div></div>'+chip(closeoutWord(r.x.p))+'</div>').join('')||none('No jobs in closeout.'))+'</div>'
     +'<div class="sechead"><h2>Active Project Financials</h2></div>'
     +'<div class="panel tablewrap"><table class="reg"><thead><tr>'+['Project','Approved value','Budget','Actual cost','Forecast cost','Forecast margin'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'
-      +(act.map(r=>'<tr><td><a class="nm" href="#/project/'+encodeURIComponent(r.key)+'/Financials">'+esc(r.name)+'</a><div class="mut">'+esc(r.client||'—')+'</div></td>'+('<td>'+lockedField()+'</td>').repeat(5)+'</tr>').join('')
+      +(act.map(r=>'<tr><td><a class="nm" href="#/project/'+encodeURIComponent(r.key)+'/Financials">'+esc(r.name)+'</a><div class="mut">'+esc(r.client||'—')+'</div></td>'+(moneyOn(r)?(o=>[money(o.approved),money(o.budget),money(o.actual),money(o.forecast),pct1(o.margin)].map(c=>'<td>'+c+'</td>').join(''))(moneyOut(r)):('<td>'+lockedField()+'</td>').repeat(5))+'</tr>').join('')
         ||'<tr><td colspan="6" class="empty">'+(PROJ_OK?'No active projects.':'Couldn\'t read the projects from SharePoint.')+'</td></tr>')
     +'</tbody></table></div>'+lockedNote('Dollar figures','Nothing is missing from these projects.');
 }
@@ -1299,6 +1306,70 @@ function estOpenReport(kind,lead,e){
   document.getElementById('rep-close').addEventListener('click',close);
   document.getElementById('rep-close').focus();
 }
+/* Item 135 (v1.82.0): the Sample client's opened projects take a made-up budget, costs and invoices,
+   so a sample job shows every money step from lead to closeout. One row per project in the temporary
+   list SystemsTemp_ProjectMoney (Title: the project's ID; figures: one JSON document; the lists spec,
+   Part G). Every other client's dollar fields stay locked, and nothing here is a real job's money.
+   Until the list exists, the sample's fields say so. */
+let MONEY=new Map(),MONEY_OK=false;const MONEY_SP=new Map();
+const readMoney=async()=>{const m=new Map();
+  for(const it of await store.list('money')){const id=String(it.fields.Title||'');let d=null;try{d=JSON.parse(it.fields.figures);}catch(e){}
+    if(id&&d&&Array.isArray(d.invoices)){m.set(id,d);MONEY_SP.set(id,String(it.id));}}
+  return m;};
+async function loadMoney(){const m=await readTemp(readMoney,'the sample budgets');MONEY_OK=!!m;if(m)MONEY=m;}
+const sampleRec=r=>{const c=r&&CLIENTS.find(c=>ckey(c)===r.cid);return !!c&&c.status==='sample';};
+const moneyOn=r=>!!(r&&r.x&&MONEY_OK&&sampleRec(r)); /* an opened project of the Sample client, and the list to keep it in */
+const moneyOf=r=>MONEY.get(r.key)||{v:1,budget:0,actual:0,commitments:0,toFinish:0,invoices:[]};
+/* a sample record's value: its approved estimate's price, else its current revision's; null where figures are locked */
+const recValue=r=>{const l=r&&r.el,es=l&&sampleRec(r)&&estFigs(l)?estsOf(l):[],e=es.find(x=>x.state==='approved')||es[0];return e&&e.fig?priceEstimate(e.fig).invoiced:es.length||(r&&sampleRec(r))?0:null;};
+/* what a sample project's figures work out to; the final invoice is the latest one dated */
+function moneyOut(r){
+  const d=moneyOf(r),approved=recValue(r)||0,inv=d.invoices.reduce((n,i)=>n+estN(i.amount),0),paid=d.invoices.reduce((n,i)=>n+estN(i.paid),0);
+  const forecast=estN(d.actual)+estN(d.commitments)+estN(d.toFinish),last=d.invoices.filter(i=>estN(i.amount)).sort((a,b)=>String(a.date).localeCompare(String(b.date))).pop();
+  return {approved,budget:estN(d.budget),actual:estN(d.actual),forecast,variance:estN(d.budget)-forecast,margin:approved?(approved-forecast)/approved:0,
+    invoiced:inv,paid,unbilled:approved-inv,outstanding:inv-paid,final:last?estN(last.amount):null};
+}
+const pct1=v=>(v*100).toFixed(1)+'%';
+const moneyVals=o=>({approved:money(o.approved),forecast:money(o.forecast),variance:money(o.variance),margin:pct1(o.margin),contract:money(o.approved),invoiced:money(o.invoiced),paid:money(o.paid),
+  unbilled:money(o.unbilled),outstanding:money(o.outstanding)});
+const SAMPLE_NOTE='<p class="mut">Sample client: made-up figures only.</p>';
+function moneyTab(r){
+  const d=moneyOf(r),v=moneyVals(moneyOut(r)),out=k=>'<span data-mo="'+k+'">'+v[k]+'</span>';
+  const inp=(path,val,label,t)=>'<input'+(t?' type="'+t+'"':' class="n" inputmode="decimal"')+' data-m="'+esc(path)+'" data-t="'+(t||'num')+'" aria-label="'+esc(label)+'" value="'+esc(val==null?'':String(val))+'">';
+  return '<div class="est" data-money="1">'+SAMPLE_NOTE+'<div class="two">'
+    +panelHtml('Budget &amp; Actuals',propsHtml([['Approved value',out('approved')],['Original cost budget',inp('budget',d.budget,'Original cost budget')],['Actual cost',inp('actual',d.actual,'Actual cost')],
+      ['Open commitments',inp('commitments',d.commitments,'Open commitments')],['Uncommitted cost to finish',inp('toFinish',d.toFinish,'Uncommitted cost to finish')],
+      ['Forecast final cost',out('forecast')],['Forecast variance',out('variance')],['Forecast margin',out('margin')]]))
+    +panelHtml('Billing',propsHtml([['Contract value',out('contract')],['Invoiced',out('invoiced')],['Payments received',out('paid')],['Unbilled balance',out('unbilled')],['Outstanding receivables',out('outstanding')],
+      CLOSE_OK?['Billing state',chip(r.x.p.billingStatus==='invoiced'?'Invoice sent':r.x.p.billingStatus==='exception'?'Exception':'Not invoiced')]:null]))+'</div>'
+    +panelHtml('Invoices',(d.invoices.length?'<div class="tablewrap"><table class="reg"><thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col" class="r">Amount</th><th scope="col" class="r">Paid</th><th scope="col"></th></tr></thead><tbody>'
+        +d.invoices.map(i=>{const p='invoices.'+i.id+'.',n=i.number||'this invoice';return '<tr><td>'+inp(p+'number',i.number,'Invoice number','text')+'</td><td>'+inp(p+'date',i.date,'Date of '+n,'date')+'</td><td class="r">'
+          +inp(p+'amount',i.amount,'Amount of '+n)+'</td><td class="r">'+inp(p+'paid',i.paid,'Paid on '+n)+'</td><td class="r"><button class="btn" data-mrm="'+esc(i.id)+'" aria-label="Remove '+esc(n)+'">Remove</button></td></tr>';}).join('')
+        +'</tbody></table></div>':'<p class="mut">Nothing yet.</p>')+'<div class="foot"><button class="btn" data-madd="1">Add invoice</button></div>','wide')+'</div>';
+}
+const pushMoney=pushRow('money',()=>[...MONEY].map(([id,d])=>({id,d})),MONEY_SP,x=>({Title:x.id,figures:JSON.stringify(x.d)}));
+/* One change to a sample project's figures: kept, saved, shown. A typed value refills the worked-out
+   cells in place; a change to the invoice rows repaints and puts the focus on `re`. */
+function moneyPut(r,doc,re,msg){
+  const was=MONEY.get(r.key);
+  MONEY.set(r.key,doc);pushMoney(r.key,!re);
+  if(re){const b=[...document.querySelectorAll('#tabpanel [data-m]')].find(x=>x.dataset.m===re)||document.querySelector('#tabpanel [data-madd]');if(b)b.focus();}
+  else{const v=moneyVals(moneyOut(r));document.querySelectorAll('#tabpanel [data-mo]').forEach(x=>{x.textContent=v[x.dataset.mo];});}
+  if(msg)undoToast(msg,()=>{if(leaveEdit()){if(was)MONEY.set(r.key,was);else MONEY.delete(r.key);pushMoney(r.key);}});
+}
+function bindMoney(r){
+  const box=document.querySelector('#tabpanel [data-money]');if(!box||!moneyOn(r))return;
+  const cur=()=>JSON.parse(JSON.stringify(moneyOf(r)));
+  box.addEventListener('change',ev=>{const el=ev.target,path=el.dataset.m;if(!path)return;
+    const n=Number(el.value.replace(/[$,\s]/g,'')),v=el.dataset.t==='num'?(Number.isNaN(n)?0:n):el.value.trim();
+    const doc=cur(),ks=path.split('.'),last=ks.pop(),o=ks.length?doc.invoices.find(i=>i.id===ks[1]):doc;if(!o)return;
+    o[last]=v;if(el.dataset.t==='num')el.value=String(v); /* what was kept, as it was understood */
+    moneyPut(r,doc,null);});
+  box.addEventListener('click',ev=>{const b=ev.target.closest('button'),d=b&&b.dataset;if(!d)return;
+    const doc=cur();
+    if(d.madd){const i={id:genId(),number:'INV-'+String(doc.invoices.length+1).padStart(3,'0'),date:fmtDate(today()),amount:0,paid:0};doc.invoices.push(i);moneyPut(r,doc,'invoices.'+i.id+'.number');}
+    else if(d.mrm){doc.invoices=doc.invoices.filter(i=>i.id!==d.mrm);moneyPut(r,doc,'-','Invoice removed');}});
+}
 function bindEst(r){
   const box=document.querySelector('#tabpanel .est'),id=box&&r.el&&(estsOf(r.el)[0]||{}).id;
   if(!id)return;
@@ -1362,7 +1433,7 @@ function openTab(r){
       +'<progress class="bar" max="5" value="'+done+'" aria-label="Administrative readiness"></progress>'+OPEN_CHECKS.map(line).join('')+'<div class="divider"></div>'
       +(ready?'<button class="btn primary" id="op-go"'+(done<5?' disabled':'')+'>Open project</button>':chip(x?'Project already opened':'Awaiting approval')))
     +panelHtml('Opening Record',propsHtml([['Approved estimate',esc(e&&e.state==='approved'?e.number+' '+revName(e):'—')],
-      ['Cost code','<span class="code">'+esc(r.code||'Allocated at opening')+'</span>'],['Original budget',lockedField()],
+      ['Cost code','<span class="code">'+esc(r.code||'Allocated at opening')+'</span>'],['Original budget',moneyOn(r)?money(moneyOut(r).budget):lockedField()],
       ['QuickBooks',hand('QuickBooks')],['TimeClock+',hand('TimeClock+')],['Timeline',x?'Available for scheduling':'Not yet available']])
       +'<div class="divider"></div><p class="mut">Opening issues the cost code and creates the project for Timeline to schedule. The QuickBooks and TimeClock+ handoffs are recorded here by hand; Office doesn\'t contact either system.</p>')+'</div>';
 }
@@ -1468,7 +1539,7 @@ function closeTab(r){
     +panelHtml('Verification & Accounting',propsHtml([['PM submission',st===''||st==='open'?'Pending':esc(word)],
       ['Director verification',st==='ready'||st==='closed'?'Verified':'Pending'],
       ['Final invoice',p.billingStatus==='invoiced'?chip('Invoiced'):p.billingStatus==='exception'?chip('Exception'):'Pending'],
-      ['Final invoice amount',lockedField()],['Reconciliation',st==='closed'?'Complete':'Pending']])
+      ['Final invoice amount',moneyOn(r)?(moneyOut(r).final==null?'—':money(moneyOut(r).final)):lockedField()],['Reconciliation',st==='closed'?'Complete':'Pending']])
       +(acts?'<div class="divider"></div><div class="foot">'+acts+'</div>':'')
       +'<div class="divider"></div><p class="mut">Invoice issued, payment received and administrative closure are separate events.</p>')+'</div>';
 }
@@ -1818,8 +1889,8 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
   },POLL_MS);
   document.addEventListener('visibilitychange',async()=>{
     if(document.visibilityState!=='visible'||!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[fresh,,past,cts,lds,ests,hds]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null,ESTS_OK?readEsts().catch(()=>null):null,OPEN_OK?readHands().catch(()=>null):null]);PROJ_OK=true;
-      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;if(ests)ESTS=ests;if(hds)HANDS=hds;paint();}}catch(e){}
+    try{const g=GEN,[fresh,,past,cts,lds,ests,hds,mny]=await Promise.all([readClients(),loadProjects(),readPast().catch(()=>null),CONTACTS_OK?readContacts().catch(()=>null):null,LEADS_OK?readLeads().catch(()=>null):null,ESTS_OK?readEsts().catch(()=>null):null,OPEN_OK?readHands().catch(()=>null):null,MONEY_OK?readMoney().catch(()=>null):null]);PROJ_OK=true;
+      if(g===GEN&&!updBusy()){CLIENTS=fresh;if(past){PAST=past;PAST_OK=true;}if(cts)CONTACTS=cts;if(lds)LEADS=lds;if(ests)ESTS=ests;if(hds)HANDS=hds;if(mny)MONEY=mny;paint();}}catch(e){}
   });
 })();
 </script>
