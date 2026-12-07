@@ -7,6 +7,24 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **137. The estimating workbook's six reports, from the estimator** (owner, 2026-12-07: "If
+      these outputs are currently available from the workbook, then they need to be outputs
+      from our estimating tool. We need to maintain functionality.").
+      **Shipped v1.79.0 (PR #274, 2026-12-07), a fourteenth build.**
+      - Split from item 136's export page when the owner supplied the workbook
+        (`27_Estimating-Template_V1.02`, read on his computer only).
+      - *As built:* a Reports panel on a sample client's Estimate tab. Invoice (each location,
+        its items with quantity, rate and amount, fees, Grand Total, Tax, Total); Labor Review
+        (by department); Bill of Materials; Outsourcing (material and install services); Hours
+        Per Item; Material Cost Per Item. Each opens as a page to print or save as a PDF.
+        Column names are the workbook's. Suite `tests/test-v1790.js`.
+      - *Limits left in place, 2026-12-07:* the Time Clock columns read — (TimeClock+ is not
+        connected). "Estimated By" shows the lead's PM, since Office doesn't record who
+        estimated. The workbook's Material Cost Per Item filters by material group; Office's
+        lines carry no group, only "is a service". Reports are for the sample client only,
+        like the figures themselves. No Excel file is written: the page prints.
+      [owner, 2026-12-07]
+
 - [x] **129. People, to its wireframe** (owner, 2026-12-03: "Whole wireframe; private HR
       fields greyed"). People is Timeline's old page moved as it was (item 87). v2 builds
       `design/wireframes/TwoSeven-People-Wireframe.html` in full:

@@ -989,6 +989,13 @@ name on these pages is a link in the action blue (`.pg-who`). Reporting lines ne
 1px line. A checklist (`.ck`) is 14px checkboxes with 12.5px labels, the tick's "who and when"
 at 11.5px muted, and a remove button per line (`.ck-x`, red on hover).
 
+Also in `office/`, v1.79.0 (item 137), an estimate's report (`#est-rep`): a page over the app
+(fixed, the panel colour, 880px wide at most) with a sticky bar holding Print and Close. Its
+head is the wordmark font at 15px over the company's address, website and phone (11px muted, 28px apart), the report's name at
+18px with .08em tracking on the right, and a 2px rule under both. Location and item rows
+(`tr.grp`) and totals (`tr.tot`) are semibold; a labor line under its item (`tr.sub`) is
+indented 22px and muted. Printing shows the page alone, with no bar.
+
 Also in `office/`, v1.75.0 (items 134, 135), the estimator (`.est`): figures are typed into the
 tables themselves, so a field there is 30px high (not the form's 36px) with the control
 border and a 6px radius; a number field is right-aligned and at most 88px wide (`input.n`);

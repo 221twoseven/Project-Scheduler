@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.78.0">
+<link rel="stylesheet" href="../common/common.css?v=1.79.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -224,6 +224,24 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 /* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
 #back{display:none;margin-bottom:12px}
 @media (max-width:650px){.list{max-height:none}main.rec-open .qrow{display:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
+/* item 137 (v1.79.0): an estimate's report, a page over the app; printing prints the page alone */
+.rep-pick{justify-content:flex-start;flex-wrap:wrap}
+#est-rep{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--ts-panel);padding:0 24px 40px}
+#est-rep .rep-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:12px 0;background:var(--ts-panel);border-bottom:1px solid var(--ts-line)}
+#est-rep article{max-width:880px;margin:24px auto 0}
+#est-rep header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid var(--ts-text)}
+.rep-co{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:4px;font-size:11px;color:var(--ts-muted)}
+.rep-co:empty{display:none}
+#est-rep h1{font-size:18px;font-weight:600;letter-spacing:.08em}
+.rep-brand{font-family:'Brauer Neue',var(--sans);font-size:15px;font-weight:800;letter-spacing:.24em}
+#est-rep .metrics{margin:16px 0}
+#est-rep table{margin-top:16px}
+#est-rep tbody th{text-align:left;font-weight:400;background:none}
+#est-rep article>p.mut{margin-top:12px}
+#est-rep tr.grp th,#est-rep tr.tot th,#est-rep tr.tot td{font-weight:600}
+#est-rep tr.grp th{background:var(--ts-soft)}
+#est-rep tr.sub th{padding-left:22px;color:var(--ts-muted)}
+@media print{body>*:not(#est-rep){display:none!important}#est-rep{position:static;padding:0;overflow:visible}#est-rep .rep-bar{display:none}#est-rep article{max-width:none;margin:0}}
 </style>
 </head>
 <body>
@@ -255,9 +273,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.78.0"></script>
+<script src="../common/common.js?v=1.79.0"></script>
 <script>
-const APP_VER='1.78.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.79.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -999,7 +1017,7 @@ function estTab(r){
       e?['Approval recorded by',esc(e.by)]:null,e&&e.evidence?['Approval evidence','<span class="pre">'+esc(e.evidence)+'</span>']:null,
       ['Client price',b?fig('t.inv'):lockedField()],['Estimated cost',b?fig('t.cost'):lockedField()],r.el.scope?['Scope','<span class="pre">'+esc(r.el.scope)+'</span>']:null])
       +(acts?'<div class="divider"></div><div class="foot">'+acts+'</div>':''))
-    +(b?b.set:panelHtml('Estimate Structure',figs?'<p class="mut">No estimate yet.</p>':sampleLead(r.el)?'<p class="mut">Estimate figures aren\'t set up in SharePoint yet.</p>':lockedNote('Work packages and prices')))+'</div>'+(b?b.body:'')
+    +(b?b.set:panelHtml('Estimate Structure',figs?'<p class="mut">No estimate yet.</p>':sampleLead(r.el)?'<p class="mut">Estimate figures aren\'t set up in SharePoint yet.</p>':lockedNote('Work packages and prices')))+'</div>'+(b?b.body+panelHtml('Reports','<div class="foot rep-pick">'+EST_REPORTS.map(([k,t])=>'<button class="btn" data-rep="'+k+'">'+t+'</button>').join('')+'</div><p class="mut">Each opens as a page to print or save as a PDF.</p>','wide'):'')
     +panelHtml('Revision History',es.length?'<div class="tablewrap"><table class="reg"><thead><tr><th scope="col">Revision</th><th scope="col">State</th><th scope="col">Client price</th><th scope="col">Note</th></tr></thead><tbody>'
       +es.map((x,i)=>'<tr><td class="code">'+revName(x)+'</td><td>'+chip(EST_STATE[x.state])+'</td><td>'+(!figs?lockedField():i?money(priceEstimate(estFig(x)).invoiced):fig('t.inv'))+'</td><td>'+esc(x.note||(i?'':'Current revision'))+'</td></tr>').join('')+'</tbody></table></div>'
       :'<p class="mut">No estimate yet.</p>','wide')+(figs?'</div>':'');
@@ -1209,6 +1227,73 @@ function estPut(id,fig,re,msg){
   else estFill(fig);
   if(msg)undoToast(msg,()=>{if(leaveEdit())estPut(id,was,'-');});
 }
+/* Item 137 (v1.79.0): the estimating workbook's six outputs, worked out from an estimate's figures when
+   asked for. Each opens as a page to print (the browser saves it as a PDF). Column names are the
+   workbook's. An item placed nowhere is on none of them. The letterhead is the company's address, website and
+   phone, three settings of the whole suite (Config keys company.address, company.website, company.phone;
+   item 138 gives them a page): they are not in this code. */
+const EST_REPORTS=[['invoice','Invoice'],['labor','Labor Review'],['bom','Bill of Materials'],['out','Outsourcing'],['hours','Hours Per Item'],['matcost','Material Cost Per Item']];
+function estReport(kind,fig){
+  const p=priceEstimate(fig),G=fig.groups,items=fig.items.filter(i=>!isFee(i.type)&&p.items[i.id].qty>0);
+  const num=n=>String(+n.toFixed(2)),sum=(a,f)=>a.reduce((n,x)=>n+f(x),0),nm=(x,d)=>esc((x.name||'').trim()||d);
+  const table=(heads,body)=>'<table class="reg"><thead><tr>'+heads.map(h=>'<th scope="col"'+(h[0]==='>'?' class="r">'+h.slice(1):'>'+h)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
+  const tr=(cells,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'>'+cells.map((c,i)=>i?'<td class="r">'+c+'</td>':'<th scope="row">'+c+'</th>').join('')+'</tr>';
+  /* every line of the given kinds, with what it works out to (a Design line under a design fee invoices through the fee) */
+  const all=(...kinds)=>items.flatMap(it=>kinds.flatMap(k=>(it[k]||[]).map(l=>{const x=p.items[it.id].lines[l.id];return{it,l,units:x.units,cost:x.cost,inv:x.excluded?0:x.invoiced,known:x.known};})));
+  const tops=rows=>{const c=sum(rows,r=>r.cost),i=sum(rows,r=>r.inv);
+    return '<div class="metrics">'+[['Total Cost',c],['Total Invoiced',i],['Projected Profit',i-c]].map(([k,v])=>'<div class="metric flat"><span class="k">'+k+'</span><b>'+money(v)+'</b></div>').join('')+'</div>';};
+  const gaps=rows=>{const n=rows.filter(r=>!r.known).length;return n?'<p class="mut">'+(n===1?'1 line is missing a price and counts':n+' lines are missing a price and count')+' as $0.00.</p>':'';};
+  /* lines added up by a key: quantity, average unit cost, cost, invoiced */
+  const by=(rows,key)=>{const m=new Map();for(const r of rows){const k=key(r),o=m.get(k)||m.set(k,{k,units:0,cost:0,inv:0}).get(k);o.units+=r.units;o.cost+=r.cost;o.inv+=r.inv;}return [...m.values()];};
+  const list=(rows,head)=>{const g=by(rows,r=>(r.l.name||'').trim()||'Unnamed').sort((a,b)=>a.k.localeCompare(b.k));
+    return tops(rows)+(g.length?table([head,'>Quantity','>Unit Cost (Average)','>Total Cost','>Total Invoiced'],g.map(o=>tr([esc(o.k),num(o.units),money(o.units?o.cost/o.units:0),money(o.cost),money(o.inv)])).join('')):'<p class="mut">Nothing on this estimate.</p>')+gaps(rows);};
+  if(kind==='invoice'){
+    let h='';
+    for(const g of G){/* an item with a quantity here; a fee with a share here, a negative one (a discount) included */
+      const rows=fig.items.filter(it=>isFee(it.type)?p.items[it.id].perGroup[g.id]:estN((it.qty||{})[g.id])>0);if(!rows.length)continue;
+      h+='<tr class="grp"><th scope="rowgroup" colspan="4">'+nm(g,'Location')+'</th></tr>'
+        +rows.map(it=>{const x=p.items[it.id],fee=isFee(it.type);return tr([nm(it,'Unnamed item'),fee?'—':num(estN((it.qty||{})[g.id])),fee?'—':money(x.invoicedPerUnit),money(x.perGroup[g.id])]);}).join('')
+        +tr([nm(g,'Location')+' total','','',money(p.byGroup[g.id].invoiced)],'tot');}
+    return table(['ITEM','>HRS/QTY','>RATE','>AMOUNT'],h+tr(['Grand Total','','',money(p.invoiced)],'tot')+tr(['Tax','','',money(p.tax)])+tr(['Total','','',money(p.total)],'tot'));
+  }
+  if(kind==='labor'){
+    const rows=all('labor'),g=by(rows,r=>r.l.dept||'Shop'),depts=[...EST_DEPTS,...g.map(o=>o.k).filter(k=>!EST_DEPTS.includes(k))];
+    const excl=items.some(it=>(it.labor||[]).some(l=>p.items[it.id].lines[l.id].excluded&&p.items[it.id].lines[l.id].units>0));
+    return tops(rows)+table(['Department','>Estimated Hours','>Time Clock Hours','>Avg Estimated Labor Rate','>Total Estimated Rate','>Total Invoiced','>Time Clock Rate'],
+      depts.map(d=>{const o=g.find(x=>x.k===d)||{units:0,cost:0,inv:0};return tr([esc(d),num(o.units),'—',money(o.units?o.cost/o.units:0),money(o.cost),money(o.inv),'—']);}).join(''))
+      +'<p class="mut">Time Clock columns read —: TimeClock+ is not connected.'+(excl?' Design labor is invoiced through the design fee.':'')+'</p>'+gaps(rows);
+  }
+  if(kind==='bom')return list(all('materials').filter(r=>!r.l.service),'Material');
+  if(kind==='out')return '<p class="mut">Includes: Outsourced Services, Crates, Shipping</p>'+list(all('materials','installs').filter(r=>r.l.service),'Service');
+  if(kind==='hours'){
+    const rows=all('labor').filter(r=>r.units>0),depts=EST_DEPTS.concat([...new Set(rows.map(r=>r.l.dept))].filter(d=>!EST_DEPTS.includes(d))).filter(d=>rows.some(r=>r.l.dept===d));
+    if(!rows.length)return '<p class="mut">No labor hours on this estimate.</p>';
+    const line=(label,rs,cls)=>tr([label,...depts.map(d=>{const n=sum(rs.filter(r=>r.l.dept===d),r=>r.units);return n?num(n):'';}),num(sum(rs,r=>r.units))],cls);
+    return table(['Item',...depts.map(d=>'>'+esc(d)),'>Grand Total'],items.filter(it=>rows.some(r=>r.it===it)).map(it=>{const mine=rows.filter(r=>r.it===it);
+      return line(nm(it,'Unnamed item'),mine,'grp')+mine.map(r=>line(nm(r.l,'Unnamed line'),[r],'sub')).join('');}).join('')+line('Grand Total',rows,'tot'));
+  }
+  const rows=all('materials'),cols=items.filter(it=>rows.some(r=>r.it===it));
+  if(!rows.length)return '<p class="mut">No materials on this estimate.</p>';
+  const cell=rs=>{const n=sum(rs,r=>r.cost);return rs.length?money(n):'';},names=[...new Set(rows.map(r=>(r.l.name||'').trim()||'Unnamed'))].sort((a,b)=>a.localeCompare(b));
+  const line=(label,rs,cls)=>tr([label,...cols.map(it=>cell(rs.filter(r=>r.it===it))),money(sum(rs,r=>r.cost))],cls);
+  return table(['Material / Service',...cols.map(it=>'>'+nm(it,'Unnamed item')),'>Grand Total'],names.map(n=>line(esc(n),rows.filter(r=>((r.l.name||'').trim()||'Unnamed')===n))).join('')+line('Grand Total',rows,'tot'))+gaps(rows);
+}
+/* The report as a page over the app: Print, Close (Escape too), and the focus back where it was. */
+function estOpenReport(kind,lead,e){
+  const title=(EST_REPORTS.find(r=>r[0]===kind)||[])[1];if(!title||!e)return;
+  const cl=CLIENTS.find(c=>String(c.spId)===lead.clientId),back=document.activeElement,box=document.createElement('div');
+  box.id='est-rep';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
+  box.innerHTML='<div class="rep-bar"><button class="btn primary" id="rep-print">Print</button><button class="btn" id="rep-close">Close</button></div>'
+    +'<article><header><div><b class="rep-brand">TWOSEVEN INC.</b>'+'<span class="rep-co">'+['address','website','phone'].map(k=>(CFG_RAW['company.'+k]||'').trim()).filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('')+'</span></div><h1>'+esc(title.toUpperCase())+'</h1></header>'
+    +propsHtml([['Client',esc(cl?cl.name:'—')],['Job Name',esc(lead.name||'—')],['Estimate',esc(e.number)+' '+revName(e)],['Date',esc(niceDay(fmtDate(today())))],['Estimated By',esc(lead.pm||'—')]])
+    +estReport(kind,estFig(e))+'</article>';
+  const close=()=>{box.remove();if(back&&back.focus)back.focus();};
+  box.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();close();}});
+  document.body.appendChild(box);
+  document.getElementById('rep-print').addEventListener('click',()=>window.print());
+  document.getElementById('rep-close').addEventListener('click',close);
+  document.getElementById('rep-close').focus();
+}
 function bindEst(r){
   const box=document.querySelector('#tabpanel .est'),id=box&&r.el&&(estsOf(r.el)[0]||{}).id;
   if(!id)return;
@@ -1221,6 +1306,7 @@ function bindEst(r){
     if(el.type==='text'&&t!=='text')el.value=t.endsWith('pct')?estPct(v):v==null?'':String(v); /* what was kept, as it was understood */
     estPut(id,fig,el.dataset.re?path:null);});
   box.addEventListener('click',ev=>{const b=ev.target.closest('button'),d=b&&b.dataset;if(!d)return;
+    if(d.rep){estOpenReport(d.rep,r.el,ESTS.find(x=>x.id===id));return;}
     if(d.estopen!=null){EST_OPEN=EST_OPEN===d.estopen?'':d.estopen;paintProject();
       const nb=[...document.querySelectorAll('[data-estopen]')].find(x=>x.dataset.estopen===d.estopen);if(nb)nb.focus();return;}
     if(!d.estadd&&!d.estrm)return;
