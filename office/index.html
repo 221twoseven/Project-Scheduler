@@ -230,7 +230,8 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 #est-rep .rep-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:12px 0;background:var(--ts-panel);border-bottom:1px solid var(--ts-line)}
 #est-rep article{max-width:880px;margin:24px auto 0}
 #est-rep header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid var(--ts-text)}
-#est-rep header span{display:block;margin-top:4px;font-size:11px;color:var(--ts-muted);white-space:pre-wrap}
+.rep-co{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:4px;font-size:11px;color:var(--ts-muted)}
+.rep-co:empty{display:none}
 #est-rep h1{font-size:18px;font-weight:600;letter-spacing:.08em}
 .rep-brand{font-family:'Brauer Neue',var(--sans);font-size:15px;font-weight:800;letter-spacing:.24em}
 #est-rep .metrics{margin:16px 0}
@@ -1228,8 +1229,9 @@ function estPut(id,fig,re,msg){
 }
 /* Item 137 (v1.79.0): the estimating workbook's six outputs, worked out from an estimate's figures when
    asked for. Each opens as a page to print (the browser saves it as a PDF). Column names are the
-   workbook's. An item placed nowhere is on none of them. The letterhead line is the Config key
-   estimate.letterhead, typed once in the settings list: the address and phone are not in this code. */
+   workbook's. An item placed nowhere is on none of them. The letterhead is the company's address, website and
+   phone, three settings of the whole suite (Config keys company.address, company.website, company.phone;
+   item 138 gives them a page): they are not in this code. */
 const EST_REPORTS=[['invoice','Invoice'],['labor','Labor Review'],['bom','Bill of Materials'],['out','Outsourcing'],['hours','Hours Per Item'],['matcost','Material Cost Per Item']];
 function estReport(kind,fig){
   const p=priceEstimate(fig),G=fig.groups,items=fig.items.filter(i=>!isFee(i.type)&&p.items[i.id].qty>0);
@@ -1282,7 +1284,7 @@ function estOpenReport(kind,lead,e){
   const cl=CLIENTS.find(c=>String(c.spId)===lead.clientId),back=document.activeElement,box=document.createElement('div');
   box.id='est-rep';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
   box.innerHTML='<div class="rep-bar"><button class="btn primary" id="rep-print">Print</button><button class="btn" id="rep-close">Close</button></div>'
-    +'<article><header><div><b class="rep-brand">TWOSEVEN INC.</b>'+(CFG_RAW['estimate.letterhead']?'<span>'+esc(CFG_RAW['estimate.letterhead'])+'</span>':'')+'</div><h1>'+esc(title.toUpperCase())+'</h1></header>'
+    +'<article><header><div><b class="rep-brand">TWOSEVEN INC.</b>'+'<span class="rep-co">'+['address','website','phone'].map(k=>(CFG_RAW['company.'+k]||'').trim()).filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('')+'</span></div><h1>'+esc(title.toUpperCase())+'</h1></header>'
     +propsHtml([['Client',esc(cl?cl.name:'—')],['Job Name',esc(lead.name||'—')],['Estimate',esc(e.number)+' '+revName(e)],['Date',esc(niceDay(fmtDate(today())))],['Estimated By',esc(lead.pm||'—')]])
     +estReport(kind,estFig(e))+'</article>';
   const close=()=>{box.remove();if(back&&back.focus)back.focus();};

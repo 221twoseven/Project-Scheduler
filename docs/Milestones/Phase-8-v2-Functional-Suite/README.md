@@ -42,7 +42,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 8 | People: the rail, the record's tabs, archive | 129 | [v1.76.0](2026-12-04-people-rail-tabs-archive.md) |
 | 9 | People: the new fields and directory columns | 129 | [v1.77.0](2026-12-04-people-fields-and-directory.md) |
 | 10 | People: the Availability, Organization and Administration pages; HR fields locked | 129 | [v1.78.0](2026-12-07-people-pages-and-checklists.md) |
-| 11 | Each fact in one place; the Systems page's wording | 130, 131 | |
+| 11 | Each fact in one place; the Systems page's wording; Company Settings | 130, 131, 138 | |
 | 12 | The backend's case for management | 132 | |
 | 13 | The estimator, on the sample client (a thirteenth build: owner, 2026-12-04) | 134, 135 | [v1.75.0](2026-12-04-office-estimator.md) |
 | 14 | The estimating workbook's six reports from the estimator (a fourteenth build: owner, 2026-12-07) | 137 | [v1.79.0](2026-12-07-office-estimate-reports.md) |

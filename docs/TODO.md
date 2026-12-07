@@ -59,7 +59,8 @@ which you apply part by part ("Waiting on someone").
 2. **Print lines and the materials catalog in the estimator** (item 136).
 3. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-4. **The Systems page says what each product does** (item 131).
+4. **The Systems page says what each product does** (item 131), and gets a Company
+   Settings page for admins (item 138).
 5. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
 6. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
@@ -74,7 +75,7 @@ which you apply part by part ("Waiting on someone").
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
-| You | Add one row to `ShopTimeline_Config`: Title `estimate.letterhead`, value the line under the wordmark on the workbook's sheets (address, website, phone) (item 137) | The letterhead line on an estimate's reports; until then the head shows the company's name alone |
+| You | Add three rows to `ShopTimeline_Config` (no new column): Titles `company.address`, `company.website`, `company.phone`, each with its value (items 137, 138) | The company's address, website and phone on an estimate's reports; until then the head shows the company's name alone |
 | You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
@@ -149,6 +150,24 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         is an admin. Decide whether that stays.
       - *Waits on:* nothing for the first two; item 43 for the cost code.
       [owner, 2026-12-03]
+
+- [ ] **138. A Company Settings page on the Systems page** (owner, 2026-12-07: "We need app
+      settings permission gated somewhere app agnostic. Systems portal could have a global
+      company settings page?"). The settings that belong to the whole suite, edited in one
+      place by admins, and read by every product from `ShopTimeline_Config`.
+      - *Company:* address, website and phone number, each its own field (rows
+        `company.address`, `company.website`, `company.phone`). An estimate's reports already
+        read them (item 137).
+      - *Suite:* "Ask everyone to reload", which today is in Timeline's developer App
+        Settings.
+      - *Not the app's to set:* DNS and domain settings live at the registrar and in GitHub
+        Pages. The page can show the address the suite is served at, read-only, once there
+        is a company domain.
+      - The admin gate is on the page. Anyone who can open the SharePoint site can read the
+        settings list, so nothing private goes in it.
+      - No schema change: rows in the existing list. Built with item 131 (build 11). Its
+        wording is shown to the owner first.
+      [owner, 2026-12-07]
 
 - [ ] **131. The Systems page says what each product does** (owner, 2026-12-03). Office's
       tile was reworded on 2026-12-02 to fit what was built (item 116); it goes back to

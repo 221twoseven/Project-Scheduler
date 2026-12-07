@@ -99,7 +99,12 @@ ruling 4 and keep ruling 3:
    these outputs are currently available from the workbook, then they need to be outputs from
    our estimating tool. We need to maintain functionality."): Invoice, Labor Review, Bill of
    Materials, Outsourcing, Hours Per Item, Material Cost Per Item (item 137, a fourteenth
-   build). *The letterhead line is a Config row* (`estimate.letterhead`; owner: "From App
+   build). *The company's address, website and phone are three settings of the whole suite*, not
+   one line and not the estimator's own (owner, 2026-12-07: "I want fields for: address,
+   website, phone number… a company wide and systems-wide variable"): Config rows
+   `company.address`, `company.website`, `company.phone`, edited on a Company Settings page
+   on the Systems page, for admins (item 138). DNS and domain settings are not the app's to
+   set: they live at the registrar and in GitHub Pages. *The letterhead reads them* (owner: "From App
    Settings"), so the address and phone are not in the public code. The workbook itself is
    read on the owner's computer only; its rates and its legal notice are not copied.
    *People's other pages* (owner, 2026-12-07, wording approved): Availability, Organization

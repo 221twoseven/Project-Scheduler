@@ -1,7 +1,7 @@
 /* v1.79.0 — the v2 build, the fourteenth (owner, 2026-12-07): item 137, the estimating workbook's
    six outputs from Office's estimator: Invoice, Labor Review, Bill of Materials, Outsourcing,
    Hours Per Item, Material Cost Per Item. Column names are the workbook's. Every figure in this
-   file is made up, and so is the letterhead line.
+   file is made up, and so are the company's address, website and phone.
    P1 the Reports panel on the sample client's Estimate tab; none where figures are locked
    P2 a report opens as a page: its head, Print, Close, Escape, the focus back
    P3 Invoice: each location's items, quantity, rate and amount; fees; totals; tax
@@ -47,7 +47,7 @@ async function office(o){
   const W=boot(OFFICE,{url:'https://example.github.io/Project-Scheduler/office/'+(o.hash||''),officeHome:true,clientsList:true,leadsList:true,estimatesList:true,now:'2026-12-07',
     columns:{ShopTimeline_Clients:['Title','field_2','status'],SystemsTemp_Estimates:ECOLS},
     data:{clients,projects:[],tasks:[],staff:[SAM],leads:JSON.parse(JSON.stringify(leads)),estimates:JSON.parse(JSON.stringify(estimates)),
-      config:o.letterhead===false?[]:[{__id:'5',Title:'estimate.letterhead',value:'1 Example St, Sampletown   www.example.com   555-555-0100'}]}}).window;
+      config:(o.company||[['address','1 Example St, Sampletown'],['website','www.example.com'],['phone','555-555-0100']]).map(([k,v],i)=>({__id:String(5+i),Title:'company.'+k,value:v}))}}).window;
   let printed=0;W.print=()=>{printed++;};
   const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
   const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
@@ -78,8 +78,8 @@ async function run(){
   const b0=a.btn('Invoice');b0.focus();a.click(b0);
   const box=a.q('#est-rep');
   ok('P2 it opens over the app as a named dialog, with the focus on Close',!!box&&box.getAttribute('role')==='dialog'&&box.getAttribute('aria-modal')==='true'&&box.getAttribute('aria-label')==='Invoice'&&a.d.activeElement===a.q('#rep-close'));
-  ok('P2 the head: the company, the letterhead line from the settings list, the report\'s name ('+a.txt(a.q('#est-rep header'))+')',
-    a.txt(a.q('#est-rep .rep-brand'))==='TWOSEVEN INC.'&&a.txt(a.q('#est-rep header span'))==='1 Example St, Sampletown www.example.com 555-555-0100'&&a.txt(a.q('#est-rep h1'))==='INVOICE');
+  ok('P2 the head: the company, then its address, website and phone, each from its own setting, and the report\'s name ('+a.qa('#est-rep .rep-co>span').map(a.txt).join(' / ')+')',
+    a.txt(a.q('#est-rep .rep-brand'))==='TWOSEVEN INC.'&&a.qa('#est-rep .rep-co>span').map(a.txt).join('|')==='1 Example St, Sampletown|www.example.com|555-555-0100'&&a.txt(a.q('#est-rep h1'))==='INVOICE');
   {const p=Object.fromEntries(a.qa('#est-rep .props dt').map(dt=>[a.txt(dt),a.txt(dt.nextElementSibling)]));
    ok('P2 the job: client, job name, estimate and revision, date, estimated by ('+JSON.stringify(p)+')',p.Client==='Sample Co'&&p['Job Name']==='Sample lobby'&&p.Estimate==='EST-001 R02'&&p.Date==='Dec 7, 2026'&&p['Estimated By']==='Sam');}
   a.click(a.q('#rep-print'));
@@ -88,8 +88,10 @@ async function run(){
   ok('P2 Close removes it and gives the focus back',!a.q('#est-rep')&&a.d.activeElement===a.btn('Invoice'));
   a.click(a.btn('Invoice'));a.q('#est-rep').dispatchEvent(new a.W.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   ok('P2 Escape closes it too',!a.q('#est-rep'));
-  {const c=await office({hash:'#/project/lead-L1/Estimate',letterhead:false});c.open('Invoice');
-   ok('P2 with no letterhead line set, the head has the company alone',c.txt(c.q('#est-rep .rep-brand'))==='TWOSEVEN INC.'&&!c.q('#est-rep header span'));}
+  {const c=await office({hash:'#/project/lead-L1/Estimate',company:[]});c.open('Invoice');
+   ok('P2 with none of the three set, the head has the company alone',c.txt(c.q('#est-rep .rep-brand'))==='TWOSEVEN INC.'&&!c.q('#est-rep .rep-co>span'));}
+  {const c=await office({hash:'#/project/lead-L1/Estimate',company:[['phone','555-555-0100'],['address',' ']]});c.open('Invoice');
+   ok('P2 with one set, that one shows',c.qa('#est-rep .rep-co>span').map(c.txt).join('|')==='555-555-0100');}
 
   sec('P3 Invoice');
   a.open('Invoice');let r=a.rows();
@@ -152,5 +154,5 @@ async function run(){
   sec('P8 printing');
   const src=fs.readFileSync(OFFICE,'utf8');
   ok('P8 printing prints the report alone, without its buttons',src.includes('@media print{body>*:not(#est-rep){display:none!important}')&&src.includes('#est-rep .rep-bar{display:none}#est-rep article{max-width:none;margin:0}}'));
-  ok('P8 no address or phone is in the page\'s code: the letterhead is read from the settings list',/CFG_RAW\['estimate\.letterhead'\]/.test(src)&&!/Brooklyn|McKibbin|Mckibbin|\(718\)/.test(src));
+  ok('P8 no address or phone is in the page\'s code: the letterhead is read from the company settings',src.includes("CFG_RAW['company.'+k]")&&!/Brooklyn|McKibbin|Mckibbin|\(718\)/.test(src));
 }

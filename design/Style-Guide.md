@@ -991,7 +991,7 @@ at 11.5px muted, and a remove button per line (`.ck-x`, red on hover).
 
 Also in `office/`, v1.79.0 (item 137), an estimate's report (`#est-rep`): a page over the app
 (fixed, the panel colour, 880px wide at most) with a sticky bar holding Print and Close. Its
-head is the wordmark font at 15px over the letterhead line (11px muted), the report's name at
+head is the wordmark font at 15px over the company's address, website and phone (11px muted, 28px apart), the report's name at
 18px with .08em tracking on the right, and a 2px rule under both. Location and item rows
 (`tr.grp`) and totals (`tr.tot`) are semibold; a labor line under its item (`tr.sub`) is
 indented 22px and muted. Printing shows the page alone, with no bar.

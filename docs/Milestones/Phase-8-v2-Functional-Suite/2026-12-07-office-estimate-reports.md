@@ -11,10 +11,17 @@ need to be outputs from our estimating tool. We need to maintain functionality."
 
 ## The owner's step
 
-Add one row to `ShopTimeline_Config`: Title `estimate.letterhead`, value the line that sits
-under the wordmark on the workbook's sheets (address, website, phone). Until then a report's
-head shows the company's name alone. The line is kept there, not in the code, because this
-repository is public.
+Add three rows to `ShopTimeline_Config` (no new column: each row is a Title and a value):
+
+| Title | value |
+|---|---|
+| `company.address` | the street address |
+| `company.website` | the website |
+| `company.phone` | the phone number |
+
+Until then a report's head shows the company's name alone. They are kept there, not in the
+code, because this repository is public. They are the whole suite's settings, not the
+estimator's: a Company Settings page on the Systems page will edit them (item 138).
 
 ## What changed
 
@@ -31,7 +38,7 @@ browser's "Save as PDF" gives the document.
 | **Hours Per Item** | Items and their labor lines down, departments across |
 | **Material Cost Per Item** | Materials down, items across |
 
-Every report's head has the wordmark, the letterhead line, the report's name, and the
+Every report's head has the wordmark, the company's address, website and phone, the report's name, and the
 client, job name, estimate number and revision, date and "Estimated By". Column names are
 the workbook's own.
 
