@@ -44,7 +44,7 @@ function main(){
   setTimeout(()=>{
     sec('the index column');
     ok('Schedule follows Status in the header',
-       [...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent).join(',')==='Name,Title,Phone,'+(src.indexOf('Office Extension')>=0?'Office Extension,':'')+'Email,Perms,Driver,Status,Schedule'+(src.indexOf("['dept','Department']")>=0?',Department,Engagement':'')); /* v1.77.0: two more follow it */ /* v1.43.0 added Office Extension after Phone */
+       [...doc.querySelectorAll('.cd-cols>span')].map(s=>s.textContent).join(',')==='Name,Title,'+(src.indexOf("['dept','Department']")>=0?'Department,Engagement,':'')+'Phone,'+(src.indexOf('Office Extension')>=0?'Office Extension,':'')+'Email,Perms,Driver,Status,Schedule'); /* 2026-12-07: the two new ones sit beside the name */ /* v1.77.0: two more follow it */ /* v1.43.0 added Office Extension after Phone */
     const rowOf=n=>[...doc.querySelectorAll('#cd-rows .cd-row')].find(r=>r.querySelector('b').textContent.startsWith(n));
     ok('rows carry eight cells', rowOf('Sam').children.length===(src.indexOf("['dept','Department']")>=0?11:src.indexOf('Office Extension')>=0?9:8)); /* v1.43.0: nine with Office Extension */
     ok('Sam reads M-F 9-6', rowOf('Sam').querySelector('.cd-sch').textContent==='M-F 9-6');

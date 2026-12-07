@@ -51,6 +51,10 @@ const LIST_CODES='SystemsTemp_CostCodes',LIST_HANDOFFS='SystemsTemp_Handoffs';
    Meeting Sheet reads them. A finished job goes through closeout if Office opened it or its
    closeout was started (owner, 2026-12-04); the rest stay closed, as before Office. */
 const LIST_ACTIVITY='SystemsTemp_Activity';
+/* Item 129 (v1.78.0): a person's onboarding and offboarding checklists, one row per line. People
+   owns it. Another of v2's temporary lists (columns: the lists spec, Part E). Missing list = no
+   checklists in People. */
+const LIST_CHECKLISTS='SystemsTemp_Checklists';
 const CLOSE_WORD={'':'Needs submission',open:'Needs submission',submitted:'Submitted',returned:'Returned',ready:'Ready',hold:'Hold',closed:'Closed'};
 const closeoutWord=p=>p.billingStatus==='invoiced'&&p.closeoutStatus==='ready'?'Invoiced':CLOSE_WORD[p.closeoutStatus||'']||'Needs submission';
 const needsCloseout=p=>!!(p.leadId||p.closeoutStatus);
@@ -163,7 +167,7 @@ function listUrl(l){return 'https://graph.microsoft.com/v1.0/sites/'+SITE_ID+'/l
    where they are. */
 const STORE_LISTS={
   proj:LIST_PROJECTS, task:LIST_TASKS, todo:LIST_TODOS, event:LIST_EVENTS,
-  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, lead:LIST_LEADS, estimate:LIST_ESTIMATES, code:LIST_CODES, handoff:LIST_HANDOFFS, activity:LIST_ACTIVITY, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
+  staff:LIST_STAFF, client:LIST_CLIENTS, past:LIST_PAST, contact:LIST_CONTACTS, lead:LIST_LEADS, estimate:LIST_ESTIMATES, code:LIST_CODES, handoff:LIST_HANDOFFS, activity:LIST_ACTIVITY, checklist:LIST_CHECKLISTS, config:LIST_CONFIG, changelog:LIST_CHANGELOG,
   feedback:LIST_FEEDBACK, employeeContacts:LIST_EC
 };
 /* Item 68: one page size for every list — gpageAll follows @odata.nextLink, so this is a

@@ -2,7 +2,8 @@
    columns, in the wireframe's layout (owner, 2026-12-04: "Wireframe layout, today's columns
    kept"). The fields are the lists spec's Part E: reportsTo, reportsToId, skills, engagement,
    profileNote on ShopTimeline_Staff.
-   Q1 the layout: the table above the record, no pane divider; eleven columns, the two new last
+   Q1 the layout: the table above the record, no pane divider; eleven columns, the two new beside the name
+      (owner, 2026-12-07); widths saved for the old order follow their columns
    Q2 the rows: department and engagement (saved, or read from the older freelance flag)
    Q3 search finds a skill; sorting by the new columns
    Q4 the Overview tab: Work Profile with the new fields, skills as chips, the profile note
@@ -32,7 +33,7 @@ async function people(o){
   o=o||{};
   const W=boot(APP,{url:'https://example.github.io/Project-Scheduler/people/',todosList:true,now:'2026-12-04',
     columns:{ShopTimeline_Projects:['refs'],ShopTimeline_Tasks:['refs'],ShopTimeline_Tasks2:[],ShopTimeline_Staff:o.partE===false?BASE:[...BASE,...PART_E]},
-    data:{staff:copy(o.staff||staff),projects:[],tasks:[],todos:[]}}).window;
+    localStorage:o.ls,data:{staff:copy(o.staff||staff),projects:[],tasks:[],todos:[]}}).window;
   W.confirm=()=>true;
   const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
   const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
@@ -53,24 +54,26 @@ async function run(){
   sec('Q1 the layout');
   ok('Q1 the table is above the record, and the pane divider is gone',!a.q('#cd-split')&&a.q('.cd-list').nextElementSibling===a.q('#cd-detail'));
   const heads=a.qa('.cd-cols>span').map(h=>a.txt(h).replace(/\s*[▲▼]/,''));
-  ok('Q1 eleven columns: today\'s nine, then Department and Engagement ('+heads.slice(-3)+')',heads.join('|')==='Name|Title|Phone|Office Extension|Email|Perms|Driver|Status|Schedule|Department|Engagement');
+  ok('Q1 eleven columns: Department and Engagement beside the name ('+heads.slice(0,4)+')',heads.join('|')==='Name|Title|Department|Engagement|Phone|Office Extension|Email|Perms|Driver|Status|Schedule');
+  {const o=await people({ls:{shopTimelineCdColW2:'[100,120,null,150,60,48,90,96,97,130,80]'}}),v=n=>o.q('.cd-list').style.getPropertyValue('--cdc'+n);
+   ok('Q1 widths saved for the old order follow their columns ('+[1,2,3,4,5,6,11].map(v)+')',v(1)==='100px'&&v(2)==='120px'&&v(3)==='130px'&&v(4)==='80px'&&v(5)===''&&v(6)==='150px'&&v(11)==='97px');}
   ok('Q1 every row has eleven cells, and every column its grip',a.rows().every(r=>r.children.length===11)&&a.qa('.cd-cols>i.cd-grip').length===11);
   ok('Q1 the search box says what it searches',a.q('#cd-q').placeholder==='Search name, role or skill…');
 
   sec('Q2 the rows');
   const cell=(n,i)=>a.txt(a.row(n).children[i]);
-  ok('Q2 Department: each department a person is in ('+cell('Max Roe',9)+')',cell('Sam',9)==='Project Management'&&cell('Max Roe',9)==='Finishing · Main Shop Fab');
-  ok('Q2 Engagement: the saved one',cell('Sam',10)==='Employee'&&cell('Pat Doe',10)==='Contractor');
-  ok('Q2 with none saved, the older Freelance flag reads as Freelance; no flag reads as nothing',cell('Lee Park',10)==='Freelance'&&cell('Max Roe',10)==='');
+  ok('Q2 Department: each department a person is in ('+cell('Max Roe',2)+')',cell('Sam',2)==='Project Management'&&cell('Max Roe',2)==='Finishing · Main Shop Fab');
+  ok('Q2 Engagement: the saved one',cell('Sam',3)==='Employee'&&cell('Pat Doe',3)==='Contractor');
+  ok('Q2 with none saved, the older Freelance flag reads as Freelance; no flag reads as nothing',cell('Lee Park',3)==='Freelance'&&cell('Max Roe',3)==='');
 
   sec('Q3 search and sort');
   const qb=a.q('#cd-q');qb.value='weld';a.ev(qb,'input');await wait(20);
   ok('Q3 a skill finds its person',a.rows().length===1&&a.txt(a.rows()[0].querySelector('b'))==='Pat Doe');
   qb.value='';a.ev(qb,'input');await wait(20);
   a.click(a.qa('.cd-sort').find(b=>b.dataset.k==='engagement'));await wait(20);
-  ok('Q3 sorting by Engagement: Contractor, Employee, Freelance, then the blank ('+a.rows().map(r=>a.txt(r.children[10]))+')',a.rows().map(r=>a.txt(r.children[10])).join('|')==='Contractor|Employee|Freelance|');
+  ok('Q3 sorting by Engagement: Contractor, Employee, Freelance, then the blank ('+a.rows().map(r=>a.txt(r.children[3]))+')',a.rows().map(r=>a.txt(r.children[3])).join('|')==='Contractor|Employee|Freelance|');
   a.click(a.qa('.cd-sort').find(b=>b.dataset.k==='dept'));await wait(20);
-  ok('Q3 sorting by Department',a.txt(a.rows()[0].children[9])==='Finishing · Main Shop Fab'&&a.txt(a.rows()[3].children[9])==='Technical Design');
+  ok('Q3 sorting by Department',a.txt(a.rows()[0].children[2])==='Finishing · Main Shop Fab'&&a.txt(a.rows()[3].children[2])==='Technical Design');
   a.click(a.qa('.cd-sort').find(b=>b.dataset.k==='name'));await wait(20);
 
   sec('Q4 the Overview tab');

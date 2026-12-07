@@ -110,7 +110,7 @@ async function run(){
       &&/#back\{display:none/.test(officeSrc)&&txt(q('#back'))==='Back to clients');
   }
   ok('R7 People below 650px: Name, Title and Status; the other columns and the grips hide',
-    /@media\(max-width:650px\)\{[\s\S]*?\.cd-cols>span:nth-child\(n\+3\):not\(:nth-child\(8\)\),\.cd-row\.pp7>:nth-child\(n\+3\):not\(:nth-child\(8\)\),\.cd-grip\{display:none\}/.test(peopleSrc));
+    /@media\(max-width:650px\)\{[\s\S]*?\.cd-cols>span:nth-child\(n\+3\):not\(:nth-child\(10\)\),\.cd-row\.pp7>:nth-child\(n\+3\):not\(:nth-child\(10\)\),\.cd-grip\{display:none\}/.test(peopleSrc));
 
   sec('Item 117: the help link');
   {const m=/<a href="([^"]+)">Get help or request access<\/a>/.exec(sysSrc);

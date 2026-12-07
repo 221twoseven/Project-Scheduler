@@ -14,9 +14,9 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-04:
+As of 2026-12-07:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.77.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.78.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -57,15 +57,13 @@ which you apply part by part ("Waiting on someone").
    (budget, invoice amounts) take made-up numbers on the sample client (item 135). Its
    estimates already do.
 2. **Print lines and the materials catalog in the estimator** (item 136).
-3. **People, to its wireframe** — tabs, reports-to, skills, the week's availability, the
-   organization, checklists; HR-private fields locked (item 129). Can run beside 1 and 2.
-4. **Each fact in one place** — Timeline stops creating staff rows; one client link
+3. **Each fact in one place** — Timeline stops creating staff rows; one client link
    everywhere (item 130).
-5. **The Systems page says what each product does** (item 131).
-6. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-7. **The backend's case for management** — what each locked field needs, the Azure cost
+4. **The Systems page says what each product does** (item 131).
+5. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+6. **The backend's case for management** — what each locked field needs, the Azure cost
    and who runs it (item 132).
-8. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+7. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
@@ -74,7 +72,7 @@ which you apply part by part ("Waiting on someone").
 |---|---|---|
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
-| You | Which People spreadsheet, if any, v2 retires; the pilot job's name (items 129, 18) | People's test; the pilot |
+| You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
 | You | The company's Excel estimate template, saved on C: (item 136). The owner asked to be reminded: Claude asks for it again from 2026-12-07 | The estimate's export page, laid out to match the document the company already sends |
 | You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
@@ -138,51 +136,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
 2026-09-24 direction for Systems.
 
 ## Now — build v2
-
-- [ ] **129. People, to its wireframe** (owner, 2026-12-03: "Whole wireframe; private HR
-      fields greyed"). People is Timeline's old page moved as it was (item 87). v2 builds
-      `design/wireframes/TwoSeven-People-Wireframe.html` in full:
-      - *The rail:* Directory, Availability, Organization, Administration, Settings.
-      - *Directory:* search by name, role or skill; department, availability and engagement
-        columns.
-      - *A person's record, in tabs:* Overview (work email, reports-to, engagement,
-        schedule, skills, availability, profile note), Assignments (from Timeline, built as
-        item 113), Administration, Activity.
-      - *Availability:* the week, person by person: in, out or part-time.
-      - *Organization:* departments and reporting lines.
-      - *Administration:* the Employee Contacts import and its reconcile, freelancer
-        review, onboarding and offboarding checklists.
-      - *Archive instead of Remove:* an archived person leaves every picker and keeps their
-        history (the `status` column already exists).
-      - *Locked (item 126):* payroll source, company ID, pay basis, and whatever else HR
-        names private (item 26). They unlock when a protected store exists (item 27).
-      - ⚠ New columns and a checklist list, in item 127's spec.
-      - Built in parts, one PR each: the tabs and rail first (no new data), then the new
-        fields, then each page.
-      - *2026-12-04, the first part is built (v1.76.0, build 8 of 12):* the rail (Directory,
-        the one page so far); the record's four tabs (Overview, Assignments, Administration
-        with payroll source, company ID and pay basis locked, Activity); Archive instead of
-        Remove, with an Archived filter, Restore and "Remove for good". Archiving writes
-        `Archived` to the existing `status` column; the pickers in Timeline and Office leave
-        an archived person out; the import leaves their status alone. Suite
-        `tests/test-v1760.js`.
-      - *2026-12-04, the second part is built (v1.77.0, build 9 of 12):* the lists spec's Part E
-        (applied by the owner): who a person reports to, their engagement (employee,
-        freelance, contractor, seasonal), skills and a profile note, in the editor and on the
-        Overview tab; the directory in the wireframe's layout (the table across the page, the
-        record under it) with today's nine columns kept and Department and Engagement added;
-        search by skill. Archiving now also removes the admin permission (owner, 2026-12-04).
-        Suite `tests/test-v1770.js`.
-      - *Still to build:* the Availability, Organization and Administration pages (build 10).
-      - *Limits left in place, 2026-12-04:* Department and Engagement are the last two
-        columns, not beside the name as the wireframe has them, so the widths people saved
-        for the other nine still fit; on a narrow window the table scrolls sideways to reach
-        them. Engagement and the older Freelance box are kept in step by the editor; someone
-        edited only in Timeline keeps what they had. Activity keeps no history yet. Restore
-        clears the status, and the next import writes HR's back.
-      - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
-        waits on nothing.
-      [owner, 2026-12-03; the People wireframe]
 
 - [ ] **130. Each fact in one place** (owner, 2026-12-03: "zero redundancies"). What the
       2026-12-03 review found still stored or created twice:

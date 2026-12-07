@@ -14,7 +14,7 @@
      import. Merging two people moves the duplicate's names on projects, phases and to-dos to the
      kept person (the owner's pick, 2026-11-19): it changes names and refs only, and creates and
      deletes nothing there. Everyone signed in reads the roster; admins edit it. -->
-<link rel="stylesheet" href="../common/common.css?v=1.77.0">
+<link rel="stylesheet" href="../common/common.css?v=1.78.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -55,11 +55,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cd-cols{display:grid;gap:4px 12px;align-items:center;padding:6px 14px 4px;
   font-size:var(--fs-fine);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts-muted);border-bottom:1px solid #EDF1F7}
 /* Each column reads its width from a var so the header grips can resize it (v1.17.0, v1.26.3);
-   eleven tracks: Department and Engagement are the last two (v1.77.0), so the nine before them keep their
-   places and the widths people saved. */
+   eleven tracks: Department and Engagement are third and fourth, beside the name (owner, 2026-12-07). */
 .cd-cols,.cd-row.pp7{grid-template-columns:
-  var(--cdc1,170px) var(--cdc2,150px) var(--cdc3,110px) var(--cdc4,120px) var(--cdc5,190px)
-  var(--cdc6,64px) var(--cdc7,48px) var(--cdc8,92px) var(--cdc9,96px) var(--cdc10,130px) var(--cdc11,96px);
+  var(--cdc1,170px) var(--cdc2,150px) var(--cdc3,130px) var(--cdc4,96px) var(--cdc5,110px) var(--cdc6,120px)
+  var(--cdc7,190px) var(--cdc8,64px) var(--cdc9,48px) var(--cdc10,92px) var(--cdc11,96px);
   width:max-content;min-width:100%;box-sizing:border-box}
 .cd-sched{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .cd-sched label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#33415A;text-transform:none;letter-spacing:0;font-weight:400;margin-bottom:0}
@@ -119,6 +118,38 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 .cdd-line h4{font-size:13px;font-weight:600}
 #cd-tabpanel p{margin:0 0 10px}
 .cd-arch{font-size:11px;font-weight:500;padding:2px 6px;margin-left:6px;border:1px solid var(--ts-line);border-radius:4px;background:var(--ts-soft);color:var(--ts-muted);white-space:nowrap}
+/* item 129 (v1.78.0): the Availability, Organization and Administration pages; a person's checklists */
+.pg{flex:1;min-height:0;overflow:auto;padding:6px 22px 28px}
+.pg section{max-width:860px;padding:16px 0;border-bottom:1px solid #EDF1F7}
+.pg section:last-child{border-bottom:0}
+.pg h2{font-size:13px;font-weight:600;color:#16202E}
+.pg h3{font-size:12.5px;font-weight:600;color:#33415A;margin:12px 0 2px}
+.pg .cdd-line{margin-bottom:6px;align-items:center}
+.pg-who{color:var(--ts-link);font-weight:600;text-decoration:none}
+.pg-who:hover{text-decoration:underline}
+.pg-nav{margin-left:auto;display:flex;gap:6px}
+.pg-t{border-collapse:collapse;font-size:12.5px;margin-top:14px}
+.pg-t th,.pg-t td{text-align:left;padding:7px 28px 7px 0;border-bottom:1px solid #EDF1F7;white-space:nowrap;font-weight:400;color:#33415A}
+.pg-t thead th{font-size:var(--fs-fine);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts-muted)}
+.pg-t td.away{color:#8F5E08;font-weight:600}
+.pg-t td.off{color:var(--ts-muted)}
+.pg-note{margin-top:14px;font-size:12px;color:var(--ts-muted);max-width:620px}
+.pg-list{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px}
+.pg-list li{padding:3px 0}
+.pg-list li>span{margin-left:10px}
+.pg-list ul{list-style:none;margin:3px 0 0 6px;padding:0 0 0 14px;border-left:1px solid var(--ts-line)}
+.ck-hd{margin-top:22px}
+.ck{list-style:none;margin:0 0 8px;padding:0}
+.ck li{display:flex;align-items:center;gap:10px;padding:3px 0}
+.ck label{display:flex;align-items:center;gap:7px;margin:0;font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:#33415A}
+.ck input[type=checkbox]{width:14px;height:14px;padding:0;margin:0;accent-color:#3B7FD6}
+.ck .n{font-size:11.5px;color:var(--ts-muted)}
+.ck-x{all:unset;cursor:pointer;color:var(--ts-muted);padding:0 6px;border-radius:4px;font-size:14px;line-height:1}
+.ck-x:hover{color:#B42318}
+.ck-x:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ck-add{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.ck-add input{flex:0 1 260px}
+@media(max-width:900px){.shell .rail{overflow-x:auto}.pg{padding:6px 16px 20px}}
 @media(max-width:900px){.shell{flex-direction:column}.shell .rail{width:auto;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--ts-line)}}
 .cd-empty{color:var(--ts-muted);font-size:12.5px;padding:26px 14px;text-align:center}
 .cdd-hd h3{font-size:16px;color:#16202E}
@@ -161,7 +192,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
 /* item 115 (style guide §9): on a phone, Name, Title and Status — the rest are in the record */
 @media(max-width:650px){
   .cd-cols,.cd-row.pp7{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);width:auto}
-  .cd-cols>span:nth-child(n+3):not(:nth-child(8)),.cd-row.pp7>:nth-child(n+3):not(:nth-child(8)),.cd-grip{display:none}
+  .cd-cols>span:nth-child(n+3):not(:nth-child(10)),.cd-row.pp7>:nth-child(n+3):not(:nth-child(10)),.cd-grip{display:none}
   .cd-tools{flex-wrap:wrap}.cd-tools input{flex:1 1 100%}
   .cd-head{padding:12px 16px 10px}.cd-detail{padding:16px}}
 @media(max-width:900px){.cdd-two{grid-template-columns:1fr}#who{display:none}}
@@ -196,9 +227,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ts-
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.77.0"></script>
+<script src="../common/common.js?v=1.78.0"></script>
 <script>
-const APP_VER='1.77.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.78.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SAVING=0,PENDING=null,RETRY=[];
@@ -207,13 +238,25 @@ let PROJ_OK=false; /* the projects and phases were read: until then no phase cou
 let IMPORTING=false; /* an import is running: a repaint mid-import keeps its button disabled */
 let SPIDS={},RAW_PHONE={}; /* a person's SharePoint item id, and the phone their row holds on the list */
 let CD_Q='',CD_DEPT='all',CD_PF='all',CD_SEL=null,CD_EDIT=null,CD_TAB='Overview';
+/* item 129 (v1.78.0): the wireframe's other pages, each at its own address (#/availability …). Administration
+   is for admins. AV_WK: the week the Availability page shows, counted from this one. */
+const PAGES={availability:'Availability',organization:'Organization',administration:'Administration'};
+let PAGE='directory',AV_WK=0;
+const pageOf=()=>{const m=/^#\/(\w+)$/.exec(location.hash),k=m?m[1]:'';return PAGES[k]&&(k!=='administration'||isAdmin())?k:'directory';};
+/* A person's onboarding and offboarding checklists (the lists spec, Part E): one row per line in
+   SystemsTemp_Checklists. The starting lines are the owner's (2026-12-07); admins add and remove lines per person. */
+const CHECK_KIND={onboarding:'Onboarding',offboarding:'Offboarding'};
+const CHECK_START={onboarding:['Set department and manager','Set weekly schedule','Create work email and accounts','Issue keys and equipment','Add to TimeClock+','Safety orientation'],
+  offboarding:['Remove account access','Collect keys and equipment','Remove from future schedules in Timeline','Remove from TimeClock+','Archive in People']};
+let CHECKS=[],CHECKS_OK=false,CHECK_Q=Promise.resolve();const CHECK_SP=new Map();
+const checksOf=(pid,kind)=>CHECKS.filter(c=>c.personId===pid&&c.kind===kind).sort((a,b)=>a.sort-b.sort);
 const CD_TABS=['Overview','Assignments','Administration','Activity']; /* item 129: the wireframe's record tabs */
 let SCOLS=new Set(); /* the staff list's columns: a person is archived only once it has `status` */
 const cdLive=()=>PEOPLE.filter(p=>!staffArchived(p));
 /* item 112: sortable columns. A key per column (Perms has none); blanks always sort last, then by name. */
 let CD_SORT={k:'name',dir:1};
-const CD_COLS=[['name','Name'],['role','Title'],['phone','Phone'],['ext','Office Extension'],['email','Email'],[null,'Perms'],
-  ['driver','Driver'],['status','Status'],['sched','Schedule'],['dept','Department'],['engagement','Engagement']];
+const CD_COLS=[['name','Name'],['role','Title'],['dept','Department'],['engagement','Engagement'],['phone','Phone'],['ext','Office Extension'],
+  ['email','Email'],[null,'Perms'],['driver','Driver'],['status','Status'],['sched','Schedule']]; /* owner, 2026-12-07: the two new ones beside the name */
 /* item 129 (v1.77.0, the lists spec Part E): how someone is engaged; who they report to; their skills. A person with
    no engagement saved reads as Freelance if the older freelance flag is set, and as nothing otherwise. */
 const ENGAGE={employee:'Employee',freelance:'Freelance',contractor:'Contractor',seasonal:'Seasonal'};
@@ -320,8 +363,16 @@ async function loadProjects(){
   PROJECTS=ps.filter(it=>it.fields.appId).map(it=>fieldsToProj(it.fields));
   TASKS=ts.filter(it=>it.fields.appId).map(it=>fieldsToTask(it.fields));
 }
+/* The checklists (a temporary list): a line is known by its SharePoint row; missing list = no checklists. */
+async function readChecks(){
+  return (await store.list('checklist')).map(it=>{const f=it.fields,id='sp'+it.id;CHECK_SP.set(id,String(it.id));
+    return{id,text:String(f.Title||''),personId:String(f.personId||''),kind:String(f.kind||'').trim().toLowerCase(),
+      done:f.done===true||f.done==='1',doneBy:String(f.doneBy||''),doneAt:String(f.doneAt||''),sort:+f.sortIndex||0};});
+}
 async function loadAll(){
-  const [s,p,g]=await Promise.allSettled([readStaff(),loadProjects(),readConfig(),store.columns('staff').then(c=>{SCOLS=new Set(c.map(x=>x.name));})]);
+  const [s,p,g,,k]=await Promise.allSettled([readStaff(),loadProjects(),readConfig(),store.columns('staff').then(c=>{SCOLS=new Set(c.map(x=>x.name));}),readChecks()]);
+  CHECKS_OK=k.status==='fulfilled';if(CHECKS_OK)CHECKS=k.value;
+  else if(!/SharePoint 404/.test(String(k.reason&&k.reason.message)))toast('Couldn\'t read the checklists from SharePoint: '+store.explain(k.reason),'err',null,String(k.reason&&k.reason.message));
   if(g.status==='fulfilled'){SP_CFG_IDS=g.value.ids;CFG_RAW=g.value.raw;}
   PROJ_OK=p.status==='fulfilled';
   if(p.status==='rejected')toast('Couldn\'t read the projects from SharePoint: '+store.explain(p.reason),'err',null,String(p.reason&&p.reason.message));
@@ -381,6 +432,17 @@ function runCall(call,what){
     .catch(e=>{SAVING--;console.error(e);RETRY.push([call,what]);setSync('err',what+' not saved — click to retry');
       toast('Couldn\'t save the '+what+' to SharePoint: '+store.explain(e)+' Click "'+what+' not saved" at the top right to retry.','err',null,String(e&&e.message));
       return false;});
+}
+/* A checklist line goes to SharePoint as it stands now: created, updated or removed. One at a time, in
+   order, so a tick made before its line's create has answered waits for it; counted as a save from the
+   click, so a refresh never lands between two of them. */
+const checkFields=c=>({Title:c.text,personId:c.personId,kind:c.kind,done:!!c.done,doneBy:c.doneBy||'',doneAt:c.doneAt||'',sortIndex:c.sort});
+function pushCheck(id){
+  const call=async()=>{const cur=CHECKS.find(c=>c.id===id),at=CHECK_SP.get(id);
+    if(cur&&!at){const r=await store.create('checklist',checkFields(cur));if(r&&r.id)CHECK_SP.set(id,String(r.id));}
+    else if(cur)await store.update('checklist',at,checkFields(cur));
+    else if(at){await store.remove('checklist',at);CHECK_SP.delete(id);}};
+  GEN++;SAVING++;CHECK_Q=CHECK_Q.then(()=>runCall(call,'checklist')).then(()=>{SAVING--;});
 }
 function retryPending(){
   const r=RETRY;RETRY=[];r.forEach(([c,w])=>runCall(c,w));
@@ -477,6 +539,8 @@ async function cdMergePerson(keepId,dupId){
   };
   /* v1.77.0: whoever reported to the duplicate reports to the person kept */
   const list=PEOPLE.filter(p=>p.id!==dup.id).map(p=>p.id===keep.id?merged:p.reportsToId===dup.id?{...p,reportsToId:keep.id,reportsTo:keep.name}:p);
+  /* v1.78.0: and the duplicate's checklists become theirs */
+  for(const c of CHECKS)if(c.personId===dup.id){c.personId=keep.id;pushCheck(c.id);}
   GEN++;const old=PEOPLE;PEOPLE=list;paint();
   runSync(old,false,renames);
 }
@@ -652,7 +716,11 @@ function cdApplyTeam(ms){
 /* ===================== PANE AND COLUMN SIZES (v1.17.0, v1.26.3) ===================== */
 /* Remembered per browser, under Timeline's keys, so the sizes people set there carry over. */
 let CD_COLW=null;
-try{CD_COLW=JSON.parse(localStorage.getItem('shopTimelineCdColW2')||'null');}catch(e){}
+/* The columns moved (owner, 2026-12-07), so the widths have a new key; the ones saved under the old key follow
+   their columns across, once. */
+try{CD_COLW=JSON.parse(localStorage.getItem('shopTimelineCdColW3')||'null');
+  if(!CD_COLW){const old=JSON.parse(localStorage.getItem('shopTimelineCdColW2')||'null');
+    if(Array.isArray(old))CD_COLW=[0,1,9,10,2,3,4,5,6,7,8].map(i=>old[i]||null);}}catch(e){}
 function cdApplySizes(){
   const list=document.querySelector('.cd-list');if(!list)return;
   if(CD_COLW)CD_COLW.forEach((w,i)=>{if(w)list.style.setProperty('--cdc'+(i+1),w+'px');});
@@ -669,7 +737,7 @@ function cdFitCol(i,persist){
   const w=Math.max(0,...[...cells].map(c=>c.scrollWidth));if(!w)return;
   const px=Math.min(CD_COLCAP,Math.max(36,w+2));
   list.style.setProperty('--cdc'+(i+1),px+'px');
-  if(persist){CD_COLW=CD_COLW||[];CD_COLW[i]=px;try{localStorage.setItem('shopTimelineCdColW2',JSON.stringify(CD_COLW));}catch(e){}}
+  if(persist){CD_COLW=CD_COLW||[];CD_COLW[i]=px;try{localStorage.setItem('shopTimelineCdColW3',JSON.stringify(CD_COLW));}catch(e){}}
   cdGripSync();
 }
 function cdGripSync(){
@@ -685,7 +753,7 @@ function cdColDrag(e,sp,i){
   const mv=ev=>{const w=Math.max(36,w0+ev.clientX-x0);
     CD_COLW=CD_COLW||[];CD_COLW[i]=w;list.style.setProperty('--cdc'+(i+1),w+'px');cdGripSync();};
   const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);
-    try{localStorage.setItem('shopTimelineCdColW2',JSON.stringify(CD_COLW));}catch(err){}};
+    try{localStorage.setItem('shopTimelineCdColW3',JSON.stringify(CD_COLW));}catch(err){}};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
 }
 /* ===================== THE PAGE ===================== */
@@ -694,9 +762,115 @@ function paintShell(){
   const me=staffMe(PEOPLE),w=store.who(),nm=(me&&me.name)||(w&&w.name)||'';
   document.getElementById('who').innerHTML=nm?esc(nm)+(rosterAdmin(PEOPLE)&&PEOPLE.some(p=>p.admin!=null)?'<span class="tb-acc">ADMIN</span>':''):'';
 }
+/* item 129 (v1.78.0): the rail's links. Directory is in the page's markup; the rest join it once the
+   roster says who is an admin. Rebuilt only when the set changes, so a repaint never takes the focus. */
+const RAIL_ICON={availability:'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
+  organization:'<path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/>',
+  administration:'<path d="M5 3h14v18H5zM9 12l2 2 4-4"/>'};
+function paintRail(){
+  const rail=document.getElementById('rail'),keys=Object.keys(PAGES).filter(k=>k!=='administration'||isAdmin());
+  if(rail.dataset.pg!==keys.join()){rail.dataset.pg=keys.join();
+    rail.querySelectorAll('a[data-pg]').forEach(a=>a.remove());
+    rail.insertAdjacentHTML('beforeend',keys.map(k=>'<a href="#/'+k+'" data-pg="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+RAIL_ICON[k]+'</svg>'+PAGES[k]+'</a>').join(''));}
+  rail.querySelectorAll('a').forEach(a=>{if((a.dataset.pg||'directory')===PAGE)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+}
+/* What one person's weekday reads on the Availability page. */
+function avCell(p,d){
+  const t=fmtDate(d),s=p.schedule;
+  if(!isWorking(d))return{txt:'Holiday',cls:'off'};
+  if((p.ooo||[]).some(o=>o.start&&o.end&&o.start<=t&&t<=o.end))return{txt:'Away',cls:'away'};
+  if(p.availability==='unavailable')return{txt:'Not available',cls:'off'};
+  if(p.freelance||engOf(p)==='freelance')return{txt:'By job'};
+  if(!s||!(s.days||[]).includes(d.getDay()))return{txt:'—',cls:'off'};
+  return{txt:s.start&&s.end?sch12(s.start)+'–'+sch12(s.end):'In'};
+}
+function paintPage(){
+  const head=(h,sub,extra)=>'<div class="cd-head"><h1>'+h+'</h1><span class="cd-sub">'+sub+'</span>'+(extra||'')+'</div>';
+  const who=(p,tab)=>'<a class="pg-who" href="#/person/'+encodeURIComponent(p.id)+'"'+(tab?' data-tab="'+tab+'"':'')+'>'+esc(p.name)+'</a>';
+  const row=p=>who(p)+(p.role?'<span class="cd-mut">'+esc(cdTitle(p.role))+'</span>':'');
+  const live=cdLive().sort((a,b)=>a.name.localeCompare(b.name));
+  let h='';
+  if(PAGE==='availability'){
+    const mon=addDays(today(),AV_WK*7-(today().getDay()+6)%7),days=[0,1,2,3,4].map(i=>addDays(mon,i));
+    h=head('Availability','Who is in, out or by the job · week of '+fmtNice(fmtDate(mon)),
+      '<span class="pg-nav"><button class="btn" id="av-prev">Previous week</button><button class="btn" id="av-now"'+(AV_WK?'':' disabled')+'>This week</button><button class="btn" id="av-next">Next week</button></span>')
+     +'<div class="pg"><table class="pg-t" id="av-grid"><thead><tr><th scope="col">Person</th>'
+     +days.map(d=>'<th scope="col">'+d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.getDate()+'</th>').join('')+'</tr></thead><tbody>'
+     +live.map(p=>'<tr><th scope="row">'+who(p)+'</th>'+days.map(d=>{const c=avCell(p,d);return '<td'+(c.cls?' class="'+c.cls+'"':'')+'>'+c.txt+'</td>';}).join('')+'</tr>').join('')
+     +'</tbody></table><p class="pg-note">Availability says when someone can work. Assignments and workload are in Timeline. Time off is entered on a person\'s record.</p></div>';
+  }else if(PAGE==='organization'){
+    const depts=SM_DEPTS.map(d=>[d[1],live.filter(p=>(p.depts||[]).map(pdCanon).includes(d[0]))]);
+    depts.push(['No department',live.filter(p=>!(p.depts||[]).length)]);
+    /* Reporting lines: a manager, their reports under them. The top of each line is someone with reports and
+       nobody in People above them.
+       ponytail: two people who report to each other sit under nobody, so neither shows; fix their records. */
+    const kids=id=>live.filter(p=>p.reportsToId===id),ids=new Set(live.map(p=>p.id));
+    const tree=p=>'<li>'+row(p)+(kids(p.id).length?'<ul>'+kids(p.id).map(tree).join('')+'</ul>':'')+'</li>';
+    const tops=live.filter(p=>kids(p.id).length&&!ids.has(p.reportsToId));
+    h=head('Organization','Departments and who reports to whom.')
+     +'<div class="pg"><section id="org-depts"><h2>Departments</h2>'
+     +depts.filter(d=>d[1].length).map(d=>'<h3>'+esc(d[0])+' <span class="cd-mut">'+d[1].length+'</span></h3><ul class="pg-list">'+d[1].map(p=>'<li>'+row(p)+'</li>').join('')+'</ul>').join('')+'</section>'
+     +(SCOLS.has('reportsToId')?'<section id="org-lines"><h2>Reporting Lines</h2>'
+       +(tops.length?'<ul class="pg-list">'+tops.map(tree).join('')+'</ul>':'<p class="pg-note">No reporting lines yet. Set Reports to on a person\'s record.</p>')+'</section>':'')+'</div>';
+  }else{
+    const fr=live.filter(p=>p.freelance||engOf(p)==='freelance'),na=fr.filter(p=>p.availability==='unavailable').length;
+    const open=[];
+    for(const p of PEOPLE)for(const k in CHECK_KIND){const c=checksOf(p.id,k);if(c.some(x=>!x.done))open.push([p,k,c]);}
+    h=head('Administration','Onboarding, offboarding and roster upkeep.')
+     +'<div class="pg"><section><div class="cdd-line"><h2>Employee Contacts</h2><button class="btn" id="cd-import"'+(IMPORTING?' disabled':'')+'>Import from Employee Contacts</button></div>'
+     +'<p class="pg-note">Bring HR\'s list into People: adds active employees, refreshes titles and phone numbers. HR\'s list is never changed.</p></section>'
+     +'<section id="adm-free"><h2>Freelancer Availability</h2>'
+     +(fr.length?'<p class="pg-note">'+fr.length+' freelancer'+(fr.length===1?'':'s')+' · '+na+' not available</p><ul class="pg-list">'
+        +fr.map(p=>{const av=cdAvail(p);return '<li>'+who(p)+'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.txt)+'</span></li>';}).join('')+'</ul>'
+       :'<p class="pg-note">No freelancers in People.</p>')+'</section>'
+     +(CHECKS_OK?'<section id="adm-checks"><h2>Open Checklists</h2>'
+       +(open.length?'<ul class="pg-list">'+open.map(([p,k,c])=>'<li>'+who(p,'Administration')+'<span class="cd-mut">'+CHECK_KIND[k]+' · '+c.filter(x=>x.done).length+' of '+c.length+' done</span></li>').join('')+'</ul>'
+         :'<p class="pg-note">No open checklists. Start one from a person\'s Administration tab.</p>')+'</section>':'')+'</div>';
+  }
+  M().innerHTML=h;
+  const on=(id,f)=>{const b=document.getElementById(id);if(b)b.addEventListener('click',f);};
+  on('av-prev',()=>{AV_WK--;paintPage();document.getElementById('av-prev').focus();});
+  on('av-next',()=>{AV_WK++;paintPage();document.getElementById('av-next').focus();});
+  on('av-now',()=>{AV_WK=0;paintPage();document.getElementById('av-next').focus();});
+  on('cd-import',ev=>cdImportEC(ev.currentTarget));
+  M().querySelectorAll('a[data-tab]').forEach(a=>a.addEventListener('click',()=>{CD_TAB=a.dataset.tab;}));
+}
+/* A person's checklists, on their record's Administration tab (admins). */
+function ckHtml(per){
+  return Object.keys(CHECK_KIND).map(k=>{const rows=checksOf(per.id,k),nm=CHECK_KIND[k];
+    return '<div class="cdd-line ck-hd"><h4>'+nm+' Checklist</h4>'+(rows.length?'<span class="cd-mut">'+rows.filter(r=>r.done).length+' of '+rows.length+' done</span>'
+        :'<button class="btn" data-ck-start="'+k+'">Start '+k+'</button>')+'</div>'
+     +(rows.length?'<ul class="ck" aria-label="'+nm+' checklist">'+rows.map(r=>'<li><label><input type="checkbox" data-ck="'+esc(r.id)+'"'+(r.done?' checked':'')+'>'+esc(r.text)+'</label>'
+         +(r.done&&r.doneBy?'<span class="n">Ticked by '+esc(r.doneBy)+(/^\d{4}-\d\d-\d\d$/.test(r.doneAt)?', '+fmtNice(r.doneAt):'')+'</span>':'')
+         +'<button class="ck-x" data-ck-del="'+esc(r.id)+'" aria-label="Remove line: '+esc(r.text)+'">×</button></li>').join('')+'</ul>'
+       +'<div class="ck-add"><input type="text" data-ck-new="'+k+'" aria-label="New '+k+' line" maxlength="255">'
+       +'<button class="btn" data-ck-add="'+k+'">+ Add a line</button><button class="btn" data-ck-rm="'+k+'">Remove checklist</button></div>':'');}).join('');
+}
+function ckBind(el,per){
+  const again=sel=>{cdPaintDetail();const f=document.querySelector(sel);if(f)f.focus();};
+  const add=(kind,text,sort)=>{const c={id:genId(),text,personId:per.id,kind,done:false,doneBy:'',doneAt:'',sort};CHECKS.push(c);pushCheck(c.id);};
+  const drop=ids=>{CHECKS=CHECKS.filter(c=>!ids.includes(c.id));ids.forEach(pushCheck);};
+  el.querySelectorAll('[data-ck-start]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ckStart;
+    CHECK_START[k].forEach((t,i)=>add(k,t,i));again('[data-ck-new="'+k+'"]');}));
+  el.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('change',()=>{const c=CHECKS.find(x=>x.id===b.dataset.ck);if(!c)return;
+    const me=staffMe(PEOPLE),w=store.who();
+    Object.assign(c,{done:b.checked,doneBy:b.checked?(me&&me.name)||(w&&w.name)||'':'',doneAt:b.checked?fmtDate(today()):''});
+    pushCheck(c.id);again('[data-ck="'+c.id+'"]');}));
+  el.querySelectorAll('[data-ck-del]').forEach(b=>b.addEventListener('click',()=>{const k=(CHECKS.find(x=>x.id===b.dataset.ckDel)||{}).kind;
+    drop([b.dataset.ckDel]);again('[data-ck-new="'+k+'"],[data-ck-start="'+k+'"]');}));
+  el.querySelectorAll('[data-ck-add]').forEach(b=>{const k=b.dataset.ckAdd,inp=el.querySelector('[data-ck-new="'+k+'"]');
+    const go=()=>{const t=inp.value.trim();if(!t){inp.focus();return;}const rows=checksOf(per.id,k);add(k,t,rows[rows.length-1].sort+1);again('[data-ck-new="'+k+'"]');};
+    b.addEventListener('click',go);inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')go();});});
+  el.querySelectorAll('[data-ck-rm]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ckRm;
+    if(!confirm('Remove '+per.name+'\'s '+k+' checklist and its ticks?'))return;
+    drop(checksOf(per.id,k).map(c=>c.id));again('[data-ck-start="'+k+'"]');}));
+}
 function paint(){
+  if(PAGE==='administration'&&!isAdmin())PAGE='directory';
   paintShell();
   if(!LOADED)return;
+  paintRail();
+  if(PAGE!=='directory'){paintPage();return;}
   if(!document.getElementById('cd-rows'))paintFrame();
   else paintHead();
   cdPaintRows();cdPaintDetail();cdApplySizes();
@@ -707,12 +881,10 @@ function paintHead(){
   el.innerHTML='<h1>People</h1>'
    +'<span class="cd-sub">The company roster — roles, departments and availability</span>'
    +'<span class="cd-src" id="cd-count" title="Where this list lives — the sync pill shows the last save">'+n+(n===1?' person':' people')+' · SharePoint</span>'
-   +(isAdmin()?'<button class="btn" id="cd-import"'+(IMPORTING?' disabled':'')+' title="Mirror the HR Employee Contacts list into this roster — adds active employees, refreshes titles and phone numbers. The HR list is never changed.">Import from Employee Contacts</button>':'')
+   /* the Employee Contacts import moved to the Administration page (owner, 2026-12-07) */
    /* v1.43.0 (9c): the one-time tidy — offered only while a row on the list still holds another format */
    +(isAdmin()&&phoneUntidy().length?'<button class="btn" id="cd-tidy" title="Rewrite the phone column on the list in the one format, 555-555-5555 — the app already shows them that way">Tidy '+phoneUntidy().length+' phone number'+(phoneUntidy().length===1?'':'s')+'</button>':'')
    +(isAdmin()?'<button class="btn btn-primary" id="cd-add">+ Add person</button>':'');
-  const impBtn=document.getElementById('cd-import');
-  if(impBtn)impBtn.addEventListener('click',()=>cdImportEC(impBtn));
   const tdBtn=document.getElementById('cd-tidy');
   if(tdBtn)tdBtn.addEventListener('click',()=>cdTidyPhones(tdBtn));
   const addBtn=document.getElementById('cd-add');
@@ -768,7 +940,7 @@ function paintFrame(){
     cm.style.left=(ev.clientX-r.left)+'px';cm.style.top=(ev.clientY-r.top)+'px';cm.classList.remove('hidden');});
   cm.addEventListener('click',ev=>ev.stopPropagation());
   document.getElementById('cd-reset-w').addEventListener('click',()=>{
-    CD_COLW=null;try{localStorage.removeItem('shopTimelineCdColW2');}catch(e){}
+    CD_COLW=null;try{localStorage.removeItem('shopTimelineCdColW3');localStorage.removeItem('shopTimelineCdColW2');}catch(e){}
     const list=document.querySelector('.cd-list');for(let i=1;i<=CD_COLS.length;i++)list.style.removeProperty('--cdc'+i);
     cdApplySizes();cm.classList.add('hidden');});
 }
@@ -794,14 +966,14 @@ function cdPaintRows(){
      return '<div class="cd-row pp7'+(CD_SEL===p.id?' sel':'')+'" data-id="'+esc(p.id)+'" role="button" tabindex="0"'+(CD_SEL===p.id?' aria-current="true"':'')+'>'
       +'<b>'+esc(p.name)+(p.nickname&&p.nickname.trim()?' <span class="cdd-nick">&ldquo;'+esc(p.nickname.trim())+'&rdquo;</span>':'')+(staffArchived(p)?'<span class="cd-arch">Archived</span>':'')+'</b>'
       +'<span class="cd-mut">'+esc(cdTitle(p.role))+'</span>'
+      +'<span class="cd-mut">'+esc(deptsOf(p))+'</span><span class="cd-mut">'+(ENGAGE[engOf(p)]||'')+'</span>'
       +'<span class="cd-mut">'+esc(p.phone||'')+'</span>'
       +'<span class="cd-mut">'+esc(p.ext||'')+'</span>'
       +'<span class="cd-mut">'+esc(p.email||'')+'</span>'
       +'<span>'+perm+'</span>'
       +'<span class="cd-drv">'+(p.driver?'✓':'')+'</span>'
       +'<span class="cd-avail'+cdAvailCls(av)+'">'+esc(av.txt)+'</span>'
-      +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span>'
-      +'<span class="cd-mut">'+esc(deptsOf(p))+'</span><span class="cd-mut">'+(ENGAGE[engOf(p)]||'')+'</span></div>';});
+      +'<span class="cd-mut cd-sch">'+esc(schedTxt(p))+'</span></div>';});
   /* item 108: a miss names the search and offers Clear (search and filters) */
   const fl=CD_DEPT!=='all'||(CD_PF!=='all'&&permsLive());
   box.innerHTML=rows.join('')||'<div class="cd-empty">'
@@ -838,6 +1010,14 @@ function cdSyncHash(){
   if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h);
 }
 function cdFollowHash(){
+  const pg=pageOf();
+  if(pg!==PAGE){ /* item 129 (v1.78.0): to or from one of the other pages */
+    if(CD_EDIT&&!confirm('Discard the changes to this record?')){cdSyncHash();return;}
+    CD_EDIT=null;PAGE=pg;
+    const r=cdRoute();if(r&&PEOPLE.some(p=>p.id===r))CD_SEL=r;
+    paint();return;
+  }
+  if(PAGE!=='directory')return;
   if(location.hash==='#/directory'){cdSyncHash();return;} /* the rail's link: the page you are on */
   const r=cdRoute(),id=r&&PEOPLE.some(p=>p.id===r)?r:null;
   if(id===CD_SEL)return;
@@ -865,6 +1045,7 @@ function cdPaintDetail(){
   const pick=t=>{CD_TAB=t;cdPaintDetail();document.querySelector('#cd-detail .tabs [aria-selected="true"]').focus();};
   el.querySelectorAll('.tabs button').forEach((b,i)=>{b.addEventListener('click',()=>pick(b.dataset.tab));
     b.addEventListener('keydown',ev=>{const n=CD_TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[ev.key];if(to!=null){ev.preventDefault();pick(CD_TABS[to]);}});});
+  ckBind(el,per);
   const ed=document.getElementById('cdd-edit');
   if(ed)ed.addEventListener('click',()=>{
     CD_EDIT=JSON.parse(JSON.stringify(per));cdPaintDetail();
@@ -902,7 +1083,8 @@ function cdTabBody(per,asn){
   if(CD_TAB==='Administration')return '<div class="cdd-line"><h4>Employment Administration</h4></div><dl>'
     +'<div class="cdd-f"><dt>Employment status</dt><dd>'+esc(per.status||'—')+'</dd></div>'
     +['Payroll source','Company ID','Pay basis'].map(k=>'<div class="cdd-f"><dt>'+k+'</dt><dd>'+lockedField()+'</dd></div>').join('')+'</dl>'
-    +'<p class="cd-mut">Pay, tax and benefits records remain in ADP.</p>';
+    +'<p class="cd-mut">Pay, tax and benefits records remain in ADP.</p>'
+    +(isAdmin()&&CHECKS_OK?ckHtml(per):''); /* v1.78.0: the onboarding and offboarding checklists */
   return '<p class="cd-mut">People doesn\'t keep a history of changes yet.</p>';
 }
 /* item 129: Archive instead of Remove, once the staff list has `status`. An archived person keeps
@@ -1139,6 +1321,8 @@ function cdRemovePerson(){
     : '')+'Remove '+live.name+' from the roster?';
   if(!confirm(warn))return;
   CD_EDIT=null;CD_SEL=null;
+  /* v1.78.0: their checklists go with them */
+  {const gone=CHECKS.filter(c=>c.personId===r.id).map(c=>c.id);CHECKS=CHECKS.filter(c=>c.personId!==r.id);gone.forEach(pushCheck);}
   savePeople(PEOPLE.filter(x=>x.id!==r.id));
   toast(live.name+' removed');
 }
@@ -1199,6 +1383,7 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||RETRY.length||CD
     await loadAll();
     LOADED=true;
     {const r=cdRoute();if(r&&PEOPLE.some(p=>p.id===r))CD_SEL=r;} /* item 111 */
+    PAGE=pageOf();
     window.addEventListener('hashchange',cdFollowHash);
     setSync('ok','synced '+stamp());
   }catch(e){
@@ -1214,11 +1399,11 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||RETRY.length||CD
   /* Other people's changes: the roster every 90 s; projects too when the tab comes back into
      view (the phase counts change in Timeline). Never mid-edit or mid-save. */
   const refresh=async withProjects=>{
-    if(!LOADED||!store.who()||updBusy())return;
-    try{const g=GEN,[s]=await Promise.all([readStaff(),withProjects?loadProjects():null]);
+    if(!LOADED||!store.who()||updBusy()||document.querySelector('[data-ck-new]:focus'))return; /* never under a checklist line being typed */
+    try{const g=GEN,[s,,ck]=await Promise.all([readStaff(),withProjects?loadProjects():null,CHECKS_OK?readChecks().catch(()=>null):null]);
       if(g!==GEN||updBusy())return;
-      const changed=JSON.stringify(s.people)!==JSON.stringify(PEOPLE)||withProjects;
-      PEOPLE=s.people;SPIDS=s.ids;RAW_PHONE=s.raw;if(withProjects)PROJ_OK=true;
+      const changed=JSON.stringify(s.people)!==JSON.stringify(PEOPLE)||withProjects||(ck&&JSON.stringify(ck)!==JSON.stringify(CHECKS));
+      PEOPLE=s.people;SPIDS=s.ids;RAW_PHONE=s.raw;if(withProjects)PROJ_OK=true;if(ck)CHECKS=ck;
       if(changed)paint();}catch(e){}
   };
   setInterval(()=>{if(!document.hidden)refresh(false);},POLL_MS);

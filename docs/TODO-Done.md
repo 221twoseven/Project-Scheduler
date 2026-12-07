@@ -7,6 +7,61 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **129. People, to its wireframe** (owner, 2026-12-03: "Whole wireframe; private HR
+      fields greyed"). People is Timeline's old page moved as it was (item 87). v2 builds
+      `design/wireframes/TwoSeven-People-Wireframe.html` in full:
+      **Shipped v1.78.0 (PR #273, 2026-12-07), in three builds: v1.76.0, v1.77.0, v1.78.0.**
+      - *The rail:* Directory, Availability, Organization, Administration, Settings.
+      - *Directory:* search by name, role or skill; department, availability and engagement
+        columns.
+      - *A person's record, in tabs:* Overview (work email, reports-to, engagement,
+        schedule, skills, availability, profile note), Assignments (from Timeline, built as
+        item 113), Administration, Activity.
+      - *Availability:* the week, person by person: in, out or part-time.
+      - *Organization:* departments and reporting lines.
+      - *Administration:* the Employee Contacts import and its reconcile, freelancer
+        review, onboarding and offboarding checklists.
+      - *Archive instead of Remove:* an archived person leaves every picker and keeps their
+        history (the `status` column already exists).
+      - *Locked (item 126):* payroll source, company ID, pay basis, and whatever else HR
+        names private (item 26). They unlock when a protected store exists (item 27).
+      - ⚠ New columns and a checklist list, in item 127's spec.
+      - Built in parts, one PR each: the tabs and rail first (no new data), then the new
+        fields, then each page.
+      - *2026-12-04, the first part is built (v1.76.0, build 8 of 12):* the rail (Directory,
+        the one page so far); the record's four tabs (Overview, Assignments, Administration
+        with payroll source, company ID and pay basis locked, Activity); Archive instead of
+        Remove, with an Archived filter, Restore and "Remove for good". Archiving writes
+        `Archived` to the existing `status` column; the pickers in Timeline and Office leave
+        an archived person out; the import leaves their status alone. Suite
+        `tests/test-v1760.js`.
+      - *2026-12-04, the second part is built (v1.77.0, build 9 of 12):* the lists spec's Part E
+        (applied by the owner): who a person reports to, their engagement (employee,
+        freelance, contractor, seasonal), skills and a profile note, in the editor and on the
+        Overview tab; the directory in the wireframe's layout (the table across the page, the
+        record under it) with today's nine columns kept and Department and Engagement added;
+        search by skill. Archiving now also removes the admin permission (owner, 2026-12-04).
+        Suite `tests/test-v1770.js`.
+      - *2026-12-07, the third part is built (v1.78.0, build 10 of 12):* the Availability page
+        (the week, person by person: hours, In, Away, By job, Not available, Holiday), the
+        Organization page (departments; reporting lines, nested) and the Administration page
+        (the Employee Contacts import, moved here from the Directory's header; freelancers'
+        availability; the open checklists). A person's Administration tab has onboarding and
+        offboarding checklists in `SystemsTemp_Checklists`, started from the owner's lines.
+        Department and Engagement moved beside the name (owner, 2026-12-07). Suite
+        `tests/test-v1780.js`.
+      - *Limits left in place, 2026-12-07:* the wireframe's Settings page is not built
+        (table density, notifications and access have nothing behind them yet). Availability
+        is read-only: time off and the schedule are still entered on a person's record. Two
+        people who report to each other show in no reporting line. The freelancer review is
+        a list, with no "confirmed on" date. Engagement and the older Freelance box are kept
+        in step by the editor. Activity keeps no history yet. Restore clears the status, and
+        the next import writes HR's back. On a narrow window the Directory's table scrolls
+        sideways.
+      - *Waits on:* item 126 for the locked fields; item 127 for the new fields. The shell
+        waits on nothing.
+      [owner, 2026-12-03; the People wireframe]
+
 - [x] **134. The estimator in Office** (owner, 2026-12-04). The pricing part of the Estimate
       **Shipped v1.75.0 (PR #270, 2026-12-04), the thirteenth build.**
       tab: line items and their prices, built on the estimate record (item 44).

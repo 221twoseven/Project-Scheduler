@@ -93,7 +93,13 @@ ruling 4 and keep ruling 3:
    remove it"); Undo gives it back, Restore does not.
    *People's directory is the wireframe's layout with today's columns kept* (owner,
    2026-12-04): the table across the page, the record under it; the nine columns stay and
-   Department and Engagement join them.
+   Department and Engagement join them, *beside the name* (owner, 2026-12-07: third and
+   fourth; the widths people saved follow their columns).
+   *People's other pages* (owner, 2026-12-07, wording approved): Availability, Organization
+   and Administration. *The Employee Contacts import lives on the Administration page only*
+   ("Administration only"), not in the Directory's header. *A checklist starts with the
+   owner's lines* (six for onboarding, five for offboarding; `CHECK_START` in `people/`);
+   admins add and remove lines per person.
 
 | Product | What it holds and does | Who uses it | Gated? | Where it stands |
 |---|---|---|---|---|
@@ -705,7 +711,8 @@ column exists.
   (items 134, 135; read from v1.75.0). Confirmed here when the owner adds the column.
 - *Part E, applied (owner, 2026-12-04):* `reportsTo`, `reportsToId`, `skills`, `engagement`,
   `profileNote` on `ShopTimeline_Staff` (in use from v1.77.0, item 129), and the list
-  `SystemsTemp_Checklists` (for the Administration page, not read yet). The candidates below
+  `SystemsTemp_Checklists` (a person's onboarding and offboarding checklists, in use from
+  v1.78.0). The candidates below
   that the spec covers (`dateCertainty`, the closeout columns) are created from it.
 
 **Candidates this phase** (the spec is delivered with the item's batch):

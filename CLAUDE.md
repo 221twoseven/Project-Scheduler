@@ -134,7 +134,7 @@ The current infrastructure values (for reference — do not change without instr
   status is `sample` (owner, 2026-12-04; item 135): its estimates' figures, in the `figures`
   column of `SystemsTemp_Estimates` (v1.75.0). In use: `SystemsTemp_Contacts`,
   `SystemsTemp_Leads`, `SystemsTemp_Estimates`, `SystemsTemp_CostCodes`, `SystemsTemp_Handoffs`,
-  `SystemsTemp_Activity` (Office)
+  `SystemsTemp_Activity` (Office); `SystemsTemp_Checklists` (People, v1.78.0)
 - Entra (public SPA / PKCE, single-tenant): Client ID `5ba3aabe-81f7-41c9-92a4-83a45d5407ab`,
   Tenant ID `70aa5330-416f-48cb-a64f-1a89f0196577`
 - Graph scopes: `User.Read`, `Sites.ReadWrite.All`, plus `TeamMember.Read.All`
