@@ -728,8 +728,11 @@ column exists.
   `closeoutBy`, `closeoutAt`, `closeoutNote`, `folderPath`, `docLinks` on `ShopTimeline_Projects`;
   the list `SystemsTemp_Activity` (in use from v1.73.0, item 11). `closeoutStatus` also takes
   `open`: closeout started by hand on a job from before Office.
-- *Part F:* the `figures` column on `SystemsTemp_Estimates`, and the client status `sample`
-  (items 134, 135; read from v1.75.0). Confirmed here when the owner adds the column.
+- *Part G:* the list `SystemsTemp_ProjectMoney` (item 135; read from v1.82.0): a sample
+  project's made-up budget and invoices. Confirmed here when the owner creates it (owner,
+  2026-12-07: "Yes, a new list", rather than a dollar column on the projects list).
+- *Part F, applied (owner, 2026-12-04):* the `figures` column on `SystemsTemp_Estimates`, and
+  the client status `sample` (items 134, 135; in use from v1.75.0).
 - *Part E, applied (owner, 2026-12-04):* `reportsTo`, `reportsToId`, `skills`, `engagement`,
   `profileNote` on `ShopTimeline_Staff` (in use from v1.77.0, item 129), and the list
   `SystemsTemp_Checklists` (a person's onboarding and offboarding checklists, in use from

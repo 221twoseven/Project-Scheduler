@@ -233,11 +233,31 @@ your list rather than Text, add `sample` to its choices.
 
 ---
 
+## Part G — the sample client's budget and invoices (build 15)
+
+The rest of the one exception to "no dollar figure" (owner, 2026-12-04 and 2026-12-07): a
+sample client's opened projects take a made-up budget, costs and invoices. Nothing here holds
+a real job's money.
+
+### New list `SystemsTemp_ProjectMoney`
+
+One row per sample project. `Title` = the project's ID (the `appId` of its row in
+`ShopTimeline_Projects`).
+
+| Column | Type | Holds |
+|---|---|---|
+| `figures` | Notes | One JSON document: the cost budget, actual cost, open commitments, cost to finish, and the invoices (number, date, amount, paid). Totals are worked out, never stored |
+
+"Notes" is **Multiple lines of text**, plain text. Until the list exists, a sample project's
+Financials tab says the budget and invoices aren't set up, and its fields stay locked.
+
+---
+
 ## Not in this spec, on purpose
 
 - **Any real dollar figure.** Estimate prices and costs, budgets, actuals, commitments, invoice
   and payment amounts are drawn locked in the apps and stored nowhere, except a sample
-  client's made-up estimate figures (Part F).
+  client's made-up estimate figures (Part F) and its made-up budget and invoices (Part G).
 - **Private HR details** (pay basis, payroll source, company ID). Drawn locked until HR
   names them and a protected store exists.
 - **Permissions.** These lists inherit the site's permissions, as the other

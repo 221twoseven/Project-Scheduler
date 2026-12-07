@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.82.0 — Dec 7, 2026
+- Office: the Sample client's projects now take a made-up budget, costs and invoices, so a sample job can be shown from lead to closeout with every money step. Reports shows the Sample client's totals. Every other client's dollar figures stay locked.
+
 ## v1.81.0 — Dec 7, 2026
 - Office and the Systems page: if the staff list can't be read, nobody is treated as an admin until it can, and Office says it couldn't check. A roster saved in the browser no longer decides.
 

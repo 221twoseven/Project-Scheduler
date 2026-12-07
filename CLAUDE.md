@@ -132,7 +132,8 @@ The current infrastructure values (for reference — do not change without instr
   which parts exist. **No list or column ever holds a real dollar figure**: those are locked
   fields (`lockedField()` in `common/`). The one exception: made-up figures on a client whose
   status is `sample` (owner, 2026-12-04; item 135): its estimates' figures, in the `figures`
-  column of `SystemsTemp_Estimates` (v1.75.0). In use: `SystemsTemp_Contacts`,
+  column of `SystemsTemp_Estimates` (v1.75.0), and its projects' budget and invoices, in
+  `SystemsTemp_ProjectMoney` (v1.82.0). In use: `SystemsTemp_Contacts`,
   `SystemsTemp_Leads`, `SystemsTemp_Estimates`, `SystemsTemp_CostCodes`, `SystemsTemp_Handoffs`,
   `SystemsTemp_Activity` (Office); `SystemsTemp_Checklists` (People, v1.78.0)
 - Entra (public SPA / PKCE, single-tenant): Client ID `5ba3aabe-81f7-41c9-92a4-83a45d5407ab`,

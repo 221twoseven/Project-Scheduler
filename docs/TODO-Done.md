@@ -7,6 +7,32 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **135. Made-up dollar figures on one sample client** (owner, 2026-12-04: "at least a
+      temporary List so we can demonstrate estimator function… a single sample client
+      through which to create a sample project that we can run from lead to closeout…
+      all estimate and invoicing steps with real fields for number entry").
+      **Shipped v1.82.0 (PR #277, 2026-12-07), in two builds: v1.75.0, v1.82.0.**
+      - One client is marked as the sample. On its leads and projects the dollar fields
+        (estimate price and cost, budget, invoice amounts) take numbers and save, to a
+        temporary list. The figures are made up; no real job's money is entered.
+      - Every other client's dollar fields stay locked ("Money is never kept in a
+        SharePoint list" still holds for real figures: Decisions.md, Office in v2).
+      - *2026-12-04, the estimate's part is built (v1.75.0, with item 134):* a client is the
+        sample when its status is Sample (no new column); its estimates' figures are kept in
+        the `figures` column of `SystemsTemp_Estimates` (⚠ the lists spec, Part F). The
+        register's Value column shows a sample lead's price.
+      - *2026-12-07, the rest is built (v1.82.0, a fifteenth build):* an opened sample
+        project's Financials tab takes a cost budget, actual cost, open commitments, cost to
+        finish and invoices, and works out the forecast, variance, margin and the billing
+        totals. The same figures show on Overview, Project open and Closeout, and Reports
+        shows the sample's totals. Kept in `SystemsTemp_ProjectMoney` (⚠ the lists spec,
+        Part G; owner, 2026-12-07: "Yes, a new list"). Suite `tests/test-v1820.js`.
+      - *Limits left in place, 2026-12-07:* Office does not stop a second client being marked
+        Sample. A sample lead has no budget until it is opened as a project. The final
+        invoice is the latest one dated, not one marked final. A project's whole document is
+        saved on each change (last writer wins).
+      [owner, 2026-12-04]
+
 - [x] **130. Each fact in one place** (owner, 2026-12-03: "zero redundancies"). What the
       2026-12-03 review found still stored or created twice:
       **Shipped v1.81.0 (PR #276, 2026-12-07), in two builds: v1.80.0, v1.81.0.**

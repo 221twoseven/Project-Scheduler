@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-07:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.81.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.82.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,21 +53,19 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **The sample client's invoices and budget** — the dollar fields beyond the estimate
-   (budget, invoice amounts) take made-up numbers on the sample client (item 135). Its
-   estimates already do.
-2. **Print lines and the materials catalog in the estimator** (item 136).
-3. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-4. **The backend's case for management** — written
+1. **Print lines and the materials catalog in the estimator** (item 136).
+2. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+3. **The backend's case for management** — written
    ([`Backend-Case-for-Management.md`](Backend-Case-for-Management.md)); it still needs the
    measured Azure cost and the three names (item 132).
-5. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+4. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
+| You | Create the list `SystemsTemp_ProjectMoney` with one `figures` column: Part G of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (item 135) | The Sample client's budget and invoices saving; until then those fields stay locked and say so |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
@@ -142,26 +140,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         It is run on preview against each product's test (Decisions.md, "What v2.0.0
         means"), with the owner and the Project Director watching. Waits on the steps before
         it in "Now", and the job's name.
-
-- [ ] **135. Made-up dollar figures on one sample client** (owner, 2026-12-04: "at least a
-      temporary List so we can demonstrate estimator function… a single sample client
-      through which to create a sample project that we can run from lead to closeout…
-      all estimate and invoicing steps with real fields for number entry").
-      - One client is marked as the sample. On its leads and projects the dollar fields
-        (estimate price and cost, budget, invoice amounts) take numbers and save, to a
-        temporary list. The figures are made up; no real job's money is entered.
-      - Every other client's dollar fields stay locked ("Money is never kept in a
-        SharePoint list" still holds for real figures: Decisions.md, Office in v2).
-      - *2026-12-04, the estimate's part is built (v1.75.0, with item 134):* a client is the
-        sample when its status is Sample (no new column); its estimates' figures are kept in
-        the `figures` column of `SystemsTemp_Estimates` (⚠ the lists spec, Part F). The
-        register's Value column shows a sample lead's price.
-      - *Still to build:* the budget and the invoice amounts on a sample project (the
-        Financials and Closeout tabs), and Reports' totals for the sample.
-      - *Limit left in place, 2026-12-04:* Office does not stop a second client being marked
-        Sample.
-      - *Waits on:* nothing.
-      [owner, 2026-12-04]
 
 - [ ] **136. Print lines and the materials catalog in the estimator** (owner, 2026-12-04:
       "print and catalog next"). The estimating tool prices 2D print (vinyl, laminate, die
