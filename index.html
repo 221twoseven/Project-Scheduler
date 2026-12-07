@@ -21,7 +21,7 @@ else if(/^#(\/|view=)/.test(location.hash)&&location.hash!=='#/settings')locatio
 <!-- A Timeline tab opened before the move still checks this page for a newer build, so this
      page names the move's release for it: APP_VER='1.56.0' (fixed; only pre-move tabs read it). -->
 <!-- The suite tokens and the shell's header come from the shared stylesheet (item 52 step 4). -->
-<link rel="stylesheet" href="common/common.css?v=1.80.0">
+<link rel="stylesheet" href="common/common.css?v=1.81.0">
 <style>
 /* The look of the owner's Portal Option 1 wireframe (design/wireframes/), in the target
    guide's tokens and normalised values (design/TwoSeven-Application-Style-Guide.md §2–§5, §10). */
@@ -114,7 +114,7 @@ h2{font-size:15px;line-height:1.35;font-weight:600}
 </main>
 <div id="toasts" aria-live="polite"></div>
 <script src="common/msal-browser.min.js"></script>
-<script src="common/common.js?v=1.80.0"></script>
+<script src="common/common.js?v=1.81.0"></script>
 <script>
 /* Item 124 (owner, 2026-12-02: "add sign in"): the Systems page signs in with the products'
    shared sign-in, which returns to this page's own address. The tiles show once you're in.
@@ -135,7 +135,7 @@ function paintRecent(){
    here by admins. The gate is this page's: the list itself is readable by anyone on the site, so
    nothing private goes in it. */
 const COMPANY=[['address','Address'],['website','Website'],['phone','Phone number']];
-const BUILD=("common/common.js?v=1.80.0".match(/v=([\d.]+)/)||[])[1]; /* this build: npm run notes stamps it, as it does the tags above */
+const BUILD=("common/common.js?v=1.81.0".match(/v=([\d.]+)/)||[])[1]; /* this build: npm run notes stamps it, as it does the tags above */
 async function saveKey(k,v){
   if(CFG.ids[k])await store.update('config',CFG.ids[k],{value:v});
   else{const r=await store.create('config',{Title:k,value:v});if(r&&r.id)CFG.ids[k]=r.id;}
@@ -185,12 +185,12 @@ async function systemsBoot(clicked){
     return;
   }
   const w=store.who();document.getElementById('who').textContent=w?w.name:'';
-  /* The admin rule is Office's own (rosterAdmin). The staff list unreachable: the roster
-     Timeline keeps in this browser decides, as it does in Office. */
-  let people;
+  /* The admin rule is Office's own (rosterAdmin). The staff list unreachable: nobody is an admin
+     until it answers (owner, 2026-12-07; item 130), as in Office. */
+  let people=null;
   try{people=(await store.list('staff')).map(it=>({name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin)}));}
-  catch(e){try{people=JSON.parse(localStorage.getItem('shopTimelinePeople_v1'))||[];}catch(_){people=[];}}
-  ADMIN=rosterAdmin(people);
+  catch(e){console.error(e);}
+  ADMIN=!!people&&rosterAdmin(people);
   if(!ADMIN)lockOffice();
   else{document.getElementById('to-settings').hidden=false;try{CFG=await readConfig();CFG_READ=true;}catch(e){console.error(e);}}
   GATE.hidden=true;GRID.hidden=false;document.getElementById('signed').hidden=false;
