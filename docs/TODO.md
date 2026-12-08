@@ -65,6 +65,7 @@ which you apply part by part ("Waiting on someone").
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
+| You | Reply to the spec on tracker #44: "Proceed with fix", or "Clarification:" (item 139) | A changed drafter moving the job to the new drafter's row; dragging jobs between people on the Departments view |
 | You | Create the list `SystemsTemp_ProjectMoney` with one `figures` column: Part G of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (item 135) | The Sample client's budget and invoices saving; until then those fields stay locked and say so |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
@@ -233,6 +234,20 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         forwards old Clients links to Office, and its deploy-list lines.
 
 ## Waiting on someone
+
+- [ ] **139. Reassign people on the Departments view, and a role change that really moves
+      the job** (a department manager's report, 2026-12-08: "I changed the drafter on a
+      job … but in the departments view it is under the wrong person"). Two problems:
+      - *The bug:* changing a role (`roleHandover`) hands over only bars whose crew is
+        exactly the old role list, and the "Hand over from today" note never checks
+        subtasks. A subtask crewed by the old drafter keeps the job on that person's row.
+        Fix: a bar whose crew includes an old holder hands over, subtasks too; the note
+        lists stale subtasks.
+      - *The feature:* item 119 left the Departments view's project bars undraggable. The
+        report asks to drag a job between people (swapping the role and that department's
+        phases and subtasks on the project, from today, one Undo) and to stretch or shorten
+        it (the ends move the first and last phase; the middle shifts them all).
+      - *Waits on:* the owner's reply to the spec (2026-12-08). [tracker #44]
 
 - [ ] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
       `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every
