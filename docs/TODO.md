@@ -14,9 +14,9 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-07:
+As of 2026-12-08:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.82.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.83.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,24 +53,23 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **Print lines and the materials catalog in the estimator** (item 136).
-2. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
-3. **The backend's case for management** — written
+1. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+2. **The backend's case for management** — written
    ([`Backend-Case-for-Management.md`](Backend-Case-for-Management.md)); it still needs the
    measured Azure cost and the three names (item 132).
-4. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
+3. **Then the release:** rename the repository to `Systems` (item 88), release v2.0.0 to
     `main`, and tidy up a working day later (item 91).
 
 ## Waiting on someone
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
-| You | Create the list `SystemsTemp_ProjectMoney` with one `figures` column: Part G of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (item 135) | The Sample client's budget and invoices saving; until then those fields stay locked and say so |
+| You | Reply to the spec on tracker #44: "Proceed with fix", or "Clarification:" (item 139) | A changed drafter moving the job to the new drafter's row; dragging jobs between people on the Departments view |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
-| You | The estimating tool's source code, on C: (item 136): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests; the catalog |
+| You | The estimating tool's source code, on C: (item 140): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests (item 140) |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
@@ -107,6 +106,8 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 - **The Azure test, steps 4–6** (item 51): deploy to staging, Timeline reading from it in
   preview, and the cost report. Steps 1–3 (the code) are merged. Picked up once the Azure
   setup in "Waiting on someone" is done; it feeds the backend's case (item 132).
+- **Check the estimator's print pricing and cost categories against how the shop prices**
+  (item 140). Waits on management's sign-off of the backend (item 132).
 - **Polish** — contrast, type sizes, wording passes. Waits until v2's tests pass.
 
 ## On hold — you paused these
@@ -140,23 +141,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         It is run on preview against each product's test (Decisions.md, "What v2.0.0
         means"), with the owner and the Project Director watching. Waits on the steps before
         it in "Now", and the job's name.
-
-- [ ] **136. Print lines and the materials catalog in the estimator** (owner, 2026-12-04:
-      "print and catalog next"). The estimating tool prices 2D print (vinyl, laminate, die
-      cut) and 3D print lines from a print catalog, and picks materials from a catalog of
-      sheets with vendor prices.
-      - The print formulas are already in Office's pricing and tested (v1.75.0); this item
-        adds their entry fields and a catalog to pick from. Until then a material's cost is
-        typed on its line.
-      - The catalog's real vendor prices are dollar figures: on the sample client the
-        catalog is made up; the real one waits for the Systems database.
-      - *The export page* is built: the workbook's six reports, item 137 (v1.79.0).
-      - Also from the tool, not yet in Office: the views by trade and profit/loss; comparing
-        two revisions; Undo and Redo of each typed figure; templates.
-      - ⚠ Needs a spec for where the sample catalog is kept, delivered with the build.
-      - *Waits on:* the tool's source code for its 50 tests and its catalog rules ("Waiting
-        on someone"); it can start without them.
-      [owner, 2026-12-04]
 
 - [ ] **132. The backend's case for management** (owner, 2026-12-03: v2 presents as "just
       waiting for management sign off on backend efforts"). One short document for
@@ -233,6 +217,20 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         forwards old Clients links to Office, and its deploy-list lines.
 
 ## Waiting on someone
+
+- [ ] **139. Reassign people on the Departments view, and a role change that really moves
+      the job** (a department manager's report, 2026-12-08: "I changed the drafter on a
+      job … but in the departments view it is under the wrong person"). Two problems:
+      - *The bug:* changing a role (`roleHandover`) hands over only bars whose crew is
+        exactly the old role list, and the "Hand over from today" note never checks
+        subtasks. A subtask crewed by the old drafter keeps the job on that person's row.
+        Fix: a bar whose crew includes an old holder hands over, subtasks too; the note
+        lists stale subtasks.
+      - *The feature:* item 119 left the Departments view's project bars undraggable. The
+        report asks to drag a job between people (swapping the role and that department's
+        phases and subtasks on the project, from today, one Undo) and to stretch or shorten
+        it (the ends move the first and last phase; the middle shifts them all).
+      - *Waits on:* the owner's reply to the spec (2026-12-08). [tracker #44]
 
 - [ ] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
       `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every
@@ -501,6 +499,20 @@ What we still need from people: schemas, rules and examples, not screenshots. St
 Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines point to their items.
 
 ## Later
+
+- [ ] **140. Check the estimator's print pricing and cost categories against how the shop
+      prices** (owner, 2026-12-08: "print lines and cost categories are not accurate for how
+      we price things. this will need to be audited after the demo is approved to move
+      forward with azure"). The estimator copies the estimating tool's arithmetic and its
+      categories (labor trades, materials, services, install, print); on the Sample client
+      they show the function with made-up numbers. Before a real job is priced in Office:
+      - Go through print lines (2D, 3D) and each cost category with the people who price
+        jobs, and change the lines, categories and formulas to match.
+      - Check Office's pricing against the estimating tool's own 50 tests, from its source
+        code ("Waiting on someone").
+      - Replace the made-up catalog and rates with the real ones, in the Systems database.
+      - *Waits on:* management's sign-off of the backend (item 132); the tool's source code.
+      [owner, 2026-12-08]
 
 - [ ] **123. Outlook calendar events in Timeline, People and Office** (owner, 2026-12-02).
       People add events in Outlook, on calendars sorted by type: 27 Meetings, 27 Deliveries,

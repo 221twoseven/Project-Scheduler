@@ -129,7 +129,7 @@ async function run(){
   sec('U1 the sample client\'s Estimate tab');
   ok('U1 the tab says the figures are made up',/Sample client: made-up figures only\. New estimates start from sample rates\. Change any of them on this estimate\./.test(a.txt(a.q('#tabpanel'))));
   ok('U1 three tiles, at zero',a.qa('#tabpanel .metric .k').map(a.txt).join('|')==='Total cost|Invoiced|Total to client'&&a.tiles()==='$0.00 | $0.00 | $0.00');
-  ok('U1 the settings: global markup, discount, rounding and six markups',[...a.panel('Estimate Settings').querySelectorAll('label')].map(a.txt).join('|')
+  ok('U1 the settings: global markup, discount, rounding and six markups (the print rates follow, v1.83.0)',[...a.panel('Estimate Settings').querySelectorAll('label')].map(a.txt).slice(0,9).join('|')
     ==='Global markup %|Global discount %|Round up to $|Labor markup %|Materials markup %|Outsourced services markup %|Install markup %|Install services markup %|Print markup %');
   ok('U1 one location to start, and no items',a.fs(/^groups\.[^.]+\.name$/).length===1&&/Nothing yet\./.test(a.txt(a.panel('Items'))));
   ok('U1 the record\'s price and cost are figures, not locked',a.props()['Client price']==='$0.00'&&a.props()['Estimated cost']==='$0.00');

@@ -7,6 +7,32 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **136. Print lines and the materials catalog in the estimator** (owner, 2026-12-04:
+      "print and catalog next"). The estimating tool prices 2D print (vinyl, laminate, die
+      cut) and 3D print lines from a print catalog, and picks materials from a catalog of
+      sheets with vendor prices.
+      **Shipped v1.83.0 (PR #279, 2026-12-08).**
+      - The print formulas are already in Office's pricing and tested (v1.75.0); this item
+        adds their entry fields and a catalog to pick from. Until then a material's cost is
+        typed on its line.
+      - The catalog's real vendor prices are dollar figures: on the sample client the
+        catalog is made up; the real one waits for the Systems database.
+      - *The export page* is built: the workbook's six reports, item 137 (v1.79.0).
+      - Also from the tool, not yet in Office: the views by trade and profit/loss; comparing
+        two revisions; Undo and Redo of each typed figure; templates.
+      - *2026-12-08, built (v1.83.0, a sixteenth build):* an item's Lines take 2D Print and
+        3D Print lines (material, overlaminate, die cut, rush), the eleven print rates are
+        on Estimate Settings, and "Add from catalog" adds a material with the catalog's name
+        and price. The catalog is made up and built into Office's page (owner, 2026-12-08:
+        "Built into Office"), so no list or spec. Suite `tests/test-v1830.js`.
+      - *Limits left in place, 2026-12-08:* the owner: "print lines and cost categories are
+        not accurate for how we price things"; they are checked in item 140. Nobody can add
+        a catalog entry from the page. Print lines count in an estimate's totals and its
+        Invoice report, and are not on the Bill of Materials or Material Cost Per Item. The
+        tool's views by trade and profit/loss, comparing two revisions, Undo and Redo of
+        each typed figure, and templates are not in Office.
+      [owner, 2026-12-04]
+
 - [x] **135. Made-up dollar figures on one sample client** (owner, 2026-12-04: "at least a
       temporary List so we can demonstrate estimator function… a single sample client
       through which to create a sample project that we can run from lead to closeout…

@@ -995,6 +995,10 @@ its app and kind at 11px muted, an arrow on the right. The footer sits on a 1px 
 muted. Company Settings is a 560px form: 36px fields under 12px semibold labels, each part
 under a 15px `h2` with a rule below it, its button on the right.
 
+Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
+the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
+width, 260px at most). No new token.
+
 Also in `office/`, v1.82.0 (item 135): a sample project's Financials tab reuses the estimator's
 compact fields (`.est`, 30px, numbers right-aligned at 88px) inside the property lists, and its
 Invoices table is the register's. No new token or component.
