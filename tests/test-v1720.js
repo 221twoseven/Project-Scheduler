@@ -67,7 +67,7 @@ async function run(){
   const P=await office({hash:'#/project/lead-L3/Project%20open'}),{q,qa,txt,click,go}=P;
   let c=P.checks();
   ok('five lines, the wireframe\'s', c.length===5&&/Approved estimate and scope confirmed/.test(c[0])&&/TimeClock\+ handoff prepared/.test(c[4]), c.join(' | '));
-  ok('a line says what it still needs', /Needs: a scope$/.test(c[0])&&/Needs: a client contact$/.test(c[1])&&/Needs: a target date, the date's certainty/.test(c[2]), c.slice(0,3).join(' | '));
+  ok('a line says what it still needs', /Needs: a scope$/.test(c[0])&&/Needs: a client contact$/.test(c[1])&&/Needs: a target end date, the date's certainty/.test(c[2]), c.slice(0,3).join(' | '));
   ok('"Open project" waits for all five', q('#op-go').disabled&&/0\/5/.test(txt(q('#tabpanel'))));
   await go('#/project/lead-L5/Project%20open');
   ok('a lead with no approved estimate: awaiting approval, nothing to tick', !q('#op-go')&&/Awaiting approval/.test(txt(q('#tabpanel')))&&q('#op-acct').disabled&&!q('#op-cert'));

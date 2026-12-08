@@ -41,6 +41,17 @@ owner. The run with the owner and the Project Director watching is still to do.
 For the rest of the run, the first fix was applied to the open page by hand; the saved rows
 are the ones the fixed app writes.
 
+## Asked for by the owner after the run, done here
+
+- **"+ New lead" on the Projects page**, at the top right, as on Overview.
+- **Project managers first** in the lead form's Project manager list, under "Project
+  managers", then "Everyone else". A project manager is someone whose job title in People
+  says "Project Manager", or who is in the Project Management department.
+- **"Target date" reads "Target end date"**: it becomes the project's due date and its last
+  scheduled day. The register and the opening checklist say "target end date" too.
+- **"Follow-up" reads "Who follows up"** on the form, and "Follows up" on the register and
+  the project's record: it is the person on staff who does the following up.
+
 ## Noticed, not changed
 
 - **Timeline opens a newly opened job with its panel closed.** The page says "Pick an install
