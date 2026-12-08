@@ -1,0 +1,72 @@
+# Office: a hands-on tour, from a lead to a closed job — v1.84.0
+
+**Date:** 2026-12-08 · **Version:** v1.84.0 · **Build:** 17 (added by the owner, 2026-12-08) · **Item:** 141 (finished) · **PR:** #281
+
+## Why
+
+After the pilot job ran end to end, the owner asked for "a tour from Lead through project
+completion with coach marks, using the Demo Client", so that someone new, or management,
+can take a job through Office themselves and see every stage.
+
+## What changed
+
+**Overview has "Take the tour"**, shown when a Sample client exists. It starts eleven
+steps. The person does each one in the real pages; a card at the bottom right says what
+the step is, what to do, and whether it is **To do** or **Done**. **Next** waits until
+the step is done.
+
+| | Step | Done when |
+|---|---|---|
+| 1 | A job starts as a lead | A new lead exists for the Sample client |
+| 2 | One record, lead to closeout | Read |
+| 3 | Price the job | The estimate has a price |
+| 4 | Send it, then record the approval | The estimate is approved |
+| 5 | The workbook's six reports | Read |
+| 6 | Open the project | The project is open, with its cost code |
+| 7 | Schedule it in Timeline | Timeline has marked the job complete |
+| 8 | Budget and costs | A cost budget is typed |
+| 9 | Invoices | An invoice has an amount |
+| 10 | Close it out | The job is closed |
+| 11 | Every step is recorded | Read |
+
+- **It never blocks the page.** The card sits clear of the work and the step's part of the
+  page is ringed, not covered. While a tour is on, the page has room to scroll anything
+  out from under the card.
+- **It carries on.** Where the tour stands is kept in the browser, so a reload, or the trip
+  to Timeline in step 7, picks it up at the same step.
+- **It writes nothing itself.** Everything saved is what the person did.
+- **End tour** stops it at any step.
+
+## Decided with the owner (2026-12-08)
+
+"Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in
+Office" for the Timeline step. The eleven steps, their titles and descriptions: "Use it".
+
+Written after that, for review: the instruction line on each hands-on step (for example
+"Click + New lead, pick the client DEMO, name the job and save."), the To do and Done
+marks, and the closing message "Tour finished".
+
+## Evidence
+
+Made-up figures on a made-up client, stubbed sign-in.
+
+| Step 1 | Step 8 |
+|---|---|
+| ![](screenshots/after-tour-step-1.png) | ![](screenshots/after-tour-step-8.png) |
+
+## How it was checked
+
+`tests/test-v1840.js`: the offer on Overview, and none without a Sample client; the first
+card, its ring and what is kept; step 1 done by making a lead; Next, Back and the pages they
+open; a tour carried on after a reload at steps 4, 6, 7, 8, 9 and 10, each reading the data;
+End tour; the last step; a kept tour whose job has gone.
+
+## Known limits
+
+- **The card does not follow the person into Timeline.** Step 7 says what to do there and
+  waits in Office.
+- **Each run leaves one more made-up job** under the Sample client.
+- Where a tour stands is kept in the browser, so it does not follow the person to another
+  computer.
+- A step's mark follows the data within about a second, not instantly.
+- Not run against the live preview yet: checked in the test harness and on a stubbed page.

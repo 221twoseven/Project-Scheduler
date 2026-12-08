@@ -995,6 +995,12 @@ its app and kind at 11px muted, an arrow on the right. The footer sits on a 1px 
 muted. Company Settings is a 560px form: 36px fields under 12px semibold labels, each part
 under a 15px `h2` with a rule below it, its button on the right.
 
+Also in `office/`, v1.84.0 (item 141), the tour: its card (`#tour`) is fixed 20px from the bottom
+right, 360px wide, on `--ts-panel` with a `--ts-control-line` border, 10px radius and the dialog's
+shadow; the step label is 11px uppercase muted, the title 15px bold, the instruction 13px
+semibold. The step's target takes `.tour-at`: a 3px `--ts-action` outline, 3px off. Its state is
+the `.chip` (To do = warn, Done = good). No new token.
+
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
 width, 260px at most). No new token.

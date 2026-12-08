@@ -45,6 +45,7 @@ preview (owner, 2026-12-03). The record column is filled as each one merges.
 | 11 | Each fact in one place; the Systems page's wording; Company Settings | 130, 131, 138 | [v1.80.0](2026-12-07-systems-page-and-company-settings.md) |
 | 12 | The backend's case for management; who is an admin comes from the staff list alone | 132, 130 | [v1.81.0](2026-12-07-backend-case-and-admin-source.md) |
 | 13 | The estimator, on the sample client (a thirteenth build: owner, 2026-12-04) | 134, 135 | [v1.75.0](2026-12-04-office-estimator.md) |
+| 17 | A hands-on tour in Office, from a lead to a closed job (owner, 2026-12-08) | 141 | [v1.84.0](2026-12-08-office-tour.md) |
 | — | The pilot job's first run, and the two faults it found | 18 | [v1.83.1](2026-12-08-pilot-first-run.md) |
 | 16 | Print lines and a catalog to pick from, in the estimator (a sixteenth build: owner, 2026-12-08) | 136 | [v1.83.0](2026-12-08-office-print-lines-and-catalog.md) |
 | 15 | The sample client's budget and invoices (a fifteenth build: owner, 2026-12-07) | 135 | [v1.82.0](2026-12-07-office-sample-budget-and-invoices.md) |

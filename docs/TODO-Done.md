@@ -7,6 +7,19 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **141. A hands-on tour in Office, from a lead to a closed job** (owner, 2026-12-08: "a
+      tour from Lead through project completion with coach marks, using the Demo Client";
+      "Hands-on: do each step"; "Stay in Office"). "Take the tour" on Overview starts
+      eleven steps on the Sample client: the person makes the lead, prices and approves the
+      estimate, opens the project, schedules it in Timeline, enters the budget and
+      invoices and closes it out. A card says what to do and marks each step done from the
+      data.
+      **Shipped v1.84.0 (PR #281, 2026-12-08).**
+      - *Limits left in place, 2026-12-08:* the card does not follow the person into
+        Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
+        client. Where a tour stands is kept in the browser, not with the person.
+      [owner, 2026-12-08]
+
 - [x] **136. Print lines and the materials catalog in the estimator** (owner, 2026-12-04:
       "print and catalog next"). The estimating tool prices 2D print (vinyl, laminate, die
       cut) and 3D print lines from a print catalog, and picks materials from a catalog of

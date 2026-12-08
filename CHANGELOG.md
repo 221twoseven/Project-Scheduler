@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.84.0 — Dec 8, 2026
+- Office: "Take the tour" on the Overview page walks you through one job on the Demo client, from a new lead to a closed project. You do each step yourself; a card at the bottom right says what to do next and marks each step Done. It picks up where you left off after a reload or a trip to Timeline.
+
 ## v1.83.1 — Dec 8, 2026
 - Office: opening a project no longer fails with "A column is missing from the list". The cost codes list named one column with a capital letter the app didn't expect; the column is corrected, and Office no longer depends on a column's capitals there.
 - Office: a job marked complete before its last scheduled day now reads "Work ends Jan 4" on Closeout, where it read "-27 days ago".
