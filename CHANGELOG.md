@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.83.0 — Dec 8, 2026
+- Office: on the Sample client, an estimate item now takes 2D and 3D print lines, and a material can be added from a short made-up catalog. The print rates are on Estimate Settings. These show how it works; the shop's real print pricing and cost categories are checked later.
+
 ## v1.82.0 — Dec 7, 2026
 - Office: the Sample client's projects now take a made-up budget, costs and invoices, so a sample job can be shown from lead to closeout with every money step. Reports shows the Sample client's totals. Every other client's dollar figures stay locked.
 

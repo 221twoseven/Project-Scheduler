@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.82.0">
+<link rel="stylesheet" href="../common/common.css?v=1.83.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -192,6 +192,8 @@ a.link{display:inline-block;text-decoration:none}
 .est .sub>td{background:var(--ts-soft);padding:4px 16px 16px}
 .est h4{font-size:12px;font-weight:600;margin:14px 0 8px}
 .est .foot{margin-top:10px}
+.est .reg select{min-width:112px}
+.est .foot select.cat{width:auto;max-width:260px;vertical-align:middle}
 .est .metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 0}
 .est>.two+.mut,.est>.metrics+.panel,.est>.panel+.panel{margin-top:16px}
 .estset{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px 12px}
@@ -273,9 +275,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.82.0"></script>
+<script src="../common/common.js?v=1.83.0"></script>
 <script>
-const APP_VER='1.82.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.83.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -1098,7 +1100,7 @@ const estUp=(x,step)=>step<=0?x:Math.ceil(x/step-1e-9)*step;
 const estInv=(x,g,step)=>estUp(x*(1+g.markup)*(g.discount?1-g.discount:1),step);
 const estLine=(units,flat,qty,rate,markup,step,g)=>{const total=flat?estN(units):estN(units)*qty,known=rate!=null,cost=known?total*rate:0;
   return {units:total,known,cost,invoiced:known?estInv(cost*(1+markup),g,step):0};};
-/* print lines: priced here as the tool prices them; their entry fields come with the catalog (item 136) */
+/* print lines: priced here as the tool prices them; entered from the catalog below (item 136, v1.83.0) */
 const estPrint2D=(l,qty,r,markup,step,g)=>{if(!l.material)return {units:0,known:false,cost:0,invoiced:0};
   const sq=l.flat?l.sqft:l.sqft*qty,mat=l.material.costPerSqft*(1+l.material.wastePct),o=l.overlam;
   const per=mat+(o?o.costPerSqft*(1+o.wastePct):0)+l.material.machineTimeMinPerSqft/60*r.printMachineRate+(o?o.laminatorTimeMinPerSqft/60*r.laminatorRate:0)
@@ -1110,7 +1112,7 @@ const estPrint3D=(l,qty,r,markup,step,g)=>{if(l.costPerCubicIn==null)return {uni
   return {units:n,known:true,cost,invoiced:n>0?estInv(Math.max(price+rush,r.fdmOrderMinimum),g,step):0};};
 const isDesignFee=t=>t==='PROJECT_DESIGN_FEE'||t==='GROUP_DESIGN_FEE',isFee=t=>isDesignFee(t)||t==='PROJECT_PCT_FEE'||t==='GROUP_PCT_FEE';
 function priceEstimate(fig){
-  const s=fig.set,m=s.markups,step=estN(s.roundTo),g={markup:estN(s.globalMarkup),discount:estN(s.discount)},pr=s.printRates||{},G=fig.groups;
+  const s=fig.set,m=s.markups,step=estN(s.roundTo),g={markup:estN(s.globalMarkup),discount:estN(s.discount)},pr={...EST_PRINT,...s.printRates},G=fig.groups;
   const out={items:{},cost:0,invoiced:0,tax:0,byGroup:{}},designBy={};let design=0;
   for(const gr of G)out.byGroup[gr.id]={invoiced:0,taxable:0,tax:0};
   const hasDesign=fig.items.some(i=>isDesignFee(i.type));
@@ -1153,7 +1155,19 @@ const EST_DEPTS=['Design','Machine','Shop','Metal','Electrical','Plastic','Soft 
 /* What a new estimate and a new item start from. Made-up sample rates (item 135), never the company's. */
 const EST_LABOR=[['Technical Design','Design',90],['CNC / Beam Saw / Laser','Machine',120],['General Fabrication','Shop',80],['Metal Fabrication','Metal',85],['Electrical Fabrication','Electrical',95],
   ['Plastic Fabrication','Plastic',85],['Vinyl / Graphic / Fabric Installing','Soft Goods',65],['Spray Finishing','Finishing',70],['Wrapping / Packing','Shop',80]];
-const estNew=()=>({v:1,set:{globalMarkup:0,discount:0,roundTo:10,markups:{labor:.2,material:.25,outsourcedService:.15,install:.2,installService:.15,print:.3}},
+/* Item 136 (v1.83.0): print rates and a catalog to pick from. All of it made up, for the sample client:
+   the real catalog holds vendor prices and waits for the Systems database. A pick is copied onto the
+   line, so a later change here never moves an estimate already written. */
+const EST_PRINT={printMachineRate:60,laminatorRate:45,laborRate:65,dieCutterRate:55,dieCutTimeMinPerSqft:.5,dieCutExtraWastePct:.05,dieCutSetupFee:50,rushFeePct:.25,orderMinimum2D:75,fdmScrapBufferPct:.1,fdmOrderMinimum:50};
+const EST_PRINT_F=[['printMachineRate','num','Print machine $/hr'],['laminatorRate','num','Laminator $/hr'],['laborRate','num','Print labor $/hr'],['dieCutterRate','num','Die cutter $/hr'],
+  ['dieCutTimeMinPerSqft','num','Die cut min / sq ft'],['dieCutExtraWastePct','pct','Die cut extra waste %'],['dieCutSetupFee','num','Die cut setup $'],['rushFeePct','pct','Rush fee %'],
+  ['orderMinimum2D','num','2D order minimum $'],['fdmScrapBufferPct','pct','3D scrap %'],['fdmOrderMinimum','num','3D order minimum $']];
+const EST_CAT={
+  sheet:[['Birch plywood, 3/4 in, 4×8 sheet',78],['MDF, 3/4 in, 4×8 sheet',46],['Clear acrylic, 1/4 in, 4×8 sheet',185],['Aluminum composite, 3 mm, 4×8 sheet',92],['PVC foam board, 6 mm, 4×8 sheet',58],['White laminate, 4×8 sheet',64]].map(([name,cost])=>({name,cost})),
+  media:[['Cast vinyl',1.1,.1,.5,1],['Calendered vinyl',.7,.1,.5,1],['Wall fabric',1.6,.12,.6,1.5],['Clear window film',1.3,.1,.5,1.2]].map(([name,costPerSqft,wastePct,machineTimeMinPerSqft,laborTimeMinPerSqft])=>({name,costPerSqft,wastePct,machineTimeMinPerSqft,laborTimeMinPerSqft})),
+  lam:[['Gloss overlaminate',.45],['Matte overlaminate',.5],['Floor-grade overlaminate',.9]].map(([name,costPerSqft])=>({name,costPerSqft,wastePct:.1,laminatorTimeMinPerSqft:.3,laborTimeMinPerSqft:.5})),
+  fdm:[['PLA',1.2],['PETG',1.5],['ABS',1.7]].map(([name,costPerCubicIn])=>({name,costPerCubicIn}))};
+const estNew=()=>({v:1,set:{globalMarkup:0,discount:0,roundTo:10,markups:{labor:.2,material:.25,outsourcedService:.15,install:.2,installService:.15,print:.3},printRates:{...EST_PRINT}},
   groups:[{id:genId(),name:'Location 1',taxRate:.08,taxExempt:false}],items:[]});
 const estNewItem=fig=>({id:genId(),name:'',type:'CUSTOM',taxable:true,pct:null,qty:{[fig.groups[0].id]:1},
   labor:EST_LABOR.map(([name,dept,rate])=>({id:genId(),name,dept,hours:0,flat:false,rate,markup:null})),materials:[],installs:[]});
@@ -1193,6 +1207,8 @@ function estBuilder(e){
   const box=(path,v,label,re)=>'<input type="checkbox" data-f="'+esc(path)+'" data-t="bool"'+(re?' data-re="1"':'')+' aria-label="'+esc(label)+'"'+(v?' checked':'')+dis+'>';
   const sel=(path,t,v,opts,label,re)=>'<select data-f="'+esc(path)+'" data-t="'+t+'"'+(re?' data-re="1"':'')+' aria-label="'+esc(label)+'"'+dis+'>'
     +opts.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
+  const pick=(path,cat,v,none,label)=>'<select data-f="'+esc(path)+'" data-t="pick" data-cat="'+cat+'" aria-label="'+esc(label)+'"'+dis+'><option value="">'+none+'</option>'
+    +[...EST_CAT[cat].map(c=>c.name),...(v&&!EST_CAT[cat].some(c=>c.name===v)?[v]:[])].map(n=>'<option'+(n===v?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'; /* a pick no longer in the catalog still shows */
   const th=hs=>'<thead><tr>'+hs.map(h=>'<th scope="col"'+(h[0]==='>'?' class="r">'+h.slice(1):'>'+h)+'</th>').join('')+'</tr></thead>';
   const btn=(attr,v,t,label)=>ro?'':'<button class="btn" '+attr+'="'+esc(v)+'"'+(label?' aria-label="'+esc(label)+'"':'')+'>'+t+'</button>';
   const foot=b=>b?'<div class="foot">'+b+'</div>':'';
@@ -1204,9 +1220,17 @@ function estBuilder(e){
         +inp(p+(labor?'rate':'cost'),'opt',labor?l.rate:l.cost,(labor?'Rate of ':'Cost of ')+n)+'</td><td>'
         +inp(p+'markup','optpct',l.markup,'Markup % of '+n,labor?'labor':kind==='materials'?(l.service?'outsourcedService':'material'):l.service?'installService':'install')+'</td>'
         +['units','cost','inv'].map(c=>'<td class="r">'+out('l.'+l.id+'.'+c)+'</td>').join('')+'<td class="r">'+btn('data-estrm',at+'.'+l.id,'Remove','Remove '+n)+'</td></tr>';}).join('')+'</tbody></table></div>'
-      :'<p class="mut">Nothing yet.</p>')+foot(btn('data-estadd',at,addText));};
+      :'<p class="mut">Nothing yet.</p>')+foot(btn('data-estadd',at,addText)+(kind==='materials'&&!ro?' <select class="cat" data-estcat="'+esc(at)+'" aria-label="Add a material from the catalog"><option value="">Add from catalog</option>'
+        +EST_CAT.sheet.map(c=>'<option>'+esc(c.name)+'</option>').join('')+'</select>':''));};
+  const prints=(it,d3)=>{const kind=d3?'print3D':'print2D',at='items.'+it.id+'.'+kind,rows=it[kind]||[],flat=(p,l,n)=>sel(p+'flat','flat',l.flat?'1':'',[['','Per item'],['1','Flat rate']],'Method of '+n);
+    return '<h4>'+(d3?'3D':'2D')+' Print</h4>'+(rows.length?'<div class="tablewrap"><table class="reg">'+th(d3?['Line','Material','Cubic in','Qty','Method','Rush','>Units','>Total cost','>Invoiced','']:['Line','Material','Overlaminate','Sq ft','Method','Die cut','Rush','>Units','>Total cost','>Invoiced',''])+'<tbody>'
+      +rows.map(l=>{const p=at+'.'+l.id+'.',n=l.name||'this line';return '<tr><td>'+inp(p+'name','text',l.name,'Line')+'</td><td>'
+        +(d3?pick(p+'filament','fdm',l.filament,'Pick a material','Material of '+n)+'</td><td>'+inp(p+'cubicIn','num',l.cubicIn,'Cubic inches of '+n)+'</td><td>'+inp(p+'qty','num',l.qty,'Quantity of '+n)+'</td><td>'+flat(p,l,n)
+          :pick(p+'material','media',(l.material||{}).name,'Pick a material','Material of '+n)+'</td><td>'+pick(p+'overlam','lam',(l.overlam||{}).name,'None','Overlaminate of '+n)+'</td><td>'+inp(p+'sqft','num',l.sqft,'Square feet of '+n)+'</td><td>'+flat(p,l,n)+'</td><td>'+box(p+'dieCut',l.dieCut,n+' is die cut'))
+        +'</td><td>'+box(p+'rush',l.rush,n+' is a rush')+'</td>'+['units','cost','inv'].map(c=>'<td class="r">'+out('l.'+l.id+'.'+c)+'</td>').join('')+'<td class="r">'+btn('data-estrm',at+'.'+l.id,'Remove','Remove '+n)+'</td></tr>';}).join('')+'</tbody></table></div>'
+      :'<p class="mut">Nothing yet.</p>')+foot(btn('data-estadd',at,'Add '+(d3?'3D':'2D')+' print'));};
   const set='<div class="estset">'+[['set.globalMarkup','pct',s.globalMarkup,'Global markup %'],['set.discount','pct',s.discount,'Global discount %'],['set.roundTo','num',s.roundTo,'Round up to $'],
-      ...EST_MARKUPS.map(([k,n])=>['set.markups.'+k,'pct',m[k],n+' markup %'])].map(([p,t,v,n])=>'<label>'+n+inp(p,t,v,n)+'</label>').join('')+'</div>';
+      ...EST_MARKUPS.map(([k,n])=>['set.markups.'+k,'pct',m[k],n+' markup %']),...EST_PRINT_F.map(([k,t,n])=>['set.printRates.'+k,t,{...EST_PRINT,...s.printRates}[k],n])].map(([p,t,v,n])=>'<label>'+n+inp(p,t,v,n)+'</label>').join('')+'</div>';
   const locs='<div class="tablewrap"><table class="reg">'+th(['Location','Tax rate %','Tax exempt','>Invoiced','>Tax','>Total',''])+'<tbody>'+G.map(g=>{const p='groups.'+g.id,n=g.name||'this location';
       return '<tr><td>'+inp(p+'.name','text',g.name,'Location name')+'</td><td>'+inp(p+'.taxRate','pct',g.taxRate,'Tax rate % of '+n)+'</td><td>'+box(p+'.taxExempt',g.taxExempt,n+' is tax exempt')+'</td>'
         +['inv','tax','total'].map(c=>'<td class="r">'+out('g.'+g.id+'.'+c)+'</td>').join('')+'<td class="r">'+(G.length>1?btn('data-estrm',p,'Remove','Remove '+n):'')+'</td></tr>';}).join('')
@@ -1219,7 +1243,7 @@ function estBuilder(e){
           +['cpu','ppu','inv'].map(c=>'<td class="r">'+out('i.'+it.id+'.'+c)+'</td>').join('')+'<td class="r">'
           +(fee?'':'<button class="btn" data-estopen="'+esc(it.id)+'" aria-expanded="'+open+'" aria-label="Lines of '+esc(n)+'">Lines</button> ')+btn('data-estrm',p,'Remove','Remove '+n)+'</td></tr>'
           +(open?'<tr class="sub"><td colspan="'+(7+G.length)+'">'+lines(it,'labor','Labor','Add labor')+lines(it,'materials','Materials &amp; Services','Add material / service')
-            +lines(it,'installs','Install &amp; Shipping','Add install / shipping')+'</td></tr>':'');}).join('')+'</tbody></table></div>'
+            +lines(it,'installs','Install &amp; Shipping','Add install / shipping')+prints(it)+prints(it,1)+'</td></tr>':'');}).join('')+'</tbody></table></div>'
       :'<p class="mut">Nothing yet.</p>')+foot(btn('data-estadd','items','Add item'));
   return {set:panelHtml('Estimate Settings',set),
     body:'<p class="mut">Sample client: made-up figures only. '+(ro?'This revision is kept as it was. Create a revision to change its figures.':'New estimates start from sample rates. Change any of them on this estimate.')+'</p>'
@@ -1374,11 +1398,17 @@ function bindEst(r){
   const box=document.querySelector('#tabpanel .est'),id=box&&r.el&&(estsOf(r.el)[0]||{}).id;
   if(!id)return;
   const cur=()=>estCopy(estFig(ESTS.find(x=>x.id===id)));
-  box.addEventListener('change',ev=>{const el=ev.target,path=el.dataset.f,t=el.dataset.t;if(!path)return;
+  box.addEventListener('change',ev=>{const el=ev.target,path=el.dataset.f,t=el.dataset.t;
+    if(el.dataset.estcat){const c=EST_CAT.sheet.find(x=>x.name===el.value),fig=cur(),ks=el.dataset.estcat.split('.'),key=ks.pop(),o=estAt(fig,ks);if(!c||!o)return;
+      const row={id:genId(),name:c.name,units:1,flat:false,cost:c.cost,markup:null,service:false};(o[key]=o[key]||[]).push(row);estPut(id,fig,el.dataset.estcat+'.'+row.id+'.units');return;}
+    if(!path)return;
     const n=Number(el.value.replace(/[$,%\s]/g,'')),none=!el.value.trim()||Number.isNaN(n);
     const v=t==='bool'?el.checked:t==='flat'?el.value==='1':t==='text'||t==='sel'?el.value.trim():none?(t.startsWith('opt')?null:0):t.endsWith('pct')?n/100:n;
     const fig=cur(),ks=path.split('.'),last=ks.pop(),o=estAt(fig,ks);if(!o)return;
-    o[last]=v;
+    if(t==='pick'){const c=EST_CAT[el.dataset.cat].find(x=>x.name===el.value)||null; /* the catalog's entry, copied onto the line */
+      if(el.value&&!c)return; /* a pick from an older catalog, left as it is */
+      if(last==='filament'){o.filament=c?c.name:'';o.costPerCubicIn=c?c.costPerCubicIn:null;}else o[last]=c&&{...c};}
+    else o[last]=v;
     if(el.type==='text'&&t!=='text')el.value=t.endsWith('pct')?estPct(v):v==null?'':String(v); /* what was kept, as it was understood */
     estPut(id,fig,el.dataset.re?path:null);});
   box.addEventListener('click',ev=>{const b=ev.target.closest('button'),d=b&&b.dataset;if(!d)return;
@@ -1389,7 +1419,8 @@ function bindEst(r){
     const fig=cur(),ks=(d.estadd||d.estrm).split('.'),rid=d.estrm?ks.pop():'',key=ks.pop(),o=estAt(fig,ks);if(!o)return;
     if(d.estrm){o[key]=(o[key]||[]).filter(x=>x.id!==rid);estPut(id,fig,'-',(key==='groups'?'Location':key==='items'?'Item':'Line')+' removed');return;}
     const row=key==='groups'?{id:genId(),name:'Location '+(fig.groups.length+1),taxRate:fig.groups[0].taxRate,taxExempt:false}:key==='items'?estNewItem(fig)
-      :key==='labor'?{id:genId(),name:'',dept:'Shop',hours:0,flat:false,rate:null,markup:null}:{id:genId(),name:'',units:1,flat:false,cost:null,markup:null,service:false};
+      :key==='labor'?{id:genId(),name:'',dept:'Shop',hours:0,flat:false,rate:null,markup:null}:key==='print2D'?{id:genId(),name:'',material:null,overlam:null,sqft:0,flat:false,dieCut:false,rush:false}
+      :key==='print3D'?{id:genId(),name:'',filament:'',costPerCubicIn:null,cubicIn:0,qty:1,flat:false,rush:false}:{id:genId(),name:'',units:1,flat:false,cost:null,markup:null,service:false};
     (o[key]=o[key]||[]).push(row);if(key==='items')EST_OPEN=row.id;
     estPut(id,fig,d.estadd+'.'+row.id+'.name');});
 }
