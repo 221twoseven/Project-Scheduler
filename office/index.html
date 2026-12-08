@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.83.1">
+<link rel="stylesheet" href="../common/common.css?v=1.84.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -146,6 +146,18 @@ a.link{display:inline-block;text-decoration:none}
 .chip{display:inline-flex;align-items:center;font-size:11px;padding:3px 6px;border-radius:4px;white-space:nowrap;background:var(--ts-sidebar);color:var(--ts-muted)}
 .chip[data-k="good"]{background:var(--ts-success-bg);color:var(--ts-success-text)}
 .chip[data-k="warn"]{background:var(--ts-warning-bg);color:var(--ts-warning-text)}
+/* item 141 (v1.84.0): the tour's card sits clear of the work, bottom right; its step is ringed, never covered */
+#tour{position:fixed;right:20px;bottom:20px;z-index:60;width:360px;max-width:calc(100vw - 40px);background:var(--ts-panel);border:1px solid var(--ts-control-line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:14px 16px}
+#tour[hidden]{display:none}
+body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from under the card */
+#tour-step{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ts-muted)}
+#tour-title{font-size:15px;font-weight:700;margin:4px 0 6px}
+#tour-body,#tour-do{font-size:13px;line-height:1.4;margin:0 0 8px}
+#tour-do{font-weight:600}
+#tour-do:empty{display:none}
+#tour .foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+#tour-state:empty{display:none}
+.tour-at{outline:3px solid var(--ts-action);outline-offset:3px;border-radius:6px}
 .chip[data-k="blue"]{background:var(--ts-selected);color:var(--ts-link)}
 .trail{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:var(--ts-muted)}
 .trail a{color:var(--ts-link);text-decoration:none}
@@ -267,6 +279,10 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog class="modal" id="lead-dlg" aria-labelledby="lead-h"></dialog>
+<aside id="tour" role="region" aria-label="Tour" hidden>
+  <div aria-live="polite"><div id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-body"></p><p id="tour-do"></p></div>
+  <div class="foot"><button class="btn" id="tour-end">End tour</button><span class="grow"></span><span class="chip" id="tour-state"></span><button class="btn" id="tour-back">Back</button><button class="btn primary" id="tour-next">Next</button></div>
+</aside>
 <div id="auth-overlay" class="overlay hidden">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-h">
     <h3 id="auth-h">Your sign-in expired</h3>
@@ -275,9 +291,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.83.1"></script>
+<script src="../common/common.js?v=1.84.0"></script>
 <script>
-const APP_VER='1.83.1'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.84.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -927,7 +943,7 @@ function paintOverview(){
   const queue=(title,sub,stage,empty)=>panelHtml(title,'<p class="mut">'+sub+'</p><div class="divider"></div>'
     +(of(stage).map(r=>'<div class="qline"><a href="#/project/'+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a><span class="grow"></span>'+chip(r.stage)+'</div>').join('')||'<p class="mut">'+empty+'</p>'));
   M().innerHTML='<div class="head"><div class="grow"><h1>Overview</h1><p class="sub">Project administration · from initial inquiry to financial closeout.</p></div>'
-    +(LEADS_OK?'<button class="btn primary" id="new-lead">+ New lead</button>':'')+'</div>'
+    +(tourCan()&&!TOUR?'<button class="btn" id="tour-go">Take the tour</button>':'')+(LEADS_OK?'<button class="btn primary" id="new-lead">+ New lead</button>':'')+'</div>'
     +'<div class="metrics">'+tile('Ready to open','Ready to open',of('Ready to open').length,'Approved, awaiting setup')
       +tile('Active projects','Active',of('Active').length,'Scheduled production work')
       +tile('Needs closeout','Closing out',of('Closing out').length,'Finished work, open obligations')
@@ -942,6 +958,7 @@ function paintOverview(){
   /* a count or a "view" link opens the register on that stage */
   M().querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{Object.assign(REG,{stage:b.dataset.stage,q:'',client:'',pm:''});location.hash='#/projects';}));
   const nl=document.getElementById('new-lead');if(nl)nl.addEventListener('click',()=>openLead(null));
+  const tg=document.getElementById('tour-go');if(tg)tg.addEventListener('click',tourStart);
 }
 /* A picker of the people in People; someone who has left it stays offered where they are already named. */
 /* pmFirst (owner, 2026-12-08): project managers lead the list, under their own heading. A project manager
@@ -1430,6 +1447,95 @@ function bindEst(r){
     estPut(id,fig,d.estadd+'.'+row.id+'.name');});
 }
 
+/* ===================== THE TOUR (item 141, v1.84.0) ===================== */
+/* A hands-on walk from a lead to a closed job, on the Sample client (owner, 2026-12-08: "Hands-on: do
+   each step"). The person does each step in the real pages; the card says what to do and ticks the
+   step when the data shows it done. It never covers or blocks the page, and it stays in Office: the
+   schedule step sends the person to Timeline and waits for them to come back.
+   Where it stands is kept in this browser (TOUR_KEY), so a reload or a trip to Timeline picks it up. */
+const TOUR_KEY='officeTour_v1';
+let TOUR=null; /* {i: the step, lead: the job made in step 1, had: the sample client's leads before it} */
+const tourClient=()=>CLIENTS.find(c=>c.status==='sample'&&c.spId);
+const tourCan=()=>!!tourClient()&&LEADS_OK&&ESTS_OK;
+const tourLeads=()=>{const c=tourClient();return c?LEADS.filter(l=>l.clientId===String(c.spId)):[];};
+const tourLead=()=>TOUR&&LEADS.find(l=>l.id===TOUR.lead);
+const tourRec=()=>{const l=tourLead();return l?l.projectId||'lead-'+l.id:'';};
+const tourRow=()=>regRows().find(z=>z.key===tourRec());
+const tourMoney=()=>{const l=tourLead();return (l&&MONEY.get(l.projectId))||{invoices:[]};};
+/* tab: the record's tab the step is on ('' = the Overview page). sel: what it rings. act: what to do,
+   with done() saying when it has been done; a step with neither is read and passed. */
+const TOUR_STEPS=[
+  {tab:'',sel:'#new-lead',t:'A job starts as a lead',b:'Every job is entered once, here, as a lead: its client, project manager, target end date and scope.',
+   act:()=>'Click + New lead, pick the client '+tourClient().name+', name the job and save.',
+   done:()=>{const l=tourLead()||tourLeads().find(l=>!TOUR.had.includes(l.id));if(l&&TOUR.lead!==l.id){TOUR.lead=l.id;tourKeep();}return !!l;}},
+  {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'The lead becomes this record. Each tab is a stage of the job. This is the Demo client: every figure is made up.'},
+  {tab:'Estimate',sel:'#tabpanel',t:'Price the job',b:'Items, with labor, materials, print and install lines. Totals work themselves out as you type.',
+   act:()=>'Click Create estimate, add an item, open its Lines and enter hours or a material.',
+   done:()=>{const e=estsOf(tourLead())[0];return !!(e&&e.fig&&priceEstimate(e.fig).invoiced>0);}},
+  {tab:'Estimate',sel:'#tabpanel .panel',t:'Send it, then record the approval',b:'Mark the estimate sent. When the client agrees, record the approval and what proves it.',
+   act:()=>'Click Mark as sent, then Record client approval.',
+   done:()=>(estsOf(tourLead())[0]||{}).state==='approved'},
+  {tab:'Estimate',sel:'.rep-pick',t:"The workbook's six reports",b:'Each opens as a page to print or save as a PDF.'},
+  {tab:'Project open',sel:'#tabpanel .panel',t:'Open the project',b:'Five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
+   act:()=>'Finish the five checks and click Open project. Edit details adds anything a check says is missing.',
+   done:()=>!!tourLead().projectId},
+  {tab:'Schedule',sel:'#tabpanel a',t:'Schedule it in Timeline',b:'Phases, people and dates are set in Timeline. Office shows the result here.',
+   act:()=>'Open it in Timeline, tick a department in the panel at the bottom, and mark the job complete when the work is done. Then come back here.',
+   done:()=>['Closing out','Closed'].includes((tourRow()||{}).stage)},
+  {tab:'Financials',sel:'#tabpanel .panel',t:'Budget and costs',b:"Type the budget and costs; the forecast and margin are worked out. Real jobs' figures stay locked until the Systems database.",
+   act:()=>'Type a cost budget.',done:()=>tourMoney().budget>0},
+  {tab:'Financials',sel:'[data-madd]',t:'Invoices',b:'Add each invoice and what has been paid. Billing totals follow.',
+   act:()=>'Click Add invoice and enter its amount.',done:()=>tourMoney().invoices.some(i=>i.amount>0)},
+  {tab:'Closeout',sel:'#tabpanel',t:'Close it out',b:'The PM submits, a director verifies, the invoice is recorded and the job is reconciled and closed.',
+   act:()=>'Tick the four checks, submit, verify, record the invoice and close.',
+   done:()=>(tourRow()||{}).stage==='Closed'},
+  {tab:'Activity',sel:'#tabpanel',t:'Every step is recorded',b:'Who did what, and when, from the lead to the close.'}];
+const tourKeep=()=>{try{TOUR?localStorage.setItem(TOUR_KEY,JSON.stringify(TOUR)):localStorage.removeItem(TOUR_KEY);}catch(e){}};
+let TOUR_TICK=0;
+function tourEnd(){
+  TOUR=null;tourKeep();clearInterval(TOUR_TICK);
+  document.getElementById('tour').hidden=true;document.body.classList.remove('tour-on');
+  document.querySelectorAll('.tour-at').forEach(x=>x.classList.remove('tour-at'));
+  if(route().page==='overview')paint(); /* its "Take the tour" comes back */
+}
+/* the page the step is on; only when the step is entered, never while the person works on it */
+function tourGo(){
+  const st=TOUR_STEPS[TOUR.i],to=st.tab?'#/project/'+encodeURIComponent(tourRec())+'/'+encodeURIComponent(st.tab):'#/overview';
+  if(location.hash!==to)location.hash=to;
+}
+/* The card and the ring, drawn again on a timer: the pages repaint under the tour as the person works.
+   ponytail: a 600 ms look at the data while a tour is on; hooks in each save if it ever needs to be instant. */
+function tourShow(){
+  if(!TOUR)return;
+  const st=TOUR_STEPS[TOUR.i],last=TOUR.i===TOUR_STEPS.length-1;
+  if(TOUR.i&&!tourLead()){tourEnd();return;} /* its job has gone */
+  const ok=!st.done||!!st.done(),set=(id,v)=>{const el=document.getElementById(id);if(el.textContent!==v)el.textContent=v;};
+  set('tour-step','Step '+(TOUR.i+1)+' of '+TOUR_STEPS.length);set('tour-title',st.t);set('tour-body',st.b);set('tour-do',st.act?st.act():'');
+  const chip=document.getElementById('tour-state');set('tour-state',st.act?(ok?'Done':'To do'):'');chip.dataset.k=ok?'good':'warn';
+  const next=document.getElementById('tour-next');set('tour-next',last?'Done':'Next');next.disabled=!ok;
+  document.getElementById('tour-back').disabled=!TOUR.i;
+  document.getElementById('tour').hidden=false;document.body.classList.add('tour-on');
+  const at=document.querySelector(st.sel);
+  document.querySelectorAll('.tour-at').forEach(x=>{if(x!==at)x.classList.remove('tour-at');});
+  if(at)at.classList.add('tour-at');
+}
+function tourRun(){clearInterval(TOUR_TICK);TOUR_TICK=setInterval(tourShow,600);tourShow();}
+function tourStep(d){
+  if(!TOUR)return;
+  if(d>0&&TOUR.i===TOUR_STEPS.length-1){tourEnd();toast('Tour finished');return;}
+  TOUR.i=Math.max(0,TOUR.i+d);tourKeep();tourGo();tourShow();
+}
+function tourStart(){TOUR={i:0,lead:'',had:tourLeads().map(l=>l.id)};tourKeep();tourGo();paint();tourRun();}
+/* after the first load: a tour left open in this browser carries on where it was */
+function tourResume(){
+  try{const t=JSON.parse(localStorage.getItem(TOUR_KEY)||'null');
+    if(t&&tourCan()&&TOUR_STEPS[t.i]&&Array.isArray(t.had)&&(!t.i||LEADS.some(l=>l.id===t.lead))){TOUR=t;tourRun();}else if(t)localStorage.removeItem(TOUR_KEY);}catch(e){}
+}
+window.addEventListener('hashchange',()=>setTimeout(tourShow,0)); /* the ring, as soon as the new page is drawn */
+document.getElementById('tour-end').addEventListener('click',tourEnd);
+document.getElementById('tour-back').addEventListener('click',()=>tourStep(-1));
+document.getElementById('tour-next').addEventListener('click',()=>tourStep(1));
+
 /* ===================== OPENING A PROJECT (items 42, 43, v1.72.0) ===================== */
 /* The Project open tab. Opening issues the cost code (the client's alias and the next number,
    never typed) and creates the project in Timeline's list, from the lead. SharePoint has no
@@ -1911,6 +2017,7 @@ window.addEventListener('beforeunload',ev=>{if(SAVING||PENDING||PAST_RETRY.lengt
     LOADED=true;
     setRoute(route()); /* item 111; item 103: the register and a project's record too */
     window.addEventListener('hashchange',followHash);
+    tourResume(); /* item 141 */
     setSync('ok','synced '+stamp());
   }catch(e){
     console.error(e);

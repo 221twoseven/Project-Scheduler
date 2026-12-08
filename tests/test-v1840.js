@@ -1,0 +1,125 @@
+/* v1.84.0 — item 141 (owner, 2026-12-08): a hands-on tour in Office, from a lead to a closed job, on
+   the Sample client. The person does each step in the real pages; the card says what to do and
+   ticks the step when the data shows it done. Every figure in this file is made up.
+   T1 "Take the tour" on Overview, only with a Sample client
+   T2 starting: the card, the ring, what is kept in this browser
+   T3 step 1 is done by making a lead for the Sample client; Next goes to its record
+   T4 a tour left open carries on after a reload, and each step reads the data
+   T5 End tour
+   T6 the last step
+   T7 a kept tour whose job has gone is dropped
+   Run: node tests/test-v1840.js timeline/index.html  (or via tests/run.js) */
+const path=require('path');
+const {boot,suite}=require('./harness');
+const {FILE,ok,done}=suite();
+const OFFICE=path.join(__dirname,'..','office','index.html');
+const sec=t=>console.log('\n'+t);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const copy=x=>JSON.parse(JSON.stringify(x));
+const KEY='officeTour_v1';
+
+const FIG=h=>JSON.stringify({v:1,set:{globalMarkup:0,discount:0,roundTo:0,markups:{labor:.2,material:.25,outsourcedService:.15,install:.2,installService:.15,print:.3}},
+  groups:[{id:'A',name:'Front',taxRate:0,taxExempt:false}],items:[{id:'X',name:'Plinth',type:'CUSTOM',taxable:true,qty:{A:1},labor:[{id:'L',name:'Build',dept:'Shop',hours:h,flat:false,rate:80,markup:null}],materials:[],installs:[]}]});
+const clients=[{__id:'7',Title:'Sample Co',field_2:'SMPL',status:'sample'},{__id:'8',Title:'Alder Studio',field_2:'ALD',status:''}];
+const P=(id,sp,name,client,x)=>({__id:sp,appId:id,Title:name,client,jobCode:'X0'+sp,status:'auto',activeDepartments:'[]',projectManager:'Sam',...x});
+const projects=[P('p1','31','Sample showroom','Sample Co',{leadId:'L1'}),P('p3','33','Sample closed','Sample Co',{leadId:'L3',closeoutStatus:'closed',billingStatus:'invoiced'})];
+const T=(id,p,s,e)=>({appId:id,projectId:p,department:'install',startDate:s,endDate:e,assignee:'',estimatedDays:1});
+const tasks=[T('t1','p1','2026-12-01','2026-12-20'),T('t3','p3','2026-09-01','2026-09-04')];
+const leads=[{__id:'41',Title:'Sample showroom',appId:'L1',clientId:7,outcome:'won',projectId:'p1'},{__id:'43',Title:'Sample closed',appId:'L3',clientId:7,outcome:'won',projectId:'p3'},
+  {__id:'44',Title:'Sample next',appId:'L4',clientId:7,outcome:'open'},{__id:'45',Title:'Sample ready',appId:'L5',clientId:7,outcome:'won'}];
+const E=(sp,id,lead,state,fig)=>({__id:sp,Title:'EST-0'+sp,appId:id,leadId:lead,revision:1,state,...(fig?{figures:fig}:{})});
+const estimates=[E('61','E1','L1','approved',FIG(10)),E('63','E3','L3','approved',FIG(10)),E('64','E4','L4','draft',FIG(20)),E('65','E5','L5','approved',FIG(5))];
+const money=[{__id:'71',Title:'p3',figures:JSON.stringify({v:1,budget:700,actual:650,commitments:0,toFinish:0,invoices:[{id:'i1',number:'INV-001',date:'2026-09-10',amount:500,paid:500}]})}];
+const SAM={appId:'s1',Title:'Sam',email:'user@example.com',depts:'["pm"]',ooo:'[]',admin:'1'};
+
+(async()=>{try{await run();}catch(e){ok('suite threw: '+(e&&e.stack||e),false);}done();})();
+
+async function office(o){
+  o=o||{};
+  const W=boot(OFFICE,{url:'https://example.github.io/Project-Scheduler/office/'+(o.hash||''),officeHome:true,clientsList:true,leadsList:true,estimatesList:true,openingLists:true,activityList:true,moneyList:true,now:'2026-12-08',
+    localStorage:o.kept?{[KEY]:JSON.stringify(o.kept)}:undefined,
+    columns:{ShopTimeline_Clients:['Title','field_2','status'],ShopTimeline_Projects:['Title','refs','leadId','closeoutStatus','billingStatus','closeoutChecks','closeoutBy','closeoutAt','closeoutNote'],
+      SystemsTemp_Estimates:['Title','appId','leadId','revision','state','figures']},
+    data:{clients:o.clients||clients,projects:copy(projects),tasks,staff:[SAM],leads:copy(leads),estimates:copy(estimates),money:copy(money),activity:[]}}).window;
+  const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
+  const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
+  const set=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('input',{bubbles:true}));el.dispatchEvent(new W.Event('change',{bubbles:true}));};
+  const card=()=>({shown:!q('#tour').hidden,step:txt(q('#tour-step')),title:txt(q('#tour-title')),act:txt(q('#tour-do')),state:txt(q('#tour-state')),next:txt(q('#tour-next')),nextOff:q('#tour-next').disabled,backOff:q('#tour-back').disabled});
+  const kept=()=>JSON.parse(W.localStorage.getItem(KEY)||'null');
+  await wait(1500);
+  return {W,d,q,qa,txt,click,set,card,kept};
+}
+
+async function run(){
+  sec('T1 Take the tour');
+  let a=await office({hash:'#/overview'});
+  ok('T1 Overview offers "Take the tour" beside "+ New lead"',a.txt(a.q('#main .head #tour-go'))==='Take the tour'&&!!a.q('#main .head #new-lead'));
+  ok('T1 the card is hidden until it starts, and names itself',a.q('#tour').hidden&&a.q('#tour').getAttribute('role')==='region'&&a.q('#tour').getAttribute('aria-label')==='Tour');
+  { const b=await office({hash:'#/overview',clients:[{__id:'7',Title:'Sample Co',field_2:'SMPL',status:''},clients[1]]});
+    ok('T1 with no Sample client there is no tour',!b.q('#tour-go')&&b.q('#tour').hidden); }
+
+  sec('T2 starting');
+  a.click(a.q('#tour-go'));await wait(100);
+  let c=a.card();
+  ok('T2 the first card: step 1 of 11, what a lead is',c.shown&&c.step==='Step 1 of 11'&&c.title==='A job starts as a lead',JSON.stringify(c));
+  ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, pick the client Sample Co, name the job and save.',c.act);
+  ok('T2 To do: Next waits; there is no step to go back to',c.state==='To do'&&c.nextOff&&c.backOff&&a.q('#tour-state').dataset.k==='warn');
+  ok('T2 "+ New lead" is ringed, and nothing covers the page',a.q('#new-lead').classList.contains('tour-at')&&a.qa('.tour-at').length===1&&!a.q('#tour[aria-modal]'));
+  ok('T2 the offer is gone while the tour is on',!a.q('#tour-go'));
+  ok('T2 where it stands is kept in this browser, with the leads already there',a.kept().i===0&&a.kept().lead===''&&a.kept().had.join()==='L1,L3,L4,L5');
+
+  sec('T3 step 1: make a lead');
+  a.click(a.q('#new-lead'));await wait(50);
+  ok('T3 the lead form opens over the tour',a.q('#lead-dlg').hasAttribute('open'));
+  a.set(a.q('#ld-name'),'Tour job');a.set(a.q('#ld-client'),'7');a.click(a.q('#ld-save'));await wait(900);
+  c=a.card();const made=a.kept().lead;
+  ok('T3 a new lead for the Sample client marks the step Done',c.state==='Done'&&!c.nextOff&&!!made&&!['L1','L3','L4','L5'].includes(made)&&a.q('#tour-state').dataset.k==='good',JSON.stringify(c));
+  { const n=a.W.__spCalls.filter(x=>x.method!=='GET').length;await wait(700);
+    ok('T3 the tour itself writes nothing to SharePoint',a.W.__spCalls.filter(x=>x.method!=='GET').length===n); }
+  a.click(a.q('#tour-next'));await wait(150);
+  c=a.card();
+  ok('T3 Next opens the new job\'s record',a.W.location.hash==='#/project/lead-'+made+'/Overview'&&c.step==='Step 2 of 11'&&c.title==='One record, lead to closeout',a.W.location.hash);
+  ok('T3 a step that is only read has nothing to do, and Next is ready',c.act===''&&c.state===''&&!c.nextOff&&!c.backOff);
+  a.click(a.q('#tour-next'));await wait(150);
+  c=a.card();
+  ok('T3 step 3 is on the Estimate tab, To do until the estimate has a price',/\/Estimate$/.test(a.W.location.hash)&&c.title==='Price the job'&&c.state==='To do'&&c.nextOff&&a.q('#tabpanel').classList.contains('tour-at'),a.W.location.hash+' '+JSON.stringify(c)+' '+a.qa('.tour-at').length);
+  a.click(a.q('#tour-back'));await wait(150);
+  ok('T3 Back returns to the step before, and its page',a.card().step==='Step 2 of 11'&&/\/Overview$/.test(a.W.location.hash));
+
+  sec('T4 carrying on after a reload');
+  a=await office({hash:'#/clients',kept:{i:3,lead:'L4',had:[]}});
+  c=a.card();
+  ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='Step 4 of 11'&&c.title==='Send it, then record the approval'&&a.W.location.hash==='#/clients',JSON.stringify(c));
+  ok('T4 a draft estimate: To do',c.state==='To do'&&c.nextOff);
+  a=await office({hash:'#/project/lead-L5/Project%20open',kept:{i:5,lead:'L5',had:[]}});
+  c=a.card();
+  ok('T4 step 6 on a job not yet opened: To do',c.title==='Open the project'&&c.state==='To do'&&a.q('#tabpanel .panel').classList.contains('tour-at'));
+  a=await office({hash:'#/project/p1/Schedule',kept:{i:6,lead:'L1',had:[]}});
+  c=a.card();
+  ok('T4 step 7 waits for Timeline to mark the job complete, and rings "Open in Timeline"',c.title==='Schedule it in Timeline'&&c.state==='To do'&&/Open in Timeline/.test(a.txt(a.q('.tour-at'))),a.txt(a.q('.tour-at')));
+  a=await office({hash:'#/project/p1/Financials',kept:{i:7,lead:'L1',had:[]}});
+  ok('T4 step 8: To do with no budget',a.card().title==='Budget and costs'&&a.card().state==='To do');
+  { const f=a.qa('#tabpanel [data-m]').find(x=>x.dataset.m==='budget');a.set(f,'500');await wait(900);
+    ok('T4 typing a budget marks it Done, and the field is still the one typed in',a.card().state==='Done'&&a.d.contains(f)&&f.value==='500'); }
+  a.click(a.q('#tour-next'));await wait(150);
+  ok('T4 step 9 rings Add invoice: To do',a.card().title==='Invoices'&&a.card().state==='To do'&&a.txt(a.q('.tour-at'))==='Add invoice');
+  a=await office({hash:'#/project/p3/Closeout',kept:{i:9,lead:'L3',had:[]}});
+  ok('T4 step 10 on a closed job: Done',a.card().title==='Close it out'&&a.card().state==='Done'&&!a.card().nextOff);
+
+  sec('T5 End tour');
+  a.click(a.q('#tour-end'));await wait(100);
+  ok('T5 the card and the ring go, and nothing is kept',a.q('#tour').hidden&&!a.q('.tour-at')&&a.kept()===null);
+  await wait(700);
+  ok('T5 it stays gone',a.q('#tour').hidden);
+
+  sec('T6 the last step');
+  a=await office({hash:'#/project/p3/Activity',kept:{i:10,lead:'L3',had:[]}});
+  c=a.card();
+  ok('T6 step 11 of 11 ends on Done',c.step==='Step 11 of 11'&&c.title==='Every step is recorded'&&c.next==='Done'&&!c.nextOff);
+  a.click(a.q('#tour-next'));await wait(100);
+  ok('T6 Done ends the tour and says so',a.q('#tour').hidden&&a.kept()===null&&a.qa('#toasts .toast').some(t=>/Tour finished/.test(a.txt(t))));
+
+  sec('T7 a kept tour whose job has gone');
+  a=await office({hash:'#/overview',kept:{i:4,lead:'gone',had:[]}});
+  ok('T7 it is dropped without a word',a.q('#tour').hidden&&a.kept()===null&&!a.q('#toasts .toast')&&!!a.q('#tour-go'));
+}
