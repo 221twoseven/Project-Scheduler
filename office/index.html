@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.84.0">
+<link rel="stylesheet" href="../common/common.css?v=1.84.1">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -146,18 +146,25 @@ a.link{display:inline-block;text-decoration:none}
 .chip{display:inline-flex;align-items:center;font-size:11px;padding:3px 6px;border-radius:4px;white-space:nowrap;background:var(--ts-sidebar);color:var(--ts-muted)}
 .chip[data-k="good"]{background:var(--ts-success-bg);color:var(--ts-success-text)}
 .chip[data-k="warn"]{background:var(--ts-warning-bg);color:var(--ts-warning-text)}
-/* item 141 (v1.84.0): the tour's card sits clear of the work, bottom right; its step is ringed, never covered */
-#tour{position:fixed;right:20px;bottom:20px;z-index:60;width:360px;max-width:calc(100vw - 40px);background:var(--ts-panel);border:1px solid var(--ts-control-line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:14px 16px}
+/* item 141: the tour looks as Timeline's coach marks do (owner, 2026-12-08: "match what we developed
+   before"; v1.84.1): one spotlight hole whose giant shadow is the scrim, and one card that moves to its
+   step. The values are Timeline's. Unlike Timeline's, the pointer always goes through to the page: the
+   person does each step there. Above the top bar and menus, below dialogs, reports and toasts. */
+#tour{position:fixed;inset:0;z-index:150;overflow:hidden;pointer-events:none}
 #tour[hidden]{display:none}
+#tour-hole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px rgba(13,19,29,.55);outline:2px solid var(--ts-action);outline-offset:2px;transition:left .18s ease-out,top .18s ease-out,width .18s ease-out,height .18s ease-out}
+#tour-card{position:absolute;width:360px;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:14px 16px;cursor:default;pointer-events:auto;transition:left .18s ease-out,top .18s ease-out}
+#tour-step{font-family:var(--ts-mono);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--ts-muted)}
+#tour-title{font-size:15px;font-weight:700;color:#0D131D;margin:4px 0 6px}
+#tour-body,#tour-do{font-size:13px;line-height:1.4;color:#33415A;margin:0}
+#tour-do{font-weight:600;margin-top:8px}
+#tour-do:empty,#tour-state:empty{display:none}
+.tour-btns{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tour-btns .btn{height:28px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500;background:#EDF1F7;border:1px solid var(--ts-line);color:#33415A}
+.tour-btns .btn:disabled{opacity:.4;cursor:default}
+.tour-btns .btn.primary{background:var(--ts-action);border-color:var(--ts-action-hover);color:#fff}
+#tour-end{margin-right:auto}
 body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from under the card */
-#tour-step{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ts-muted)}
-#tour-title{font-size:15px;font-weight:700;margin:4px 0 6px}
-#tour-body,#tour-do{font-size:13px;line-height:1.4;margin:0 0 8px}
-#tour-do{font-weight:600}
-#tour-do:empty{display:none}
-#tour .foot{display:flex;align-items:center;gap:8px;margin-top:10px}
-#tour-state:empty{display:none}
-.tour-at{outline:3px solid var(--ts-action);outline-offset:3px;border-radius:6px}
 .chip[data-k="blue"]{background:var(--ts-selected);color:var(--ts-link)}
 .trail{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:var(--ts-muted)}
 .trail a{color:var(--ts-link);text-decoration:none}
@@ -279,9 +286,13 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog class="modal" id="lead-dlg" aria-labelledby="lead-h"></dialog>
-<aside id="tour" role="region" aria-label="Tour" hidden>
-  <div aria-live="polite"><div id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-body"></p><p id="tour-do"></p></div>
-  <div class="foot"><button class="btn" id="tour-end">End tour</button><span class="grow"></span><span class="chip" id="tour-state"></span><button class="btn" id="tour-back">Back</button><button class="btn primary" id="tour-next">Next</button></div>
+<div id="tour" hidden>
+  <div id="tour-hole"></div>
+  <aside id="tour-card" role="region" aria-label="Tour">
+    <div aria-live="polite"><div id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-body"></p><p id="tour-do"></p></div>
+    <div class="tour-btns"><button class="btn" id="tour-end" title="End the tour. Take the tour on Overview starts it again">Skip tour</button><span class="chip" id="tour-state"></span><button class="btn" id="tour-back">Back</button><button class="btn primary" id="tour-next">Next</button></div>
+  </aside>
+</div>
 </aside>
 <div id="auth-overlay" class="overlay hidden">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-h">
@@ -291,9 +302,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.84.0"></script>
+<script src="../common/common.js?v=1.84.1"></script>
 <script>
-const APP_VER='1.84.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.84.1'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -1450,7 +1461,7 @@ function bindEst(r){
 /* ===================== THE TOUR (item 141, v1.84.0) ===================== */
 /* A hands-on walk from a lead to a closed job, on the Sample client (owner, 2026-12-08: "Hands-on: do
    each step"). The person does each step in the real pages; the card says what to do and ticks the
-   step when the data shows it done. It never covers or blocks the page, and it stays in Office: the
+   step when the data shows it done. It looks as Timeline's coach marks do, but never blocks the page, and it stays in Office: the
    schedule step sends the person to Timeline and waits for them to come back.
    Where it stands is kept in this browser (TOUR_KEY), so a reload or a trip to Timeline picks it up. */
 const TOUR_KEY='officeTour_v1';
@@ -1510,14 +1521,33 @@ function tourShow(){
   const st=TOUR_STEPS[TOUR.i],last=TOUR.i===TOUR_STEPS.length-1;
   if(TOUR.i&&!tourLead()){tourEnd();return;} /* its job has gone */
   const ok=!st.done||!!st.done(),set=(id,v)=>{const el=document.getElementById(id);if(el.textContent!==v)el.textContent=v;};
-  set('tour-step','Step '+(TOUR.i+1)+' of '+TOUR_STEPS.length);set('tour-title',st.t);set('tour-body',st.b);set('tour-do',st.act?st.act():'');
+  set('tour-step','STEP '+(TOUR.i+1)+' OF '+TOUR_STEPS.length);set('tour-title',st.t);set('tour-body',st.b);set('tour-do',st.act?st.act():'');
   const chip=document.getElementById('tour-state');set('tour-state',st.act?(ok?'Done':'To do'):'');chip.dataset.k=ok?'good':'warn';
   const next=document.getElementById('tour-next');set('tour-next',last?'Done':'Next');next.disabled=!ok;
   document.getElementById('tour-back').disabled=!TOUR.i;
   document.getElementById('tour').hidden=false;document.body.classList.add('tour-on');
   const at=document.querySelector(st.sel);
   document.querySelectorAll('.tour-at').forEach(x=>{if(x!==at)x.classList.remove('tour-at');});
-  if(at)at.classList.add('tour-at');
+  if(at)at.classList.add('tour-at'); /* marks the step's target; the hole draws it */
+  tourPlace(at);
+}
+/* Timeline's placement: the hole 6px round the target; the card below it, else above, else beside.
+   Where Timeline holds the card inside a target too big for any of those, this one goes to the bottom
+   right corner, so it never sits on the fields the person is filling in; so does a target scrolled off
+   the screen. No target on the page (the person has gone elsewhere): no hole, and the card waits there. */
+function tourPlace(at){
+  const hole=document.getElementById('tour-hole'),card=document.getElementById('tour-card'),pad=6;
+  const vw=window.innerWidth,vh=window.innerHeight,cw=card.offsetWidth||360,ch=card.offsetHeight||180,px=(el,k,v)=>{el.style[k]=Math.round(v)+'px';};
+  hole.style.display=at?'':'none';
+  let cl=vw-cw-20,ct=vh-ch-20;
+  if(at){const r=at.getBoundingClientRect();
+    px(hole,'left',r.left-pad);px(hole,'top',r.top-pad);px(hole,'width',r.width+pad*2);px(hole,'height',r.height+pad*2);
+    const below=r.bottom+pad+12,above=r.top-pad-12-ch,beside=r.right+pad+12;
+    if(r.height>vh*.6||r.bottom<0||r.top>vh); /* too big to sit beside, or scrolled off: the corner */
+    else if(below+ch<vh-12){cl=Math.max(12,Math.min(vw-cw-12,r.left));ct=below;}
+    else if(above>12){cl=Math.max(12,Math.min(vw-cw-12,r.left));ct=above;}
+    else if(beside+cw<vw-12){cl=beside;ct=Math.max(12,Math.min(vh-ch-12,r.top+pad));}}
+  px(card,'left',cl);px(card,'top',ct);
 }
 function tourRun(){clearInterval(TOUR_TICK);TOUR_TICK=setInterval(tourShow,600);tourShow();}
 function tourStep(d){
@@ -1531,7 +1561,9 @@ function tourResume(){
   try{const t=JSON.parse(localStorage.getItem(TOUR_KEY)||'null');
     if(t&&tourCan()&&TOUR_STEPS[t.i]&&Array.isArray(t.had)&&(!t.i||LEADS.some(l=>l.id===t.lead))){TOUR=t;tourRun();}else if(t)localStorage.removeItem(TOUR_KEY);}catch(e){}
 }
-window.addEventListener('hashchange',()=>setTimeout(tourShow,0)); /* the ring, as soon as the new page is drawn */
+window.addEventListener('hashchange',()=>setTimeout(tourShow,0)); /* the hole, as soon as the new page is drawn */
+window.addEventListener('scroll',()=>{if(TOUR)tourPlace(document.querySelector('.tour-at'));},true); /* it stays on its target as the page scrolls */
+window.addEventListener('resize',()=>{if(TOUR)tourPlace(document.querySelector('.tour-at'));});
 document.getElementById('tour-end').addEventListener('click',tourEnd);
 document.getElementById('tour-back').addEventListener('click',()=>tourStep(-1));
 document.getElementById('tour-next').addEventListener('click',()=>tourStep(1));

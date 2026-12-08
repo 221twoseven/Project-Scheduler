@@ -29,13 +29,28 @@ the step is done.
 | 10 | Close it out | The job is closed |
 | 11 | Every step is recorded | Read |
 
-- **It never blocks the page.** The card sits clear of the work and the step's part of the
-  page is ringed, not covered. While a tour is on, the page has room to scroll anything
+- **It never blocks the page.** The step's part of the page is spotlit and the rest dims,
+  but every click and key still reaches the page. While a tour is on, the page has room to scroll anything
   out from under the card.
 - **It carries on.** Where the tour stands is kept in the browser, so a reload, or the trip
   to Timeline in step 7, picks it up at the same step.
 - **It writes nothing itself.** Everything saved is what the person did.
 - **End tour** stops it at any step.
+
+## Restyled the same day (v1.84.1, PR #282)
+
+The owner, after trying it: "Match tour styles and formatting in timeline. All overlays,
+moving coach marks and feature highlights should match what we developed before." The
+tour now looks as Timeline's does: the page dims, the step's part of the page is spotlit
+through a hole in the dimming, and the card moves to sit below, above or beside it. The
+values are Timeline's own. "End tour" reads "Skip tour", as in Timeline, and the step
+label reads "STEP 3 OF 11".
+
+Two things differ from Timeline's, because the person works in the page during this tour:
+the dimming never blocks a click or a key, and when a step's part of the page is taller
+than most of the screen, or scrolled off it, the card waits in the bottom right corner
+instead of sitting on the work. Timeline's Enter, arrow and Esc keys are not taken, since
+the person is typing.
 
 ## Decided with the owner (2026-12-08)
 
@@ -50,9 +65,9 @@ marks, and the closing message "Tour finished".
 
 Made-up figures on a made-up client, stubbed sign-in.
 
-| Step 1 | Step 8 |
-|---|---|
-| ![](screenshots/after-tour-step-1.png) | ![](screenshots/after-tour-step-8.png) |
+| Step 1 | Step 3 | Step 8 |
+|---|---|---|
+| ![](screenshots/after-tour-step-1.png) | ![](screenshots/after-tour-step-3.png) | ![](screenshots/after-tour-step-8.png) |
 
 ## How it was checked
 
