@@ -40,7 +40,7 @@ async function office(o){
   const data={clients,projects:copy(projects),tasks:[],staff:[SAM],contacts,leads:copy(leads),estimates:copy(estimates),codes:o.codes||[],handoffs:[]};
   const W=boot(OFFICE,{url:'https://example.github.io/Project-Scheduler/office/'+(o.hash||''),officeHome:true,clientsList:true,contactsList:true,leadsList:true,estimatesList:true,
     openingLists:o.part!==false,codeTaken:o.codeTaken,projectFails:o.projectFails,now:'2026-12-04',
-    columns:{ShopTimeline_Clients:['Title','field_2','status'],ShopTimeline_Projects:o.part===false?['Title']:PCOLS},data}).window;
+    columns:{ShopTimeline_Clients:['Title','field_2','status'],ShopTimeline_Projects:o.part===false?['Title']:PCOLS,...(o.codeCols?{SystemsTemp_CostCodes:o.codeCols}:{})},data}).window;
   const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
   const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
   const pick=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('change',{bubbles:true}));};
@@ -106,6 +106,15 @@ async function run(){
   ok('Undo takes the row off: pending again', hw.length===2&&hw[1].m==='DELETE'&&/^Pending/.test(P.props().QuickBooks), JSON.stringify(hw.slice(1)));
   await go('#/projects');
   ok('the register lists the job once, Active, under its code', qa('#regtable .nm').filter(a=>txt(a)==='Lobby installation').length===1&&/ALD042/.test(txt(qa('#regtable tbody tr').find(tr=>/Lobby installation/.test(txt(tr))))));
+
+  sec('O3b: the list names a column with other capitals (the pilot, 2026-12-08; v1.83.1)');
+  {
+    const C=await office({hash:'#/project/lead-L1/Project%20open',codeCols:['Title','clientId','alias','sequence','projectId','leadId','issuedBy','IssuedAt']});
+    await C.ready();C.click(C.q('#op-go'));await wait(400);
+    const f=(C.writes(/CostCodes/)[0]||{}).f||{};
+    ok('the code\'s row is written under the list\'s own name, "IssuedAt"', /^2026-12-04T/.test(f.IssuedAt)&&!('issuedAt' in f)&&f.issuedBy==='Sam'&&f.Title==='ALD042', JSON.stringify(f));
+    ok('and the project opens', C.writes(/ShopTimeline_Projects/).length===1&&C.toasts().some(t=>/ALD042 opened/.test(t)), C.toasts().join(' | '));
+  }
 
   sec('O4: aliases and a code taken a moment before');
   await go('#/project/lead-L2/Project%20open');await P.ready();click(q('#op-go'));await wait(400);

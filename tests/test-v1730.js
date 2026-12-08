@@ -24,10 +24,11 @@ const P=(id,sp,name,x)=>({__id:sp,appId:id,Title:name,client:'Alder Studio',jobC
 const projects=[P('p1','31','Opened and finished',{leadId:'L1'}),P('p2','32','Old finished job'),P('p3','33','Still running',{leadId:'L3'}),
   P('p4','34','Submitted job',{leadId:'L4',closeoutStatus:'submitted',closeoutChecks:'1,2,3,4'}),
   P('p5','35','Ready job',{leadId:'L5',closeoutStatus:'ready',closeoutChecks:'1,2,3,4',folderPath:'S:/Projects/ALD035',docLinks:'https://example.com/estimate.pdf\nDrawings, shelf 4'}),
-  P('p6','36','Closed job',{leadId:'L6',closeoutStatus:'closed',billingStatus:'invoiced'})];
+  P('p6','36','Closed job',{leadId:'L6',closeoutStatus:'closed',billingStatus:'invoiced'}),
+  P('p7','37','Finished early',{leadId:'L7',status:'complete'})]; /* marked complete before its last scheduled day (the pilot, v1.83.1) */
 const T=(id,p,s,e)=>({appId:id,projectId:p,department:'install',startDate:s,endDate:e,assignee:'',estimatedDays:1});
 const tasks=[T('t1','p1','2026-11-10','2026-11-13'),T('t2','p2','2026-10-01','2026-10-03'),T('t3','p3','2026-12-01','2026-12-20'),
-  T('t4','p4','2026-11-20','2026-11-24'),T('t5','p5','2026-11-01','2026-11-06'),T('t6','p6','2026-09-01','2026-09-04')];
+  T('t4','p4','2026-11-20','2026-11-24'),T('t5','p5','2026-11-01','2026-11-06'),T('t6','p6','2026-09-01','2026-09-04'),T('t7','p7','2026-12-01','2026-12-20')];
 const leads=['L1','L3','L4','L5','L6'].map((id,i)=>({__id:String(41+i),Title:'lead '+id,appId:id,clientId:7,outcome:'won',projectId:'p'+id.slice(1)}));
 const activity=[{__id:'81',Title:'Project opened · ALD031',projectId:'p1',leadId:'L1',who:'Kim Ng',at:'2026-11-01T15:00:00.000Z',kind:'opening'}];
 const SAM={appId:'s1',Title:'Sam',email:'user@example.com',depts:'["pm"]',ooo:'[]',admin:'1'};
@@ -79,7 +80,7 @@ async function run(){
   ok('a closed job is Closed', A.cells('Closed job')[2]==='Closed');
   await go('#/overview');
   const tile=qa('.metric').map(b=>txt(b.querySelector('.k'))+'='+txt(b.querySelector('b')));
-  ok('the Overview page counts them, and lists them in Project Close', tile[2]==='Needs closeout=3'&&/Opened and finished/.test(txt(qa('#main .two .panel')[1])), tile.join('|'));
+  ok('the Overview page counts them, and lists them in Project Close', tile[2]==='Needs closeout=4'&&/Opened and finished/.test(txt(qa('#main .two .panel')[1])), tile.join('|'));
 
   sec('C2: an earlier job, started by hand');
   await go('#/project/p2/Closeout');
@@ -93,6 +94,9 @@ async function run(){
   await go('#/project/p1/Closeout');
   ok('four lines, the wireframe\'s; submit waits', qa('#tabpanel .oline').length===4&&/Scope delivered \/ client exceptions recorded/.test(txt(qa('#tabpanel .oline')[0]))&&q('[data-close="submit"]').disabled);
   ok('the panel shows production and the age', /Production complete/.test(txt(q('#tabpanel')))&&/Work ended Nov 13 · 21 days ago/.test(txt(q('#tabpanel'))));
+  await go('#/project/p7/Closeout');
+  ok('a job marked complete before its last day reads "Work ends", never a negative age', /Work ends Dec 20/.test(txt(q('#tabpanel')))&&!/ago|-\d/.test(txt(q('#tabpanel'))), txt(q('#tabpanel')).slice(0,120));
+  await go('#/project/p1/Closeout');
   let n=A.writes().length;
   A.tick(q('#cl-1'));await wait(100);A.tick(q('#cl-3'));await wait(100);
   w=A.writes().slice(n);

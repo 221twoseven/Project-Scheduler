@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.83.0">
+<link rel="stylesheet" href="../common/common.css?v=1.83.1">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -275,9 +275,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.83.0"></script>
+<script src="../common/common.js?v=1.83.1"></script>
 <script>
-const APP_VER='1.83.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.83.1'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -1485,11 +1485,16 @@ async function openProject(l){
   if(!alias){toast('Give the client an alias first: the cost code starts with it.','err');return;}
   let mine=null;OPEN_BUSY=true;SAVING++;setSync('busy');
   try{
+    /* SharePoint tells a column's capitals apart, and the list as first built named one "IssuedAt", which
+       stopped every opening (found by the pilot, 2026-12-08; the owner rebuilt the column as "issuedAt"
+       the same day): a code's row is written under the names the list has, whatever their capitals */
+    const named=new Map([...await store.columns('code').catch(()=>[])].map(c=>[String(c.name).toLowerCase(),String(c.name)]));
+    const asNamed=f=>Object.fromEntries(Object.entries(f).map(([k,v])=>[named.get(k.toLowerCase())||k,v]));
     await PAST_CHAIN;if(!LEAD_SP.get(l.id))throw new Error('the lead isn\'t saved yet'); /* its own save comes first */
     let codes=await readCodes();mine=codes.find(k=>k.leadId===l.id); /* a code held from an opening that stopped halfway is used again */
     for(let tries=0;!mine;tries++){
       const seq=nextSeq(alias,codes),code=alias+String(seq).padStart(3,'0'),pid=genId();
-      try{await store.create('code',{Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()});
+      try{await store.create('code',asNamed({Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()}));
         mine={code,projectId:pid};}
       catch(e){ /* the list refuses a code twice: if someone was issued this one a moment ago, take the next */
         codes=await readCodes();
@@ -1530,7 +1535,8 @@ const CLOSE_CHECKS=['Scope delivered / client exceptions recorded','Change order
 const CLOSE_NEXT={Ready:'Issue balance invoice',Submitted:'Director review',Invoiced:'Reconcile & close'};
 const closing=x=>CLOSE_OK&&x.status==='complete'&&needsCloseout(x.p);
 const daysAgo=d=>Math.round((today()-parseDate(d))/864e5);
-const agedLine=x=>x.end?'Work ended '+niceDay(x.end).replace(/, [0-9]+$/,'')+' · '+plural(daysAgo(x.end),'day','days')+' ago':'';
+/* a job marked complete before its last scheduled day has no age yet (the pilot, 2026-12-08: "-27 days ago") */
+const agedLine=x=>{const d=x.end&&niceDay(x.end).replace(/, [0-9]+$/,'');return !x.end?'':daysAgo(x.end)<0?'Work ends '+d:'Work ended '+d+' · '+plural(daysAgo(x.end),'day','days')+' ago';};
 const nowText=()=>new Date().toISOString();
 const whenText=at=>{const d=new Date(at);return isNaN(d)?'':d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
 /* One change to a project's Office columns: on screen at once, saved as exactly these fields
