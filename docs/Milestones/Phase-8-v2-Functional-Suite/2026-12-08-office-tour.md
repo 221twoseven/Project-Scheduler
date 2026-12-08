@@ -52,6 +52,14 @@ than most of the screen, or scrolled off it, the card waits in the bottom right 
 instead of sitting on the work. Timeline's Enter, arrow and Esc keys are not taken, since
 the person is typing.
 
+## Two fixes from the owner's first try (v1.84.2)
+
+- **"+ New lead" opens with the Demo client already picked** during the tour's first step.
+  The step's instruction now reads "Click + New lead, name the job and save. The client
+  DEMO is already picked."
+- **The form no longer dims the tour's card.** A form's own dimming sat on top of the
+  tour's; while a tour is on, forms open without it, since the page is dimmed already.
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in

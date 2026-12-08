@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.84.2 — Dec 8, 2026
+- Office: in the tour, "+ New lead" opens with the Demo client already picked, and the form no longer dims the tour's card.
+
 ## v1.84.1 — Dec 8, 2026
 - Office: the tour now looks like Timeline's: the page dims, the step is spotlit, and the card moves beside it. You can still click and type anywhere on the page. "End tour" reads "Skip tour", as it does in Timeline.
 
