@@ -43,7 +43,7 @@ async function page(o){
   o=o||{};
   const W=boot(APP,{url:'https://example.github.io/Project-Scheduler/office/'+(o.hash||''),officeHome:true,clientsList:true,contactsList:true,leadsList:o.leads!==false,now:'2026-12-03',
     columns:{ShopTimeline_Clients:['Title','field_2','status']},
-    data:{clients,projects,tasks:[],staff:[SAM,KIM],contacts,leads:JSON.parse(JSON.stringify(leads))}}).window;
+    data:{clients,projects,tasks:[],staff:[SAM,KIM,{appId:'s3',Title:'Lee Ito',email:'lee@example.com',depts:'[]',ooo:'[]',role:'Senior Project Manager'}],contacts,leads:JSON.parse(JSON.stringify(leads))}}).window;
   if(o.confirm)W.confirm=o.confirm;
   const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
   const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
@@ -91,8 +91,8 @@ async function run(){
   const [att,cur]=tables();
   ok('Needs Attention: leads and forecasts (the dated one first), then what is ready to open', att.join('|')==='Lobby installation|Pop-up kiosk|Spring concept|Summer float|Trade show booth', att.join('|'));
   ok('Current Projects: the active ones', cur.join('|')==='Holiday windows|Opened from a lead', cur.join('|'));
-  ok('a lead names who is following up', /Qualify inquiry\s*Follow-up: Kim Ng$/.test(txt(row('Lobby installation').children[5])), txt(row('Lobby installation').children[5]));
-  ok('…or that no one is, and what it lacks', /Qualify inquiry\s*No one is following up · Missing: PM, target date, scope$/.test(txt(row('Pop-up kiosk').children[5])), txt(row('Pop-up kiosk').children[5]));
+  ok('a lead names who is following up', /Qualify inquiry\s*Follows up: Kim Ng$/.test(txt(row('Lobby installation').children[5])), txt(row('Lobby installation').children[5]));
+  ok('…or that no one is, and what it lacks', /Qualify inquiry\s*No one is following up · Missing: PM, target end date, scope$/.test(txt(row('Pop-up kiosk').children[5])), txt(row('Pop-up kiosk').children[5]));
   ok('a postponed lead stays a lead, and says so', /^Postponed/.test(txt(row('Summer float').children[5]))&&txt(row('Summer float').children[2])==='Leads');
   ok('a won lead is ready to open', txt(row('Trade show booth').children[2])==='Ready to open'&&txt(row('Trade show booth').children[5])==='Complete setup');
   ok('every value is the locked field, never a figure', qa('#main table.reg tbody td.val').every(td=>!!td.querySelector('.ts-locked')));
@@ -104,7 +104,11 @@ async function run(){
   click(q('#new-lead'));
   const dlg=q('#lead-dlg');
   ok('the form opens as a dialog, titled New lead', dlg.hasAttribute('open')&&txt(q('#lead-h'))==='New lead');
-  ok('its fields, as the wireframe has them, with the contact and the follow-up', qa('#lead-dlg .field > span').map(txt).join('|')==='Project name|Client|Client contact|Project manager|Target date|Location|Follow-up|Scope', qa('#lead-dlg .field > span').map(txt).join('|'));
+  ok('its fields, as the wireframe has them, with the contact and the follow-up', qa('#lead-dlg .field > span').map(txt).join('|')==='Project name|Client|Client contact|Project manager|Target end date|Location|Who follows up|Scope', qa('#lead-dlg .field > span').map(txt).join('|'));
+  /* v1.83.1 (owner, 2026-12-08): project managers lead the Project manager list, by job title or the PM department */
+  const groups=[...q('#ld-pm').querySelectorAll('optgroup')].map(g=>g.label+': '+[...g.querySelectorAll('option')].map(o=>o.text).join(', '));
+  ok('Project manager: project managers first, then everyone else', groups.join(' | ')==='Project managers: Lee Ito, Sam | Everyone else: Kim Ng'&&q('#ld-pm').options[0].text==='Unassigned', groups.join(' | '));
+  ok('Who follows up keeps one plain list', !q('#ld-follow optgroup')&&[...q('#ld-follow').options].map(o=>o.text).join('|')==='No one|Kim Ng|Lee Ito|Sam');
   ok('an inactive client isn\'t offered', [...q('#ld-client').options].map(o=>o.text).join('|')==='Pick a client|Alder Studio|Common Ground');
   ok('the follow-up starts as whoever is signed in', q('#ld-follow').value==='s1');
   click(q('#ld-save'));
@@ -129,7 +133,7 @@ async function run(){
   ok('it opens as a record, marked a lead', txt(q('.rechead .code'))==='Lead · Alder Studio'&&txt(q('#main h1'))==='Lobby installation'&&txt(q('.rechead p'))==='New York · PM: Sam', txt(q('.rechead')));
   const props=()=>qa('#tabpanel dt').map(dt=>txt(dt)+'='+txt(dt.nextElementSibling)).join('|');
   ok('its details', props().startsWith('Client=Alder Studio|Client contact=Robin Chen|Cost code=Not allocated|Project manager=Sam|Delivery / finish=Feb 10, 2027|Location=New York|Scope=Three lobby pieces.'), props());
-  ok('its stage, outcome, follow-up and next action', /Commercial stage=Leads\|Production status=Not scheduled\|Outcome=Open\|Follow-up=Kim Ng\|Next action=Qualify inquiry/.test(props()), props());
+  ok('its stage, outcome, follow-up and next action', /Commercial stage=Leads\|Production status=Not scheduled\|Outcome=Open\|Follows up=Kim Ng\|Next action=Qualify inquiry/.test(props()), props());
   click(qa('.tabs button').find(b=>txt(b)==='Schedule'));
   ok('its Schedule tab says it isn\'t in Timeline yet', txt(q('#tabpanel'))==='Not scheduled yet. A lead reaches Timeline once it\'s opened as a project.');
   click(q('#lead-edit'));
@@ -168,5 +172,11 @@ async function run(){
   ok('no lead field is a money field', !/price|cost|value|amount|budget|invoice|\$/i.test(to), to);
   await go('#/projects');
   ok('a lead opened as a project shows once, as the project', qa('#regtable .nm').filter(a=>txt(a)==='Opened from a lead').length===1);
+  /* v1.83.1 (owner, 2026-12-08): "+ New lead" is on the Projects page too */
+  const nb=q('#main .head #new-lead');
+  ok('the Projects page has "+ New lead" at its head', !!nb&&txt(nb)==='+ New lead'&&txt(q('#main h1'))==='Projects');
+  click(nb);
+  ok('…and it opens the New lead form', q('#lead-dlg').hasAttribute('open')&&txt(q('#lead-h'))==='New lead');
+  click(q('#ld-cancel'));
   ok('the shared data layer knows the leads list', /const LIST_LEADS='SystemsTemp_Leads';/.test(fs.readFileSync(path.join(__dirname,'..','common','common.js'),'utf8')));
 }

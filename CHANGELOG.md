@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.83.1 — Dec 8, 2026
+- Office: opening a project no longer fails with "A column is missing from the list". The cost codes list named one column with a capital letter the app didn't expect; the column is corrected, and Office no longer depends on a column's capitals there.
+- Office: a job marked complete before its last scheduled day now reads "Work ends Jan 4" on Closeout, where it read "-27 days ago".
+- Office: "+ New lead" is now at the top of the Projects page as well as Overview.
+- Office: on the lead form, project managers are listed first under Project manager, then everyone else. "Target date" now reads "Target end date" and "Follow-up" reads "Who follows up", so it is clear which date and which person is meant.
+
 ## v1.83.0 — Dec 8, 2026
 - Office: on the Sample client, an estimate item now takes 2D and 3D print lines, and a material can be added from a short made-up catalog. The print rates are on Estimate Settings. These show how it works; the shop's real print pricing and cost categories are checked later.
 

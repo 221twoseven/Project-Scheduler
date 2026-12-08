@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-08:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.83.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.83.1**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -53,7 +53,8 @@ The lists and columns these need are in one
 [spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md),
 which you apply part by part ("Waiting on someone").
 
-1. **The pilot job**, one new job from lead to closeout, run against v2's tests (item 18).
+1. **The pilot job**, DEMO PROJECT for the client DEMO, from lead to closeout (item 18). Run
+   once on preview on 2026-12-08; the watched run with the Project Director is still to do.
 2. **The backend's case for management** — written
    ([`Backend-Case-for-Management.md`](Backend-Case-for-Management.md)); it still needs the
    measured Azure cost and the three names (item 132).
@@ -67,7 +68,8 @@ which you apply part by part ("Waiting on someone").
 | You | Reply to the spec on tracker #44: "Proceed with fix", or "Clarification:" (item 139) | A changed drafter moving the job to the new drafter's row; dragging jobs between people on the Departments view |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
-| You | Which People spreadsheet, if any, v2 retires; the pilot job's name (item 18) | People's test; the pilot |
+| You | Which People spreadsheet, if any, v2 retires (item 18) | People's test |
+| You, the Project Director | Go through DEMO PROJECT on preview together, from its lead to its closeout: [the first run's record](Milestones/Phase-8-v2-Functional-Suite/2026-12-08-pilot-first-run.md) lists each step (item 18) | Calling the pilot done |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
 | You | The estimating tool's source code, on C: (item 140): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests (item 140) |
 | You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
@@ -139,8 +141,13 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
       - *v2 (owner, 2026-12-03):* the pilot is one new job, from the lead: entered as a lead
         in Office, estimated, opened with its cost code, scheduled in Timeline, closed out.
         It is run on preview against each product's test (Decisions.md, "What v2.0.0
-        means"), with the owner and the Project Director watching. Waits on the steps before
-        it in "Now", and the job's name.
+        means"), with the owner and the Project Director watching.
+      - *2026-12-08, the job is named and run once:* DEMO PROJECT, client DEMO (the Sample
+        client). Claude ran it on preview in the owner's browser (owner: "Claude enters it in
+        the browser"): estimate, approval, opening as DEMO001, two phases in Timeline, budget
+        and invoices, closeout. Two faults found and fixed in v1.83.1; the rest is in
+        [the record](Milestones/Phase-8-v2-Functional-Suite/2026-12-08-pilot-first-run.md).
+      - *Waits on:* the watched run with the Project Director.
 
 - [ ] **132. The backend's case for management** (owner, 2026-12-03: v2 presents as "just
       waiting for management sign off on backend efforts"). One short document for

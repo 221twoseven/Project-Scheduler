@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.83.0">
+<link rel="stylesheet" href="../common/common.css?v=1.83.1">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -275,9 +275,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.83.0"></script>
+<script src="../common/common.js?v=1.83.1"></script>
 <script>
-const APP_VER='1.83.0'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.83.1'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -445,7 +445,7 @@ const isAdmin=()=>STAFF_READ&&rosterAdmin(PEOPLE);
 async function loadAll(){
   const [c,s,p,g]=await Promise.allSettled([readClients(),store.list('staff'),loadProjects(),readConfig(),loadPast(),loadContacts(),loadLeads(),loadEsts(),loadOpening(),loadMoney(),
     store.columns('client').then(cols=>{CCOLS=new Set(cols.map(x=>x.name));}).catch(()=>{})]);
-  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||'',status:it.fields.status||''}));
+  if(s.status==='fulfilled')PEOPLE=s.value.map(it=>({id:it.fields.appId||'',name:it.fields.Title||'',email:it.fields.email||'',admin:adminFlag(it.fields.admin),nickname:it.fields.nickname||'',status:it.fields.status||'',role:it.fields.role||'',depts:safeArr(it.fields.depts)}));
   /* The staff list unreachable: nobody is an admin until it answers (owner, 2026-12-07: "No, nobody
      is"; item 130). The roster a browser once saved no longer decides: one source for who is an admin. */
   STAFF_READ=s.status==='fulfilled';if(!STAFF_READ)PEOPLE=[];
@@ -712,8 +712,8 @@ function leadNext(l){
     :!e?'Qualify inquiry':e.state==='sent'?'Await client approval':'Prepare estimate');
 }
 /* under a lead's next action in a queue: who is chasing it, and what it still lacks */
-function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
-  return (f?'Follow-up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
+function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target end date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
+  return (f?'Follows up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
 const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
 const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
@@ -741,11 +741,12 @@ function regFiltered(rows){
 }
 const recHref=r=>'#/project/'+encodeURIComponent(r.key);
 function paintRegisterFrame(){
-  M().innerHTML='<div class="head"><div class="grow"><h1>Projects</h1><p class="sub">Search the shared project register, including opportunities and historical work.</p></div></div>'
+  M().innerHTML='<div class="head"><div class="grow"><h1>Projects</h1><p class="sub">Search the shared project register, including opportunities and historical work.</p></div>'+(LEADS_OK?'<button class="btn primary" id="new-lead">+ New lead</button>':'')+'</div>'
     +'<div class="stagebar" id="stagebar" role="group" aria-label="Stage"></div>'
     +'<div class="controls"><input id="rq" type="search" placeholder="Search projects, cost codes or clients…" aria-label="Search projects">'
     +'<select id="rclient" aria-label="Filter clients"></select><select id="rpm" aria-label="Filter project managers"></select>'
     +'<span class="n" id="rcount" role="status"></span></div><div id="regtable"></div>';
+  const nl=document.getElementById('new-lead');if(nl)nl.addEventListener('click',()=>openLead(null)); /* as on Overview (owner, 2026-12-08) */
   const q=document.getElementById('rq');q.value=REG.q;
   q.addEventListener('input',()=>{REG.q=q.value;paintRegister();});
   for(const [id,k] of [['rclient','client'],['rpm','pm']])
@@ -801,7 +802,7 @@ function tabBody(r){
       y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null,l&&l.scope?['Scope','<span class="pre">'+esc(l.scope)+'</span>']:null]))
     +panelHtml('Lifecycle & Handoffs',propsHtml([['Commercial stage',chip(r.stage)],
       ['Production status',x?pill(x):y?'Finished before Timeline':'Not scheduled'],
-      l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follow-up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
+      l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follows up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
       x&&(r.stage==='Closing out'||x.p.closeoutStatus==='closed')?['Closeout status',chip(closeoutWord(x.p))]:null,
       ['Next action',esc(r.next)]])
       +'<div class="divider"></div>'+(r.stage==='Closing out'?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Closeout">Review closeout</a>':l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
@@ -943,10 +944,14 @@ function paintOverview(){
   const nl=document.getElementById('new-lead');if(nl)nl.addEventListener('click',()=>openLead(null));
 }
 /* A picker of the people in People; someone who has left it stays offered where they are already named. */
-function peopleOpts(id,name,none){
+/* pmFirst (owner, 2026-12-08): project managers lead the list, under their own heading. A project manager
+   is a job title in People that says so, or the Project Management department Timeline's picker uses. */
+const isPM=p=>/project manager/i.test(p.role||'')||(p.depts||[]).includes('pm');
+function peopleOpts(id,name,none,pmFirst){
   const people=PEOPLE.filter(p=>p.id&&!staffArchived(p)).sort((a,b)=>a.name.localeCompare(b.name)); /* item 129: an archived person is no longer offered */
+  const opt=p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>';
   return '<option value="">'+none+'</option>'+(id&&!people.some(p=>p.id===id)?'<option value="'+esc(id)+'">'+esc(name||'Someone no longer in People')+'</option>':'')
-    +people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+    +(pmFirst&&people.some(isPM)?[['Project managers',people.filter(isPM)],['Everyone else',people.filter(p=>!isPM(p))]].map(([t,ps])=>'<optgroup label="'+t+'">'+ps.map(opt).join('')+'</optgroup>').join(''):people.map(opt).join(''));
 }
 /* The lead form, a dialog over the page it was opened from. While it is open the lead is EDIT
    (kind 'lead'), so a reload, an update and a refresh wait for it as they do for any other edit. */
@@ -959,10 +964,10 @@ function openLead(l){
     +f('ld-name','Project name','<input type="text" autocomplete="off">')
     +f('ld-client','Client','<select><option value="">Pick a client</option>'+clients.map(c=>'<option value="'+esc(c.spId)+'">'+esc(c.name)+'</option>').join('')+'</select>')
     +(CONTACTS_OK?f('ld-contact','Client contact','<select></select>'):'')
-    +f('ld-pm','Project manager','<select>'+peopleOpts(r.pmId,r.pm,'Unassigned')+'</select>')
-    +f('ld-day','Target date','<input type="date">')
+    +f('ld-pm','Project manager','<select>'+peopleOpts(r.pmId,r.pm,'Unassigned',true)+'</select>')
+    +f('ld-day','Target end date','<input type="date">')
     +f('ld-loc','Location','<input type="text" autocomplete="off">')
-    +f('ld-follow','Follow-up','<select>'+peopleOpts(r.followId,r.follow,'No one')+'</select>')
+    +f('ld-follow','Who follows up','<select>'+peopleOpts(r.followId,r.follow,'No one')+'</select>')
     +(l?f('ld-outcome','Outcome','<select>'+Object.keys(OUTCOME).map(k=>'<option value="'+k+'">'+OUTCOME[k]+'</option>').join('')+'</select>'):'')
     +f('ld-scope','Scope','<textarea></textarea>',true)+'</div>'
     +'<p class="formerr" id="ld-err" role="alert"></p>'
@@ -1442,7 +1447,7 @@ function openNeeds(l){
   const e=estsOf(l)[0];
   return [[!(e&&e.state==='approved')&&'an approved estimate',!l.scope&&'a scope'],
     [!(l.pmId||l.pm)&&'a PM',CONTACTS_OK&&!l.contactId&&'a client contact'],
-    [!l.day&&'a target date',!OPENING.cert&&'the date\'s certainty'],
+    [!l.day&&'a target end date',!OPENING.cert&&'the date\'s certainty'],
     [!OPENING.acct&&'a tick'],[!OPENING.tcp&&'a tick']].map(a=>a.filter(Boolean));
 }
 function openTab(r){
@@ -1485,11 +1490,16 @@ async function openProject(l){
   if(!alias){toast('Give the client an alias first: the cost code starts with it.','err');return;}
   let mine=null;OPEN_BUSY=true;SAVING++;setSync('busy');
   try{
+    /* SharePoint tells a column's capitals apart, and the list as first built named one "IssuedAt", which
+       stopped every opening (found by the pilot, 2026-12-08; the owner rebuilt the column as "issuedAt"
+       the same day): a code's row is written under the names the list has, whatever their capitals */
+    const named=new Map([...await store.columns('code').catch(()=>[])].map(c=>[String(c.name).toLowerCase(),String(c.name)]));
+    const asNamed=f=>Object.fromEntries(Object.entries(f).map(([k,v])=>[named.get(k.toLowerCase())||k,v]));
     await PAST_CHAIN;if(!LEAD_SP.get(l.id))throw new Error('the lead isn\'t saved yet'); /* its own save comes first */
     let codes=await readCodes();mine=codes.find(k=>k.leadId===l.id); /* a code held from an opening that stopped halfway is used again */
     for(let tries=0;!mine;tries++){
       const seq=nextSeq(alias,codes),code=alias+String(seq).padStart(3,'0'),pid=genId();
-      try{await store.create('code',{Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()});
+      try{await store.create('code',asNamed({Title:code,clientId:Number(l.clientId),alias,sequence:seq,projectId:pid,leadId:l.id,issuedBy:myName(),issuedAt:new Date().toISOString()}));
         mine={code,projectId:pid};}
       catch(e){ /* the list refuses a code twice: if someone was issued this one a moment ago, take the next */
         codes=await readCodes();
@@ -1530,7 +1540,8 @@ const CLOSE_CHECKS=['Scope delivered / client exceptions recorded','Change order
 const CLOSE_NEXT={Ready:'Issue balance invoice',Submitted:'Director review',Invoiced:'Reconcile & close'};
 const closing=x=>CLOSE_OK&&x.status==='complete'&&needsCloseout(x.p);
 const daysAgo=d=>Math.round((today()-parseDate(d))/864e5);
-const agedLine=x=>x.end?'Work ended '+niceDay(x.end).replace(/, [0-9]+$/,'')+' · '+plural(daysAgo(x.end),'day','days')+' ago':'';
+/* a job marked complete before its last scheduled day has no age yet (the pilot, 2026-12-08: "-27 days ago") */
+const agedLine=x=>{const d=x.end&&niceDay(x.end).replace(/, [0-9]+$/,'');return !x.end?'':daysAgo(x.end)<0?'Work ends '+d:'Work ended '+d+' · '+plural(daysAgo(x.end),'day','days')+' ago';};
 const nowText=()=>new Date().toISOString();
 const whenText=at=>{const d=new Date(at);return isNaN(d)?'':d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
 /* One change to a project's Office columns: on screen at once, saved as exactly these fields
