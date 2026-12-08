@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.84.1 — Dec 8, 2026
+- Office: the tour now looks like Timeline's: the page dims, the step is spotlit, and the card moves beside it. You can still click and type anywhere on the page. "End tour" reads "Skip tour", as it does in Timeline.
+
 ## v1.84.0 — Dec 8, 2026
 - Office: "Take the tour" on the Overview page walks you through one job on the Demo client, from a new lead to a closed project. You do each step yourself; a card at the bottom right says what to do next and marks each step Done. It picks up where you left off after a reload or a trip to Timeline.
 

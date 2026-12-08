@@ -54,14 +54,14 @@ async function run(){
   sec('T1 Take the tour');
   let a=await office({hash:'#/overview'});
   ok('T1 Overview offers "Take the tour" beside "+ New lead"',a.txt(a.q('#main .head #tour-go'))==='Take the tour'&&!!a.q('#main .head #new-lead'));
-  ok('T1 the card is hidden until it starts, and names itself',a.q('#tour').hidden&&a.q('#tour').getAttribute('role')==='region'&&a.q('#tour').getAttribute('aria-label')==='Tour');
+  ok('T1 the card is hidden until it starts, and names itself',a.q('#tour').hidden&&a.q('#tour-card').getAttribute('role')==='region'&&a.q('#tour-card').getAttribute('aria-label')==='Tour');
   { const b=await office({hash:'#/overview',clients:[{__id:'7',Title:'Sample Co',field_2:'SMPL',status:''},clients[1]]});
     ok('T1 with no Sample client there is no tour',!b.q('#tour-go')&&b.q('#tour').hidden); }
 
   sec('T2 starting');
   a.click(a.q('#tour-go'));await wait(100);
   let c=a.card();
-  ok('T2 the first card: step 1 of 11, what a lead is',c.shown&&c.step==='Step 1 of 11'&&c.title==='A job starts as a lead',JSON.stringify(c));
+  ok('T2 the first card: step 1 of 11, what a lead is',c.shown&&c.step==='STEP 1 OF 11'&&c.title==='A job starts as a lead',JSON.stringify(c));
   ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, pick the client Sample Co, name the job and save.',c.act);
   ok('T2 To do: Next waits; there is no step to go back to',c.state==='To do'&&c.nextOff&&c.backOff&&a.q('#tour-state').dataset.k==='warn');
   ok('T2 "+ New lead" is ringed, and nothing covers the page',a.q('#new-lead').classList.contains('tour-at')&&a.qa('.tour-at').length===1&&!a.q('#tour[aria-modal]'));
@@ -78,18 +78,18 @@ async function run(){
     ok('T3 the tour itself writes nothing to SharePoint',a.W.__spCalls.filter(x=>x.method!=='GET').length===n); }
   a.click(a.q('#tour-next'));await wait(150);
   c=a.card();
-  ok('T3 Next opens the new job\'s record',a.W.location.hash==='#/project/lead-'+made+'/Overview'&&c.step==='Step 2 of 11'&&c.title==='One record, lead to closeout',a.W.location.hash);
+  ok('T3 Next opens the new job\'s record',a.W.location.hash==='#/project/lead-'+made+'/Overview'&&c.step==='STEP 2 OF 11'&&c.title==='One record, lead to closeout',a.W.location.hash);
   ok('T3 a step that is only read has nothing to do, and Next is ready',c.act===''&&c.state===''&&!c.nextOff&&!c.backOff);
   a.click(a.q('#tour-next'));await wait(150);
   c=a.card();
   ok('T3 step 3 is on the Estimate tab, To do until the estimate has a price',/\/Estimate$/.test(a.W.location.hash)&&c.title==='Price the job'&&c.state==='To do'&&c.nextOff&&a.q('#tabpanel').classList.contains('tour-at'),a.W.location.hash+' '+JSON.stringify(c)+' '+a.qa('.tour-at').length);
   a.click(a.q('#tour-back'));await wait(150);
-  ok('T3 Back returns to the step before, and its page',a.card().step==='Step 2 of 11'&&/\/Overview$/.test(a.W.location.hash));
+  ok('T3 Back returns to the step before, and its page',a.card().step==='STEP 2 OF 11'&&/\/Overview$/.test(a.W.location.hash));
 
   sec('T4 carrying on after a reload');
   a=await office({hash:'#/clients',kept:{i:3,lead:'L4',had:[]}});
   c=a.card();
-  ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='Step 4 of 11'&&c.title==='Send it, then record the approval'&&a.W.location.hash==='#/clients',JSON.stringify(c));
+  ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='STEP 4 OF 11'&&c.title==='Send it, then record the approval'&&a.W.location.hash==='#/clients',JSON.stringify(c));
   ok('T4 a draft estimate: To do',c.state==='To do'&&c.nextOff);
   a=await office({hash:'#/project/lead-L5/Project%20open',kept:{i:5,lead:'L5',had:[]}});
   c=a.card();
@@ -115,11 +115,25 @@ async function run(){
   sec('T6 the last step');
   a=await office({hash:'#/project/p3/Activity',kept:{i:10,lead:'L3',had:[]}});
   c=a.card();
-  ok('T6 step 11 of 11 ends on Done',c.step==='Step 11 of 11'&&c.title==='Every step is recorded'&&c.next==='Done'&&!c.nextOff);
+  ok('T6 step 11 of 11 ends on Done',c.step==='STEP 11 OF 11'&&c.title==='Every step is recorded'&&c.next==='Done'&&!c.nextOff);
   a.click(a.q('#tour-next'));await wait(100);
   ok('T6 Done ends the tour and says so',a.q('#tour').hidden&&a.kept()===null&&a.qa('#toasts .toast').some(t=>/Tour finished/.test(a.txt(t))));
 
   sec('T7 a kept tour whose job has gone');
   a=await office({hash:'#/overview',kept:{i:4,lead:'gone',had:[]}});
   ok('T7 it is dropped without a word',a.q('#tour').hidden&&a.kept()===null&&!a.q('#toasts .toast')&&!!a.q('#tour-go'));
+
+  sec('T8 it looks as Timeline’s coach marks do (owner, 2026-12-08; v1.84.1)');
+  const fs=require('fs'),off=fs.readFileSync(OFFICE,'utf8'),tl=fs.readFileSync(path.join(__dirname,'..','timeline','index.html'),'utf8');
+  const rule=(src,sel)=>{const i=src.indexOf('\n'+sel+'{');return i<0?'':src.slice(i+sel.length+2,src.indexOf('}',i));};
+  const same=(a,b)=>a.replace(/var\(--acc\)/g,'var(--ts-action)')===b;
+  ok('T8 the spotlight hole and its scrim are Timeline’s, value for value',!!rule(tl,'#coach-hole')&&same(rule(tl,'#coach-hole'),rule(off,'#tour-hole')),rule(off,'#tour-hole'));
+  ok('T8 the card: Timeline’s width, border, shadow and movement',/width:360px;background:#fff;border:1\.5px solid #CBD5E1/.test(rule(off,'#tour-card'))&&/box-shadow:0 10px 30px rgba\(15,23,42,\.25\)/.test(rule(off,'#tour-card'))&&/transition:left \.18s ease-out,top \.18s ease-out/.test(rule(off,'#tour-card')));
+  ok('T8 the pointer goes through the scrim to the page; the card takes it',/pointer-events:none/.test(rule(off,'#tour'))&&/pointer-events:auto/.test(rule(off,'#tour-card')));
+  a.click(a.q('#tour-go'));await wait(100);
+  ok('T8 the way out reads "Skip tour", left of Back and Next',a.txt(a.q('#tour-end'))==='Skip tour'&&a.qa('.tour-btns button').map(a.txt).join('|')==='Skip tour|Back|Next');
+  ok('T8 a hole is drawn on the step’s target and the card is placed',a.q('#tour-hole').style.display===''&&/px$/.test(a.q('#tour-hole').style.width)&&/px$/.test(a.q('#tour-card').style.left)&&/px$/.test(a.q('#tour-card').style.top));
+  a.W.location.hash='#/clients';a.W.dispatchEvent(new a.W.HashChangeEvent('hashchange'));await wait(700);
+  ok('T8 away from the step’s page there is no hole, and the card waits',a.q('#tour-hole').style.display==='none'&&!a.q('#tour').hidden&&a.card().title==='A job starts as a lead');
+  ok('T8 no key is taken from the person typing',!/tourStep\([^)]*\)[^\n]*key|key[^\n]*tourStep/.test(off));
 }

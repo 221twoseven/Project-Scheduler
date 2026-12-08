@@ -995,11 +995,17 @@ its app and kind at 11px muted, an arrow on the right. The footer sits on a 1px 
 muted. Company Settings is a 560px form: 36px fields under 12px semibold labels, each part
 under a 15px `h2` with a rule below it, its button on the right.
 
-Also in `office/`, v1.84.0 (item 141), the tour: its card (`#tour`) is fixed 20px from the bottom
-right, 360px wide, on `--ts-panel` with a `--ts-control-line` border, 10px radius and the dialog's
-shadow; the step label is 11px uppercase muted, the title 15px bold, the instruction 13px
-semibold. The step's target takes `.tour-at`: a 3px `--ts-action` outline, 3px off. Its state is
-the `.chip` (To do = warn, Done = good). No new token.
+Also in `office/`, v1.84.1 (item 141), the tour takes Timeline's coach marks, value for value:
+a fixed layer (`#tour`, z-index 150: above the top bar and menus, below dialogs, reports and
+toasts) holding one spotlight hole (`#tour-hole`: 10px radius, a `0 0 0 9999px rgba(13,19,29,.55)`
+shadow as the scrim, a 2px `--ts-action` outline 2px off, moving in .18s) and one card
+(`#tour-card`: 360px, white, 1.5px `#CBD5E1` border, 14px radius, the dialog's shadow). The step
+label is 11px mono, .1em tracking, uppercase ("STEP 3 OF 11"); the title 15px bold; the body
+13px; buttons 28px, `#EDF1F7`, with Skip tour at the left and Back, Next at the right. Two
+differences, because this tour is hands-on: the layer never takes the pointer, and a target
+taller than 60% of the screen, or scrolled off it, sends the card to the bottom right corner
+instead of over the work. The card sits below its target, else above, else beside it. No new
+token.
 
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto

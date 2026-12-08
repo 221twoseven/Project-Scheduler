@@ -15,6 +15,10 @@ release-by-release record.
       invoices and closes it out. A card says what to do and marks each step done from the
       data.
       **Shipped v1.84.0 (PR #281, 2026-12-08).**
+      - *2026-12-08, restyled (v1.84.1, PR #282):* the owner: "Match tour styles and formatting
+        in timeline. All overlays, moving coach marks and feature highlights should match what
+        we developed before." The tour now has Timeline's scrim, spotlight hole and moving
+        card, with Timeline's values; the pointer still goes through to the page.
       - *Limits left in place, 2026-12-08:* the card does not follow the person into
         Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
         client. Where a tour stands is kept in the browser, not with the person.
