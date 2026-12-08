@@ -62,7 +62,7 @@ async function run(){
   a.click(a.q('#tour-go'));await wait(100);
   let c=a.card();
   ok('T2 the first card: step 1 of 11, what a lead is',c.shown&&c.step==='STEP 1 OF 11'&&c.title==='A job starts as a lead',JSON.stringify(c));
-  ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, pick the client Sample Co, name the job and save.',c.act);
+  ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, name the job and save. The client Sample Co is already picked.',c.act);
   ok('T2 To do: Next waits; there is no step to go back to',c.state==='To do'&&c.nextOff&&c.backOff&&a.q('#tour-state').dataset.k==='warn');
   ok('T2 "+ New lead" is ringed, and nothing covers the page',a.q('#new-lead').classList.contains('tour-at')&&a.qa('.tour-at').length===1&&!a.q('#tour[aria-modal]'));
   ok('T2 the offer is gone while the tour is on',!a.q('#tour-go'));
@@ -71,7 +71,7 @@ async function run(){
   sec('T3 step 1: make a lead');
   a.click(a.q('#new-lead'));await wait(50);
   ok('T3 the lead form opens over the tour',a.q('#lead-dlg').hasAttribute('open'));
-  a.set(a.q('#ld-name'),'Tour job');a.set(a.q('#ld-client'),'7');a.click(a.q('#ld-save'));await wait(900);
+  ok('T3 the Sample client is already picked (v1.84.2)',a.q('#ld-client').value==='7');a.set(a.q('#ld-name'),'Tour job');a.click(a.q('#ld-save'));await wait(900);
   c=a.card();const made=a.kept().lead;
   ok('T3 a new lead for the Sample client marks the step Done',c.state==='Done'&&!c.nextOff&&!!made&&!['L1','L3','L4','L5'].includes(made)&&a.q('#tour-state').dataset.k==='good',JSON.stringify(c));
   { const n=a.W.__spCalls.filter(x=>x.method!=='GET').length;await wait(700);

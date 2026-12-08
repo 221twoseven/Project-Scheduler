@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.84.1">
+<link rel="stylesheet" href="../common/common.css?v=1.84.2">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -232,6 +232,7 @@ progress.bar{display:block;width:100%;height:6px;margin:8px 0 4px;accent-color:v
 .qline a{color:var(--ts-link);font-weight:600;text-decoration:none}
 dialog.modal{width:560px;margin:auto;border:0;color:inherit} /* the page's reset zeroes the margin that centres a dialog */
 dialog.modal::backdrop{background:rgba(8,15,26,.5)}
+body.tour-on dialog.modal::backdrop{background:transparent} /* the tour has dimmed the page already: a second dimming would cover its card (owner, 2026-12-08) */
 dialog.modal h3{margin-bottom:14px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .formgrid .full{grid-column:1/-1}
@@ -302,9 +303,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.84.1"></script>
+<script src="../common/common.js?v=1.84.2"></script>
 <script>
-const APP_VER='1.84.1'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.84.2'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -985,7 +986,7 @@ function peopleOpts(id,name,none,pmFirst){
    (kind 'lead'), so a reload, an update and a refresh wait for it as they do for any other edit. */
 function openLead(l){
   const d=document.getElementById('lead-dlg'),me=staffMe(PEOPLE);
-  const r=EDIT={kind:'lead',_new:!l,...(l||{id:genId(),name:'',clientId:'',contactId:'',pmId:'',pm:'',day:'',location:'',scope:'',outcome:'',followId:(me&&me.id)||'',follow:'',projectId:''})};
+  const r=EDIT={kind:'lead',_new:!l,...(l||{id:genId(),name:'',clientId:TOUR&&!TOUR.i&&tourClient()?String(tourClient().spId):'' /* the tour's first step: its client is picked already */,contactId:'',pmId:'',pm:'',day:'',location:'',scope:'',outcome:'',followId:(me&&me.id)||'',follow:'',projectId:''})};
   const clients=CLIENTS.filter(c=>c.spId&&(c.status!=='inactive'||String(c.spId)===r.clientId)).sort((a,b)=>a.name.localeCompare(b.name));
   const f=(id,label,body,full)=>'<label class="field'+(full?' full':'')+'"><span>'+label+'</span>'+body.replace('>',' id="'+id+'">')+'</label>';
   d.innerHTML='<h3 id="lead-h">'+(l?'Edit project details':'New lead')+'</h3><div class="formgrid">'
@@ -1477,7 +1478,7 @@ const tourMoney=()=>{const l=tourLead();return (l&&MONEY.get(l.projectId))||{inv
    with done() saying when it has been done; a step with neither is read and passed. */
 const TOUR_STEPS=[
   {tab:'',sel:'#new-lead',t:'A job starts as a lead',b:'Every job is entered once, here, as a lead: its client, project manager, target end date and scope.',
-   act:()=>'Click + New lead, pick the client '+tourClient().name+', name the job and save.',
+   act:()=>'Click + New lead, name the job and save. The client '+tourClient().name+' is already picked.',
    done:()=>{const l=tourLead()||tourLeads().find(l=>!TOUR.had.includes(l.id));if(l&&TOUR.lead!==l.id){TOUR.lead=l.id;tourKeep();}return !!l;}},
   {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'The lead becomes this record. Each tab is a stage of the job. This is the Demo client: every figure is made up.'},
   {tab:'Estimate',sel:'#tabpanel',t:'Price the job',b:'Items, with labor, materials, print and install lines. Totals work themselves out as you type.',
