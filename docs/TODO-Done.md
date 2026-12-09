@@ -19,6 +19,10 @@ release-by-release record.
         in timeline. All overlays, moving coach marks and feature highlights should match what
         we developed before." The tour now has Timeline's scrim, spotlight hole and moving
         card, with Timeline's values; the pointer still goes through to the page.
+      - *2026-12-09, an arrow in open forms (v1.84.3):* the owner: "If a coach mark is not
+        clickable because of an open dialog waiting for user input, add an arrow pointing at
+        the fields for the user to fill in." An open form now shows an arrow on the next
+        empty field a job needs, then on the form's button.
       - *Limits left in place, 2026-12-08:* the card does not follow the person into
         Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
         client. Where a tour stands is kept in the browser, not with the person.

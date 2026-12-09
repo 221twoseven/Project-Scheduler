@@ -8,6 +8,7 @@
    T5 End tour
    T6 the last step
    T7 a kept tour whose job has gone is dropped
+   T9 a form open over the tour: an arrow on the next field to fill in (v1.84.3)
    Run: node tests/test-v1840.js timeline/index.html  (or via tests/run.js) */
 const path=require('path');
 const {boot,suite}=require('./harness');
@@ -32,7 +33,7 @@ const estimates=[E('61','E1','L1','approved',FIG(10)),E('63','E3','L3','approved
 const money=[{__id:'71',Title:'p3',figures:JSON.stringify({v:1,budget:700,actual:650,commitments:0,toFinish:0,invoices:[{id:'i1',number:'INV-001',date:'2026-09-10',amount:500,paid:500}]})}];
 const SAM={appId:'s1',Title:'Sam',email:'user@example.com',depts:'["pm"]',ooo:'[]',admin:'1'};
 
-(async()=>{try{await run();}catch(e){ok('suite threw: '+(e&&e.stack||e),false);}done();})();
+(async()=>{try{await run();await arrows();}catch(e){ok('suite threw: '+(e&&e.stack||e),false);}done();})();
 
 async function office(o){
   o=o||{};
@@ -136,4 +137,27 @@ async function run(){
   a.W.location.hash='#/clients';a.W.dispatchEvent(new a.W.HashChangeEvent('hashchange'));await wait(700);
   ok('T8 away from the step’s page there is no hole, and the card waits',a.q('#tour-hole').style.display==='none'&&!a.q('#tour').hidden&&a.card().title==='A job starts as a lead');
   ok('T8 no key is taken from the person typing',!/tourStep\([^)]*\)[^\n]*key|key[^\n]*tourStep/.test(off));
+}
+
+/* v1.84.3 (owner, 2026-12-09): a form open over the tour shows an arrow on the next field to fill in */
+async function arrows(){
+  sec('T9 an arrow walks the open form');
+  const a=await office({hash:'#/overview'}),at=()=>(a.q('.tour-next')||{}).id||'';
+  a.click(a.q('#new-lead'));await wait(100);
+  ok('T9 outside a tour the form has no arrow',!!a.q('#ld-name')&&!a.q('.tour-next'));
+  a.click(a.q('#ld-cancel'));await wait(50);
+  a.click(a.q('#tour-go'));await wait(100);a.click(a.q('#new-lead'));await wait(100);
+  ok('T9 in the tour it starts on the project name',at()==='ld-name',at());
+  a.set(a.q('#ld-name'),'Sample arrows');await wait(50);
+  ok('T9 it stays on a field while the person is in it',at()==='ld-name',at());
+  a.q('#ld-pm').focus();await wait(50);
+  ok('T9 then the next empty field a job needs; the client is picked already',at()==='ld-pm'&&a.q('#ld-client').value==='7',at());
+  a.set(a.q('#ld-pm'),a.q('#ld-pm').options[a.q('#ld-pm').options.length-1].value);await wait(50);
+  ok('T9 a pick moves it on: the target end date',at()==='ld-day',at());
+  a.set(a.q('#ld-day'),'2027-01-15');await wait(50);
+  ok('T9 then the scope',at()==='ld-scope',at());
+  a.set(a.q('#ld-scope'),'A made-up scope');await wait(50);
+  ok('T9 with nothing left to fill in it points at Save',at()==='ld-save'&&a.qa('.tour-next').length===1,at());
+  const off=require('fs').readFileSync(OFFICE,'utf8');
+  ok('T9 the arrow is drawn inside the form, with the hole’s ring',/\.tour-next\{outline:2px solid var\(--ts-action\);outline-offset:2px\}/.test(off)&&/\.field:has\(>\.tour-next\)::before,\.btn\.tour-next::before\{/.test(off));
 }

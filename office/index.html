@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.84.2">
+<link rel="stylesheet" href="../common/common.css?v=1.84.3">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -165,6 +165,14 @@ a.link{display:inline-block;text-decoration:none}
 .tour-btns .btn.primary{background:var(--ts-action);border-color:var(--ts-action-hover);color:#fff}
 #tour-end{margin-right:auto}
 body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from under the card */
+/* A form open over the tour: the card can be read but not clicked, so an arrow inside the form points
+   at the next field to fill in, then at its button (owner, 2026-12-09). The ring is the hole's outline. */
+.tour-next{outline:2px solid var(--ts-action);outline-offset:2px}
+.field:has(>.tour-next),.btn.tour-next{position:relative}
+.field:has(>.tour-next)::before,.btn.tour-next::before{content:'';position:absolute;border:8px solid transparent;border-top:10px solid var(--ts-action);border-bottom:0;animation:tour-nudge .6s ease-in-out infinite alternate}
+.field:has(>.tour-next)::before{top:3px;right:10px}
+.btn.tour-next::before{top:-17px;left:50%;margin-left:-8px}
+@keyframes tour-nudge{to{transform:translateY(3px)}}
 .chip[data-k="blue"]{background:var(--ts-selected);color:var(--ts-link)}
 .trail{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:var(--ts-muted)}
 .trail a{color:var(--ts-link);text-decoration:none}
@@ -303,9 +311,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.84.2"></script>
+<script src="../common/common.js?v=1.84.3"></script>
 <script>
-const APP_VER='1.84.2'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.84.3'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -1530,8 +1538,20 @@ function tourShow(){
   const at=document.querySelector(st.sel);
   document.querySelectorAll('.tour-at').forEach(x=>{if(x!==at)x.classList.remove('tour-at');});
   if(at)at.classList.add('tour-at'); /* marks the step's target; the hole draws it */
-  tourPlace(at);
+  tourPlace(at);tourPoint();
 }
+/* A form is open over the tour: the arrow goes to the first empty field a job needs before it can be
+   opened (the opening checks ask for each), then to the form's button. It stays on a field while the
+   person types in it, and skips a contact list with no contact to pick. */
+const TOUR_FIELDS=['ld-name','ld-client','ld-contact','ld-pm','ld-day','ld-scope','es-day','es-text','rs-text'];
+function tourPoint(){
+  const d=document.querySelector('dialog[open]'),was=document.querySelector('.tour-next');
+  const at=!TOUR||!d?null:was&&was===document.activeElement&&was.tagName!=='SELECT'?was
+    :TOUR_FIELDS.map(id=>document.getElementById(id)).find(el=>el&&!el.value&&!(el.tagName==='SELECT'&&el.options.length<2))||d.querySelector('.foot .btn.primary');
+  if(was&&was!==at)was.classList.remove('tour-next');
+  if(at)at.classList.add('tour-next');
+}
+for(const k of ['focusin','change'])document.getElementById('lead-dlg').addEventListener(k,()=>setTimeout(tourPoint,0)); /* on to the next field at once */
 /* Timeline's placement: the hole 6px round the target; the card below it, else above, else beside.
    Where Timeline holds the card inside a target too big for any of those, this one goes to the bottom
    right corner, so it never sits on the fields the person is filling in; so does a target scrolled off
