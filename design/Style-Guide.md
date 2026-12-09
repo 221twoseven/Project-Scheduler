@@ -1019,6 +1019,10 @@ triangle, at the hole's left edge pointing right, nudging 3px every .6s); the ca
 by the rule above. The control is brought into view once, clear of the top bar and the card
 (`.tour-at`: scroll margin 120px above, 240px below). No new token.
 
+Also in `office/`, v1.85.0 (item 141): a report's step shows the report small inside the card
+(`#tour-prev`: 150px tall, 1px `--ts-line` border, 6px radius, white, the report's own markup at
+half size, clipped; hidden from a screen reader). No new token.
+
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
 width, 260px at most). No new token.

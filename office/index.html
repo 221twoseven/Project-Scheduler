@@ -158,7 +158,9 @@ a.link{display:inline-block;text-decoration:none}
 #tour-title{font-size:15px;font-weight:700;color:#0D131D;margin:4px 0 6px}
 #tour-body,#tour-do{font-size:13px;line-height:1.4;color:#33415A;margin:0}
 #tour-do{font-weight:600;margin-top:8px}
-#tour-do:empty,#tour-state:empty{display:none}
+#tour-do:empty,#tour-state:empty,#tour-prev:empty{display:none}
+#tour-prev{height:150px;margin-top:10px;overflow:hidden;border:1px solid var(--ts-line);border-radius:6px;background:#fff;pointer-events:none} /* a report, small: its real markup at half size */
+#tour-prev>div{width:200%;padding:14px;transform:scale(.5);transform-origin:0 0}
 .tour-btns{display:flex;align-items:center;gap:8px;margin-top:12px}
 .tour-btns .btn{height:28px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500;background:#EDF1F7;border:1px solid var(--ts-line);color:#33415A}
 .tour-btns .btn:disabled{opacity:.4;cursor:default}
@@ -301,7 +303,7 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 <div id="tour" hidden>
   <div id="tour-hole"></div>
   <aside id="tour-card" role="region" aria-label="Tour">
-    <div aria-live="polite"><div id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-body"></p><p id="tour-do"></p></div>
+    <div aria-live="polite"><div id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-body"></p><p id="tour-do"></p></div><div id="tour-prev" aria-hidden="true"></div>
     <div class="tour-btns"><button class="btn" id="tour-end" title="End the tour. Take the tour on Overview starts it again">Skip tour</button><span class="chip" id="tour-state"></span><button class="btn" id="tour-back">Back</button><button class="btn primary" id="tour-next">Next</button></div>
   </aside>
 </div>
@@ -1476,7 +1478,7 @@ function bindEst(r){
    step when the data shows it done. It looks as Timeline's coach marks do, but never blocks the page, and it stays in Office: the
    schedule step sends the person to Timeline and waits for them to come back.
    Where it stands is kept in this browser (TOUR_KEY), so a reload or a trip to Timeline picks it up. */
-const TOUR_KEY='officeTour_v1';
+const TOUR_KEY='officeTour_v2';
 let TOUR=null; /* {i: the step, lead: the job made in step 1, had: the sample client's leads before it} */
 const tourClient=()=>CLIENTS.find(c=>c.status==='sample'&&c.spId);
 const tourCan=()=>!!tourClient()&&LEADS_OK&&ESTS_OK;
@@ -1489,6 +1491,13 @@ const tourMoney=()=>{const l=tourLead();return (l&&MONEY.get(l.projectId))||{inv
    with done() saying when it has been done; a step with neither is read and passed. next: while the
    step is to do, the selector of the one control to use now; the ring, the card and an arrow go to it
    (owner, 2026-12-09: "coach marks right next to the field they're referring to"). */
+/* what each report is for (owner, 2026-12-09); its mark shows the job's own, small */
+const TOUR_REP={invoice:'What the client sees: each item by location, with quantity, rate and amount, then tax and the total.',
+  labor:'Estimated hours and labor cost by department. Time Clock columns fill in once TimeClock+ is connected.',
+  bom:'Every material to buy, added up across items: quantity, average unit cost, cost and invoiced.',
+  out:'Outsourced services, crates and shipping, added up the same way.',
+  hours:'Hours for each item and line, by department: what the shop plans from.',
+  matcost:'Material and service cost, item by item.'};
 const TOUR_STEPS=[
   {tab:'',sel:'#new-lead',t:'A job starts as a lead',b:'Every job is entered once, here, as a lead: its client, project manager, target end date and scope.',
    act:()=>'Click + New lead, name the job and save. The client '+tourClient().name+' is already picked.',next:()=>'#new-lead',
@@ -1506,15 +1515,14 @@ const TOUR_STEPS=[
    act:()=>'Click Mark as sent, then Record client approval.',
    next:()=>'[data-est="'+((estsOf(tourLead())[0]||{}).state==='sent'?'approve':'sent')+'"]',
    done:()=>(estsOf(tourLead())[0]||{}).state==='approved'},
-  {tab:'Estimate',sel:'.rep-pick',t:"The workbook's six reports",b:'Each opens as a page to print or save as a PDF.'},
+  ...EST_REPORTS.map(([k,t])=>({tab:'Estimate',sel:'[data-rep="'+k+'"]',t,rep:k,b:TOUR_REP[k]+' Click it to open the full page, then Print or save as a PDF.'})),
   {tab:'Project open',sel:'#tabpanel .panel',t:'Open the project',b:'Five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
    act:()=>'Finish the five checks and click Open project. Edit details adds anything a check says is missing.',
    next:()=>{const n=openNeeds(tourLead()); /* what the lead's own form holds first, then the picks and ticks on this page */
      return n[0].includes('a scope')||n[1].length||n[2].includes('a target end date')?'#lead-edit':!OPENING.cert?'#op-cert':!OPENING.acct?'#op-acct':!OPENING.tcp?'#op-tcp':'#op-go';},
    done:()=>!!tourLead().projectId},
-  {tab:'Schedule',sel:'#tabpanel a',t:'Schedule it in Timeline',b:'Phases, people and dates are set in Timeline. Office shows the result here.',
-   act:()=>'Open it in Timeline and tick a department in the panel at the bottom. Then come back here.',next:()=>'#tabpanel a',
-   done:()=>(((tourRow()||{}).x||{}).ts||[]).length>0||['Closing out','Closed'].includes((tourRow()||{}).stage)},
+  /* read and passed (owner, 2026-12-09: "everyone knows how to use it already"): nothing is asked of Timeline */
+  {tab:'Schedule',sel:'#tabpanel',t:'Schedule it in Timeline',b:'Edit the project in Timeline to add its phases, team members and assignments. Everything scheduled there is reflected here in Office.'},
   {tab:'Financials',sel:'#tabpanel .panel',t:'Budget and costs',b:"Type the budget and costs; the forecast and margin are worked out. Real jobs' figures stay locked until the Systems database.",
    act:()=>'Type a cost budget.',next:()=>'[data-m="budget"]',done:()=>tourMoney().budget>0},
   {tab:'Financials',sel:'[data-madd]',t:'Invoices',b:'Add each invoice and what has been paid. Billing totals follow.',
@@ -1553,8 +1561,10 @@ function tourShow(){
   document.getElementById('tour-hole').classList.toggle('do',!!to);
   document.querySelectorAll('.tour-at').forEach(x=>{if(x!==at)x.classList.remove('tour-at');});
   if(at)at.classList.add('tour-at'); /* marks the step's target; the hole draws it */
-  const key=TOUR.i+nx;if(to&&key!==TOUR_SEEN&&to.scrollIntoView&&!document.querySelector('dialog[open]'))to.scrollIntoView({block:'nearest'}); /* once per control: the person may scroll away after */
-  if(to||!nx)TOUR_SEEN=key;
+  const key=TOUR.i+nx,see=to||(st.rep&&at),e=st.rep&&estsOf(tourLead())[0];
+  if(key!==TOUR_SEEN)document.getElementById('tour-prev').innerHTML=e?'<div>'+estReport(st.rep,estFig(e))+'</div>':'';
+  if(see&&key!==TOUR_SEEN&&see.scrollIntoView&&!document.querySelector('dialog[open]'))see.scrollIntoView({block:'nearest'}); /* once per control: the person may scroll away after */
+  if(see||!(nx||st.rep))TOUR_SEEN=key;
   tourPlace(at);tourPoint();
 }
 /* A form is open over the tour: the arrow goes to the first empty field a job needs before it can be
@@ -1746,6 +1756,7 @@ function closeTab(r){
     :st==='closed'?'<p class="mut">Administrative closeout complete.</p>'
     :x.status!=='complete'?'<p class="mut">Mark the job complete when the work is done. Closeout starts from there.</p>'+btn('complete','Mark production complete',1) /* item 143: completion is marked here, not in Timeline */
     :!needsCloseout(p)?'<p class="mut">Finished before Office ran closeout.</p>'+btn('start','Start closeout'):'';
+  const owed=st==='ready'&&p.billingStatus==='invoiced'&&moneyOn(r)?moneyOut(r).outstanding:0; /* closing still works: payment and closure are separate events */
   const acts=!eligible?'':st==='submitted'?btn('verify','Verify closeout',1)+btn('return','Return to PM')
     :st==='ready'&&p.billingStatus!=='invoiced'?btn('invoice','Record invoice sent',1)+btn('exception','Accounting exception')
     :st==='ready'?btn('finish','Confirm reconciliation &amp; close',1):st==='hold'?btn('resolve','Resolve exception'):'';
@@ -1755,11 +1766,11 @@ function closeTab(r){
       +CLOSE_CHECKS.map((t,i)=>'<div class="oline"><input type="checkbox" id="cl-'+(i+1)+'" data-tick="'+(i+1)+'"'+(ticks.has(String(i+1))?' checked':'')+(pm?'':' disabled')+'><label class="grow" for="cl-'+(i+1)+'">'+t+'</label></div>').join('')
       +(p.closeNote&&(st==='returned'||st==='hold')?'<p class="mut">Reason: '+esc(p.closeNote)+'</p>':'')
       +(foot?'<div class="divider"></div>'+foot:''))
-    +panelHtml('Verification & Accounting',propsHtml([['PM submission',st===''||st==='open'?'Pending':esc(word)],
+    +panelHtml('Verification & Accounting',propsHtml([['PM submission',st===''||st==='open'?'Pending':st==='returned'?'Returned':'Submitted'], /* the job's state is the chip's to say (the pilot, 2026-12-08: it read "Closed") */
       ['Director verification',st==='ready'||st==='closed'?'Verified':'Pending'],
       ['Final invoice',p.billingStatus==='invoiced'?chip('Invoiced'):p.billingStatus==='exception'?chip('Exception'):'Pending'],
       ['Final invoice amount',moneyOn(r)?(moneyOut(r).final==null?'—':money(moneyOut(r).final)):lockedField()],['Reconciliation',st==='closed'?'Complete':'Pending']])
-      +(acts?'<div class="divider"></div><div class="foot">'+acts+'</div>':'')
+      +(acts?'<div class="divider"></div>'+(owed>0?'<p class="mut" id="cl-owed">'+money(owed)+' is still outstanding on this job\'s invoices.</p>':'')+'<div class="foot">'+acts+'</div>':'')
       +'<div class="divider"></div><p class="mut">Invoice issued, payment received and administrative closure are separate events.</p>')+'</div>';
 }
 /* a step that needs a reason asks for it in the dialog the lead form uses */
