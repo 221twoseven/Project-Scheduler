@@ -59,11 +59,12 @@ function prompt1(){
      /Hermes Windows/.test(rows[0].textContent)&&/ago/.test(rows[0].textContent),
      rows[0].textContent);
 
-  const done=doc.querySelector('#pmlate-list button[data-act="done"][data-id="p2"]');
-  click(done);
+  /* item 143 (owner, 2026-12-09): a job is marked complete in Office; the prompt only opens it */
+  ok('the prompt has no Mark complete; each row opens its project',
+     !doc.querySelector('#pmlate-list button[data-act="done"]')&&doc.querySelectorAll('#pmlate-list button[data-act="open"]').length===2);
+  ok('its hint sends the PM to Office to complete a job', /mark it complete in Office/.test(doc.querySelector('#pmlate-overlay .hint').textContent));
+  E("saveState({projects:ST.projects.map(x=>x.id==='p2'?{...x,status:'complete'}:x),tasks:ST.tasks});pmLatePaint();") /* as Office writes it */
   setTimeout(()=>{
-    ok('Mark complete filed the shared status value',
-       E("ST.projects.find(p=>p.id==='p2').status")==='complete');
     ok('its row left the list', doc.querySelectorAll('#pmlate-list .pml-row').length===1);
     click(doc.getElementById('pmlate-later'));
     ok('Later dismisses the prompt', !ovOn());
@@ -77,21 +78,16 @@ function pageButton(){
   win.location.hash='#/project/p1';
   win.dispatchEvent(new win.Event('hashchange'));
   setTimeout(()=>{
-    sec('saved page · Mark complete clears the late shouts');
+    sec('saved page · a job completed in Office clears the late shouts');
     const meta=()=>doc.getElementById('pp-meta').textContent;
     ok('the late project shouts before (Overdue + warning)',
        /Overdue by/.test(meta())&&/runs past the install/.test(meta()), meta().slice(0,120));
-    const cmp=doc.getElementById('pp-complete');
-    ok('the footer has the button', !!cmp&&cmp.textContent==='Mark complete',
-       cmp&&cmp.textContent);
-    click(cmp);
+    ok('the footer has no Mark complete', !doc.getElementById('pp-complete'));
+    E("saveState({projects:ST.projects.map(x=>x.id==='p1'?{...x,status:'complete'}:x),tasks:ST.tasks});ppPaintMeta(ppProject());")
     setTimeout(()=>{
       ok('the status filed', E("ST.projects.find(p=>p.id==='p1').status")==='complete');
       ok('the overdue cell cleared', !/Overdue by/.test(meta()), meta().slice(0,120));
       ok('the late warning cleared', !/runs past the install/.test(meta()));
-      const cmp2=doc.getElementById('pp-complete');
-      ok('the button now reads complete and disables',
-         !!cmp2&&cmp2.disabled&&/Complete/.test(cmp2.textContent), cmp2&&cmp2.textContent);
       setTimeout(draftPage,300);
     },400);
   },700);

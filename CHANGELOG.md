@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.85.0 — Dec 9, 2026
+- A job is now marked complete in Office, not Timeline: its Closeout tab has "Mark production complete", and closeout starts from there. Timeline's "Mark complete" buttons are gone. A job still completes by itself once its last install or shipping date has passed.
+- Office: the tour no longer sends you into Timeline. Its Timeline step explains what is scheduled there and moves on with Next; "Mark production complete" is the first click of its closeout step.
+- Office: the tour explains each of the six reports in its own step, with a small preview of that report for the job you just priced.
+- Office: on Closeout, "PM submission" reads "Submitted" once the PM has submitted (it read "Closed" on a closed job), and closing a job with an unpaid invoice now says how much is still outstanding.
+
 ## v1.84.4 — Dec 9, 2026
 - Office: through the whole tour, the highlight, an arrow and the tour's card now go to the exact button or field to use next (Create estimate, Add item, the hours, Mark as sent, each opening check, the budget, each closeout step) and move on as you finish each one.
 

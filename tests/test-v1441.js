@@ -69,7 +69,7 @@ async function main(){
   ok('the stored field is still jobCode', E("projToFields(projById('p1')).jobCode")==='WMU004'&&E("'costCode' in projToFields(projById('p1'))")===false);
 
   sec('R4 — the plain word "job" stays');
-  for(const w of ['spans job','Every job, one list','The job at a glance','The job has ended'])
+  for(const w of ['spans job','Every job, one list','The job at a glance'])
     ok('"'+w+'" is still in the app', src.includes(w));
 
   sec('Q5 — Changelog rows name fields in plain words');

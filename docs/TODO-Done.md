@@ -7,6 +7,25 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **144. Two Closeout fixes from the pilot run** (found 2026-12-08; owner's choices,
+      2026-12-09). "PM submission" reads "Submitted" once the PM has submitted, and
+      "Returned" while it is sent back; it read "Closed" on a closed job. Closing a job whose
+      invoices are not fully paid shows "$… is still outstanding on this job's invoices."
+      above the button; closing still works ("Warn, but allow").
+      **Shipped v1.85.0 (PR #286, 2026-12-09).**
+      - *Limits left in place, 2026-12-09:* only the Sample client has invoices in Office,
+        so only its jobs can show the warning until the Systems database.
+- [x] **143. A job is marked complete in Office, not Timeline** (owner, 2026-12-09: "project
+      completion should be marked in office, not timeline"). Office's Closeout tab has
+      "Mark production complete" on a running job; it writes the project's status and
+      closeout starts. Timeline's two "Mark complete" buttons (the project page's footer and
+      the PM's late-jobs prompt) are removed. Decided with the owner the same day: remove
+      Timeline's button; the Office button sits on the Closeout tab; a job still completes by
+      itself after its last install or shipping date.
+      **Shipped v1.85.0 (PR #286, 2026-12-09).**
+      - *Limits left in place, 2026-12-09:* Timeline's Setup still has its Status picker,
+        Complete included: it is how a job is reopened. Office is open to admins only, so
+        someone who isn't an admin can no longer mark a job complete with a button.
 - [x] **142. The deploy waits for its package to be listed** (owner, 2026-12-09: "add the wait
       to the deploy workflow"). Two deploys to preview failed with "No artifacts named
       github-pages": GitHub had not yet listed the package the step before had uploaded.
@@ -36,6 +55,11 @@ release-by-release record.
         Coach marks right next to the field they're referring to, arrows at highlighted
         fields". While a step is to do, the highlight, an arrow and the card sit on the one
         control to use next, and move on as each is done.
+      - *2026-12-09, sixteen steps (v1.85.0, PR #286):* the owner: "Tour should not direct
+        to open timeline (everyone knows how to use it already)", and "make sure each type of
+        export PDF and reports is explained in the tour, with a small export preview shown in
+        the coach mark". The Timeline step is read and passed; each of the six reports has
+        its own step with a preview of the job's own report.
       - *Limits left in place, 2026-12-08:* the card does not follow the person into
         Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
         client. Where a tour stands is kept in the browser, not with the person.

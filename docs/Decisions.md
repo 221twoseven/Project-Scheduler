@@ -498,6 +498,14 @@ across the suite: each fact is created in one product and read everywhere else.
   single-source-of-truth cutover (2026-08-28), then for the shared-registries cutover
   (2026-09-24). Today's ruling returns to that intent.
 
+### A job is marked complete in Office
+
+Owner, 2026-12-09: "project completion should be marked in office, not timeline." Office's
+Closeout tab carries "Mark production complete"; closeout starts from that click. Timeline
+has no button for it (item 143, v1.85.0). Two things stay as they were, by the owner's choice
+the same day: a job whose last install or shipping date has passed completes by itself, and
+Timeline's Setup keeps its Status picker, which is how a job is reopened.
+
 ### The company's one project list is Timeline's list (was D1)
 
 *Ruled 2026-12-03 (owner): `ShopTimeline_Projects`.* Office opens each job there (item

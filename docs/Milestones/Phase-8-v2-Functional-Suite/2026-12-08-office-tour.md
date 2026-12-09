@@ -101,6 +101,26 @@ A control below the fold is scrolled into view once; the person can scroll away 
 
 ![](screenshots/after-tour-next-control.png)
 
+## Sixteen steps (v1.85.0, PR #286)
+
+The owner, 2026-12-09, before sharing it with the Project Director:
+
+- **The Timeline step is read and passed.** "Tour should not direct to open timeline
+  (everyone knows how to use it already)". Its mark now reads "Edit the project in
+  Timeline to add its phases, team members and assignments. Everything scheduled there is
+  reflected here in Office." and Next is lit at once.
+- **Each report has its own step** ("make sure each type of export PDF and reports is
+  explained in the tour, with a small export preview shown in the coach mark"): Invoice,
+  Labor Review, Bill of Materials, Outsourcing, Hours Per Item, Material Cost Per Item.
+  Each mark sits on the report's button, says what the report is for, and shows that
+  report for the job just priced, small. That makes sixteen steps, from eleven.
+- **Completion is marked in Office** (item 143): "Mark production complete" is the first
+  click of the closeout step.
+
+A tour left open under the old eleven-step numbering is dropped, not resumed.
+
+![](screenshots/after-tour-report-step.png)
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in
