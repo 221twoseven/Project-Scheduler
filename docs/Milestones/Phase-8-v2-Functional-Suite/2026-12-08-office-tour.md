@@ -60,6 +60,25 @@ the person is typing.
 - **The form no longer dims the tour's card.** A form's own dimming sat on top of the
   tour's; while a tour is on, forms open without it, since the page is dimmed already.
 
+## An arrow in open forms (v1.84.3, 2026-12-09)
+
+The owner: "If a coach mark is not clickable because of an open dialog waiting for user
+input, add an arrow pointing at the fields for the user to fill in. Take the user through
+the steps like this." While a form is open the tour's card can be read but not clicked,
+so the form itself now leads: an arrow and a ring sit on the next field to fill in, and
+move on when it is filled.
+
+- **New lead and Edit project details:** project name, client, client contact, project
+  manager, target end date, scope, then Save. Those are what the opening checks ask for
+  later, so a job entered this way is ready to open. Location and "Who follows up" are
+  left alone.
+- **Mark as sent, Record client approval, and a form that asks for a reason:** the date
+  or the text, then the form's button.
+- The arrow waits while the person is typing in a field, and skips a contact list with no
+  contact to pick.
+
+![](screenshots/after-tour-form-arrow.png)
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in

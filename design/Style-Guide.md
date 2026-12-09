@@ -1007,6 +1007,12 @@ taller than 60% of the screen, or scrolled off it, sends the card to the bottom 
 instead of over the work. The card sits below its target, else above, else beside it. No new
 token.
 
+Also in `office/`, v1.84.3 (item 141): while a form is open over the tour, the next field to fill
+in (`.tour-next`) takes the hole's ring (2px `--ts-action`, 2px off) and an arrow: a 16px by
+10px `--ts-action` triangle pointing down at it from the right end of its label, or from above
+the form's button, nudging 3px every .6s (still under reduced motion). It is drawn inside the
+dialog, since a modal dialog sits above the tour's layer. No new token.
+
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
 width, 260px at most). No new token.
