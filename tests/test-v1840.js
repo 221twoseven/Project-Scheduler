@@ -63,7 +63,7 @@ async function run(){
   a.click(a.q('#tour-go'));await wait(100);
   let c=a.card();
   ok('T2 the first card: step 1 of 16, what a lead is',c.shown&&c.step==='STEP 1 OF 16'&&c.title==='A job starts as a lead',JSON.stringify(c));
-  ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, name the job and save. The client Sample Co is already picked.',c.act);
+  ok('T2 it says what to do, naming the Sample client',c.act==='Click + New lead, follow the arrow through the form and save. The client Sample Co is already picked.',c.act);
   ok('T2 To do: Next waits; there is no step to go back to',c.state==='To do'&&c.nextOff&&c.backOff&&a.q('#tour-state').dataset.k==='warn');
   ok('T2 "+ New lead" is ringed, and nothing covers the page',a.q('#new-lead').classList.contains('tour-at')&&a.qa('.tour-at').length===1&&!a.q('#tour[aria-modal]'));
   ok('T2 the offer is gone while the tour is on',!a.q('#tour-go'));
@@ -194,7 +194,7 @@ async function reports(){
     const a=await office({hash:'#/project/p1/Estimate',kept:{i:4+i,lead:'L1',had:[]}}),c=a.card(),at=a.q('.tour-at');
     ok('T11 step '+(5+i)+' is '+names[i]+', on its button, read and passed',c.step==='STEP '+(5+i)+' OF 16'&&c.title===names[i]&&!!at&&at.dataset.rep===keys[i]&&c.state===''&&!c.nextOff,JSON.stringify(c));
     ok('T11 it says what the report is for and how to open it',/Click it to open the full page, then Print or save as a PDF\.$/.test(a.txt(a.q('#tour-body')))&&a.txt(a.q('#tour-body')).length>80,a.txt(a.q('#tour-body')));
-    ok('T11 its preview is the job’s own report, hidden from a screen reader',a.q('#tour-prev').getAttribute('aria-hidden')==='true'&&(i?/No materials on this estimate/.test(a.txt(a.q('#tour-prev'))):!!a.q('#tour-prev table')&&/Plinth/.test(a.txt(a.q('#tour-prev')))),a.txt(a.q('#tour-prev')).slice(0,80));
+    ok('T11 its preview is the job’s own report, or a made-up sample that says so when the job has nothing on it; hidden from a screen reader',a.q('#tour-prev').getAttribute('aria-hidden')==='true'&&!!a.q('#tour-prev table')&&(i?/^Sample: this job has nothing on this report yet..*Birch plywood/.test(a.txt(a.q('#tour-prev'))):/Plinth/.test(a.txt(a.q('#tour-prev')))&&!/Sample:/.test(a.txt(a.q('#tour-prev')))),a.txt(a.q('#tour-prev')).slice(0,80));
   }
   const a=await office({hash:'#/project/p1/Financials',kept:{i:12,lead:'L1',had:[]}});
   ok('T11 a step that is not a report has no preview',a.q('#tour-prev').innerHTML==='');
@@ -213,3 +213,6 @@ async function closing(){
   a=await office({hash:'#/project/p3/Closeout'});
   ok('T12 a closed job still reads Submitted, not Closed; paid in full, no warning',line('PM submission')==='Submitted'&&!a.q('#cl-owed'),line('PM submission'));
 }
+
+/* v1.85.1: a locked tick is drawn, since the browser's own is nearly blank */
+(()=>{const off=require('fs').readFileSync(OFFICE,'utf8');ok('T13 a ticked, locked check has its own look',off.includes('.oline input[type=checkbox]:disabled:checked{appearance:none;'));})();
