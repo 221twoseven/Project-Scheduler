@@ -7,6 +7,17 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **143. A job is marked complete in Office, not Timeline** (owner, 2026-12-09: "project
+      completion should be marked in office, not timeline"). Office's Closeout tab has
+      "Mark production complete" on a running job; it writes the project's status and
+      closeout starts. Timeline's two "Mark complete" buttons (the project page's footer and
+      the PM's late-jobs prompt) are removed. Decided with the owner the same day: remove
+      Timeline's button; the Office button sits on the Closeout tab; a job still completes by
+      itself after its last install or shipping date.
+      **Shipped v1.85.0 (PR #286, 2026-12-09).**
+      - *Limits left in place, 2026-12-09:* Timeline's Setup still has its Status picker,
+        Complete included: it is how a job is reopened. Office is open to admins only, so
+        someone who isn't an admin can no longer mark a job complete with a button.
 - [x] **142. The deploy waits for its package to be listed** (owner, 2026-12-09: "add the wait
       to the deploy workflow"). Two deploys to preview failed with "No artifacts named
       github-pages": GitHub had not yet listed the package the step before had uploaded.

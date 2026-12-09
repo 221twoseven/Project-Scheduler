@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.84.4">
+<link rel="stylesheet" href="../common/common.css?v=1.85.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -314,9 +314,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.84.4"></script>
+<script src="../common/common.js?v=1.85.0"></script>
 <script>
-const APP_VER='1.84.4'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.85.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -1513,14 +1513,14 @@ const TOUR_STEPS=[
      return n[0].includes('a scope')||n[1].length||n[2].includes('a target end date')?'#lead-edit':!OPENING.cert?'#op-cert':!OPENING.acct?'#op-acct':!OPENING.tcp?'#op-tcp':'#op-go';},
    done:()=>!!tourLead().projectId},
   {tab:'Schedule',sel:'#tabpanel a',t:'Schedule it in Timeline',b:'Phases, people and dates are set in Timeline. Office shows the result here.',
-   act:()=>'Open it in Timeline, tick a department in the panel at the bottom, and mark the job complete when the work is done. Then come back here.',next:()=>'#tabpanel a',
-   done:()=>['Closing out','Closed'].includes((tourRow()||{}).stage)},
+   act:()=>'Open it in Timeline and tick a department in the panel at the bottom. Then come back here.',next:()=>'#tabpanel a',
+   done:()=>(((tourRow()||{}).x||{}).ts||[]).length>0||['Closing out','Closed'].includes((tourRow()||{}).stage)},
   {tab:'Financials',sel:'#tabpanel .panel',t:'Budget and costs',b:"Type the budget and costs; the forecast and margin are worked out. Real jobs' figures stay locked until the Systems database.",
    act:()=>'Type a cost budget.',next:()=>'[data-m="budget"]',done:()=>tourMoney().budget>0},
   {tab:'Financials',sel:'[data-madd]',t:'Invoices',b:'Add each invoice and what has been paid. Billing totals follow.',
    act:()=>'Click Add invoice and enter its amount.',next:()=>{const i=tourMoney().invoices[0];return i?'[data-m="invoices.'+i.id+'.amount"]':'[data-madd]';},done:()=>tourMoney().invoices.some(i=>i.amount>0)},
   {tab:'Closeout',sel:'#tabpanel',t:'Close it out',b:'The PM submits, a director verifies, the invoice is recorded and the job is reconciled and closed.',
-   act:()=>'Tick the four checks, submit, verify, record the invoice and close.',
+   act:()=>'Mark production complete, tick the four checks, submit, verify, record the invoice and close.',
    next:()=>'[data-tick]:not(:checked):not(:disabled),[data-close]:not(:disabled)', /* the first of them on the page */
    done:()=>(tourRow()||{}).stage==='Closed'},
   {tab:'Activity',sel:'#tabpanel',t:'Every step is recorded',b:'Who did what, and when, from the lead to the close.'}];
@@ -1734,7 +1734,7 @@ function projStep(pid,patch,msg,kind){
   put(patch,msg);
   if(msg)undoToast(msg,()=>{if(leaveEdit())put(was,'Undone: '+msg);});
 }
-const PROJ_COL={closeoutStatus:'closeoutStatus',billingStatus:'billingStatus',checks:'closeoutChecks',closeBy:'closeoutBy',closeAt:'closeoutAt',closeNote:'closeoutNote',folder:'folderPath',links:'docLinks'};
+const PROJ_COL={status:'status',closeoutStatus:'closeoutStatus',billingStatus:'billingStatus',checks:'closeoutChecks',closeBy:'closeoutBy',closeAt:'closeoutAt',closeNote:'closeoutNote',folder:'folderPath',links:'docLinks'};
 const closeBy=()=>({closeBy:myName(),closeAt:nowText()});
 function closeTab(r){
   if(!CLOSE_OK)return '<p class="mut">Closeout isn\'t set up in SharePoint yet.</p>';
@@ -1744,7 +1744,7 @@ function closeTab(r){
   const btn=(k,t,pr)=>'<button class="btn'+(pr?' primary':'')+'" data-close="'+k+'">'+t+'</button>';
   const foot=pm?'<button class="btn primary" data-close="submit"'+(done<4?' disabled':'')+'>Submit for verification</button>'
     :st==='closed'?'<p class="mut">Administrative closeout complete.</p>'
-    :x.status!=='complete'?'<p class="mut">Submission is available when production is complete.</p>'
+    :x.status!=='complete'?'<p class="mut">Mark the job complete when the work is done. Closeout starts from there.</p>'+btn('complete','Mark production complete',1) /* item 143: completion is marked here, not in Timeline */
     :!needsCloseout(p)?'<p class="mut">Finished before Office ran closeout.</p>'+btn('start','Start closeout'):'';
   const acts=!eligible?'':st==='submitted'?btn('verify','Verify closeout',1)+btn('return','Return to PM')
     :st==='ready'&&p.billingStatus!=='invoiced'?btn('invoice','Record invoice sent',1)+btn('exception','Accounting exception')
@@ -1781,6 +1781,7 @@ function bindCloseTab(r){
     const on=[...M().querySelectorAll('[data-tick]')].filter(i=>i.checked).map(i=>i.dataset.tick).join(',');
     projStep(pid,{checks:on},'','closeout');const el=document.getElementById(c.id);if(el)el.focus();}));
   const step={
+    complete:()=>projStep(pid,{status:'complete'},'Production marked complete','closeout'),
     start:()=>projStep(pid,{closeoutStatus:'open',...closeBy()},'Closeout started','closeout'),
     submit:()=>projStep(pid,{closeoutStatus:'submitted',closeNote:'',billingStatus:p.billingStatus==='exception'?'':p.billingStatus||'',...closeBy()}, /* a resubmission answers the exception that held it */'Closeout submitted','closeout'),
     verify:()=>projStep(pid,{closeoutStatus:'ready',...closeBy()},'Closeout verified','closeout'),

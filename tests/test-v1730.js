@@ -152,7 +152,12 @@ async function run(){
   ok('each step wrote a row: what, who, when, the project', a.some(r=>r.Title==='Closeout submitted'&&r.who==='Sam'&&r.projectId==='p1'&&r.kind==='closeout'&&/^2026-12-04T/.test(r.at))&&a.some(r=>r.Title==='Documents saved'&&r.kind==='details'), JSON.stringify(a.slice(0,2)));
   ok('a tick is not logged', !a.some(r=>!r.Title));
   await go('#/project/p3/Closeout');
-  ok('a running job: submission waits for production', /Submission is available when production is complete\./.test(txt(q('#tabpanel')))&&A.btns()==='');
+  /* item 143 (owner, 2026-12-09): a job is marked complete here, not in Timeline */
+  ok('a running job: Closeout offers "Mark production complete"', /Mark the job complete when the work is done\. Closeout starts from there\./.test(txt(q('#tabpanel')))&&A.btns()==='Mark production complete', A.btns());
+  click(q('[data-close="complete"]'));await wait(300);
+  ok('marking it starts closeout: the PM\'s checks and Submit', A.btns()==='Submit for verification'&&qa('#tabpanel [data-tick]:not(:disabled)').length===4, A.btns());
+  { const l=A.writes().slice(-1)[0];ok('it writes the project status alone', l.m==='PATCH'&&l.f.status==='complete'&&Object.keys(l.f).length===1, JSON.stringify(l)); }
+  ok('it is logged', A.acts().some(r=>r.Title==='Production marked complete'&&r.projectId==='p3'&&r.kind==='closeout'));
 
   sec('C9: Timeline\'s Meeting Sheet');
   const W=boot(FILE,{clientsList:true,now:'2026-12-04',columns:{ShopTimeline_Projects:COLS},data:{projects:copy(projects),tasks,staff:[SAM],clients}}).window;

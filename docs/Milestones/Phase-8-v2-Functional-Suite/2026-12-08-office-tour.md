@@ -101,6 +101,11 @@ A control below the fold is scrolled into view once; the person can scroll away 
 
 ![](screenshots/after-tour-next-control.png)
 
+## Completion moved to Office (v1.85.0, item 143)
+
+The tour's Timeline step now asks only for a department (it is done once the job has a
+phase); "Mark production complete" is the first click of the closeout step.
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in

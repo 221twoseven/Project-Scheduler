@@ -97,7 +97,7 @@ async function run(){
   ok('T4 step 6 on a job not yet opened: To do',c.title==='Open the project'&&c.state==='To do'&&a.q('#lead-edit').classList.contains('tour-at'));
   a=await office({hash:'#/project/p1/Schedule',kept:{i:6,lead:'L1',had:[]}});
   c=a.card();
-  ok('T4 step 7 waits for Timeline to mark the job complete, and rings "Open in Timeline"',c.title==='Schedule it in Timeline'&&c.state==='To do'&&/Open in Timeline/.test(a.txt(a.q('.tour-at'))),a.txt(a.q('.tour-at')));
+  ok('T4 step 7 is done once the job has a phase in Timeline; completion is no longer asked of Timeline (item 143)',c.title==='Schedule it in Timeline'&&c.state==='Done'&&!/complete/.test(c.act),c.state+' '+c.act);
   a=await office({hash:'#/project/p1/Financials',kept:{i:7,lead:'L1',had:[]}});
   ok('T4 step 8: To do with no budget',a.card().title==='Budget and costs'&&a.card().state==='To do');
   { const f=a.qa('#tabpanel [data-m]').find(x=>x.dataset.m==='budget');a.set(f,'500');await wait(900);
