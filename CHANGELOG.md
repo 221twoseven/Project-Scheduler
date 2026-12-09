@@ -9,6 +9,9 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.84.4 — Dec 9, 2026
+- Office: through the whole tour, the highlight, an arrow and the tour's card now go to the exact button or field to use next (Create estimate, Add item, the hours, Mark as sent, each opening check, the budget, each closeout step) and move on as you finish each one.
+
 ## v1.84.3 — Dec 9, 2026
 - Office: in the tour, an open form shows an arrow on the next field to fill in, then on its button. In New lead it walks the project name, contact, project manager, target end date and scope: what a job needs before it can be opened.
 

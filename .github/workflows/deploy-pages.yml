@@ -115,6 +115,12 @@ jobs:
         with:
           path: site
 
+      # GitHub sometimes doesn't list the package for a moment after the upload returns, and the
+      # deploy step then fails with "No artifacts named github-pages" (2026-12-08 and 12-09).
+      # A re-run can't fix that (it finds two packages): use "Run workflow" for a fresh run.
+      - name: Wait for the package to be listed
+        run: sleep 20
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

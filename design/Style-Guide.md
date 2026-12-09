@@ -1013,6 +1013,12 @@ in (`.tour-next`) takes the hole's ring (2px `--ts-action`, 2px off) and an arro
 the form's button, nudging 3px every .6s (still under reduced motion). It is drawn inside the
 dialog, since a modal dialog sits above the tour's layer. No new token.
 
+Also in `office/`, v1.84.4 (item 141): while a step is to do, the hole rings the one control to
+use next and carries the same arrow (`#tour-hole.do::after`: the 16px by 10px `--ts-action`
+triangle, at the hole's left edge pointing right, nudging 3px every .6s); the card sits beside it
+by the rule above. The control is brought into view once, clear of the top bar and the card
+(`.tour-at`: scroll margin 120px above, 240px below). No new token.
+
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
 width, 260px at most). No new token.
