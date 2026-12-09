@@ -121,6 +121,24 @@ A tour left open under the old eleven-step numbering is dropped, not resumed.
 
 ![](screenshots/after-tour-report-step.png)
 
+## Walked on preview (2026-12-09; v1.85.1, PR #287)
+
+All sixteen steps were run on preview at v1.85.0, on the Demo client, from the lead to the
+close: the opening checks and the closeout sequence included, which had not been walked
+before. Every step did what it says. Three things were fixed from it, each with the owner's
+go:
+
+- **A blank preview.** A job priced with hours alone has nothing on Bill of Materials,
+  Outsourcing or Material Cost Per Item, and their previews were empty boxes. Such a
+  preview now shows a made-up estimate's report under the line "Sample: this job has
+  nothing on this report yet."
+- **Step 1's instruction** reads "Click + New lead, follow the arrow through the form and
+  save. The client DEMO is already picked."
+- **A locked tick** (a submitted or closed job's closeout checks) was drawn so pale it
+  read as unticked; it is now a grey box with a white check.
+
+![](screenshots/after-tour-sample-preview.png)
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in

@@ -60,6 +60,10 @@ release-by-release record.
         export PDF and reports is explained in the tour, with a small export preview shown in
         the coach mark". The Timeline step is read and passed; each of the six reports has
         its own step with a preview of the job's own report.
+      - *2026-12-09, walked on preview (v1.85.1, PR #287):* all sixteen steps were run on
+        preview on the Demo client, and worked. Three fixes from it, each the owner's go: a
+        report with nothing on it for the job previews a made-up sample, labelled; step 1
+        reads "follow the arrow through the form and save"; a locked tick reads as ticked.
       - *Limits left in place, 2026-12-08:* the card does not follow the person into
         Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
         client. Where a tour stands is kept in the browser, not with the person.

@@ -9,6 +9,11 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.85.1 — Dec 9, 2026
+- Office: in the tour, a report with nothing on it for your job now previews a made-up sample, and says so; it was a blank box.
+- Office: the tour's first step now reads "Click + New lead, follow the arrow through the form and save."
+- Office: a tick that can no longer be changed (a submitted or closed job's closeout checks) now reads clearly as ticked.
+
 ## v1.85.0 — Dec 9, 2026
 - A job is now marked complete in Office, not Timeline: its Closeout tab has "Mark production complete", and closeout starts from there. Timeline's "Mark complete" buttons are gone. A job still completes by itself once its last install or shipping date has passed.
 - Office: the tour no longer sends you into Timeline. Its Timeline step explains what is scheduled there and moves on with Next; "Mark production complete" is the first click of its closeout step.

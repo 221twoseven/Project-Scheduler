@@ -1023,6 +1023,11 @@ Also in `office/`, v1.85.0 (item 141): a report's step shows the report small in
 (`#tour-prev`: 150px tall, 1px `--ts-line` border, 6px radius, white, the report's own markup at
 half size, clipped; hidden from a screen reader). No new token.
 
+Also in `office/`, v1.85.1: a checklist tick that is ticked and locked (`.oline` checkbox, disabled and
+checked) is drawn, since the browser's own is nearly blank: a 16px `--ts-muted` square, 3px radius,
+with a white check. A report preview with nothing of the job's own carries an 11px muted line,
+"Sample: this job has nothing on this report yet.", over a made-up estimate's report. No new token.
+
 Also in `office/`, v1.83.0 (item 136): the estimator's print lines are the register's table with
 the estimator's compact fields; "Add from catalog" is a `select.cat` beside the add button (auto
 width, 260px at most). No new token.
