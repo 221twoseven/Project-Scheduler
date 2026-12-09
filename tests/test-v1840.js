@@ -33,7 +33,7 @@ const estimates=[E('61','E1','L1','approved',FIG(10)),E('63','E3','L3','approved
 const money=[{__id:'71',Title:'p3',figures:JSON.stringify({v:1,budget:700,actual:650,commitments:0,toFinish:0,invoices:[{id:'i1',number:'INV-001',date:'2026-09-10',amount:500,paid:500}]})}];
 const SAM={appId:'s1',Title:'Sam',email:'user@example.com',depts:'["pm"]',ooo:'[]',admin:'1'};
 
-(async()=>{try{await run();await arrows();}catch(e){ok('suite threw: '+(e&&e.stack||e),false);}done();})();
+(async()=>{try{await run();await arrows();await follow();}catch(e){ok('suite threw: '+(e&&e.stack||e),false);}done();})();
 
 async function office(o){
   o=o||{};
@@ -41,7 +41,7 @@ async function office(o){
     localStorage:o.kept?{[KEY]:JSON.stringify(o.kept)}:undefined,
     columns:{ShopTimeline_Clients:['Title','field_2','status'],ShopTimeline_Projects:['Title','refs','leadId','closeoutStatus','billingStatus','closeoutChecks','closeoutBy','closeoutAt','closeoutNote'],
       SystemsTemp_Estimates:['Title','appId','leadId','revision','state','figures']},
-    data:{clients:o.clients||clients,projects:copy(projects),tasks,staff:[SAM],leads:copy(leads),estimates:copy(estimates),money:copy(money),activity:[]}}).window;
+    data:{clients:o.clients||clients,projects:copy(projects),tasks,staff:[SAM],leads:copy(leads),estimates:copy(o.estimates||estimates),money:copy(money),activity:[]}}).window;
   const d=W.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
   const click=el=>el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
   const set=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('input',{bubbles:true}));el.dispatchEvent(new W.Event('change',{bubbles:true}));};
@@ -83,7 +83,7 @@ async function run(){
   ok('T3 a step that is only read has nothing to do, and Next is ready',c.act===''&&c.state===''&&!c.nextOff&&!c.backOff);
   a.click(a.q('#tour-next'));await wait(150);
   c=a.card();
-  ok('T3 step 3 is on the Estimate tab, To do until the estimate has a price',/\/Estimate$/.test(a.W.location.hash)&&c.title==='Price the job'&&c.state==='To do'&&c.nextOff&&a.q('#tabpanel').classList.contains('tour-at'),a.W.location.hash+' '+JSON.stringify(c)+' '+a.qa('.tour-at').length);
+  ok('T3 step 3 is on the Estimate tab, To do until the estimate has a price',/\/Estimate$/.test(a.W.location.hash)&&c.title==='Price the job'&&c.state==='To do'&&c.nextOff&&a.q('[data-est="create"]').classList.contains('tour-at')&&a.q('#tour-hole').classList.contains('do'),a.W.location.hash+' '+JSON.stringify(c)+' '+a.qa('.tour-at').length);
   a.click(a.q('#tour-back'));await wait(150);
   ok('T3 Back returns to the step before, and its page',a.card().step==='STEP 2 OF 11'&&/\/Overview$/.test(a.W.location.hash));
 
@@ -94,7 +94,7 @@ async function run(){
   ok('T4 a draft estimate: To do',c.state==='To do'&&c.nextOff);
   a=await office({hash:'#/project/lead-L5/Project%20open',kept:{i:5,lead:'L5',had:[]}});
   c=a.card();
-  ok('T4 step 6 on a job not yet opened: To do',c.title==='Open the project'&&c.state==='To do'&&a.q('#tabpanel .panel').classList.contains('tour-at'));
+  ok('T4 step 6 on a job not yet opened: To do',c.title==='Open the project'&&c.state==='To do'&&a.q('#lead-edit').classList.contains('tour-at'));
   a=await office({hash:'#/project/p1/Schedule',kept:{i:6,lead:'L1',had:[]}});
   c=a.card();
   ok('T4 step 7 waits for Timeline to mark the job complete, and rings "Open in Timeline"',c.title==='Schedule it in Timeline'&&c.state==='To do'&&/Open in Timeline/.test(a.txt(a.q('.tour-at'))),a.txt(a.q('.tour-at')));
@@ -160,4 +160,28 @@ async function arrows(){
   ok('T9 with nothing left to fill in it points at Save',at()==='ld-save'&&a.qa('.tour-next').length===1,at());
   const off=require('fs').readFileSync(OFFICE,'utf8');
   ok('T9 the arrow is drawn inside the form, with the hole’s ring',/\.tour-next\{outline:2px solid var\(--ts-action\);outline-offset:2px\}/.test(off)&&/\.field:has\(>\.tour-next\)::before,\.btn\.tour-next::before\{/.test(off));
+}
+
+/* v1.84.4 (owner, 2026-12-09): the coach mark goes to each next control, with an arrow, through closeout */
+async function follow(){
+  sec('T10 the coach mark follows the next control');
+  let a=await office({hash:'#/project/lead-L4/Estimate',kept:{i:2,lead:'L4',had:[]},estimates:estimates.filter(e=>e.leadId!=='L4')});
+  const at=()=>a.q('.tour-at')||{dataset:{}},ds=()=>at().dataset,arrow=()=>a.q('#tour-hole').classList.contains('do');
+  ok('T10 pricing starts on Create estimate, with an arrow',ds().est==='create'&&arrow(),JSON.stringify(ds()));
+  a.click(at());await wait(900);
+  ok('T10 then Add item',ds().estadd==='items'&&arrow(),JSON.stringify(ds()));
+  a.click(at());await wait(300);
+  ok('T10 the new item’s lines are open: then its labor line’s hours',/\.labor\.[^.]+\.hours$/.test(ds().f||''),JSON.stringify(ds()));
+  a.set(at(),'5');await wait(300);
+  if(a.card().state!=='Done'){ok('T10 hours in, no rate yet: the rate',/\.rate$/.test(ds().f||''),JSON.stringify(ds()));a.set(at(),'80');await wait(300);}
+  ok('T10 priced: the step is Done, the ring is back on the tab and the arrow is gone',a.card().state==='Done'&&at().id==='tabpanel'&&!arrow(),a.card().state+' '+at().id);
+  a=await office({hash:'#/project/p1/Financials',kept:{i:7,lead:'L1',had:[]}});
+  ok('T10 budget: the cost budget field',ds().m==='budget'&&arrow(),JSON.stringify(ds()));
+  a=await office({hash:'#/project/p1/Financials',kept:{i:8,lead:'L1',had:[]}});
+  ok('T10 invoices: Add invoice',ds().madd==='1'&&arrow(),JSON.stringify(ds()));
+  a.click(at());await wait(300);
+  ok('T10 then the new invoice’s amount',/^invoices\.[^.]+\.amount$/.test(ds().m||''),JSON.stringify(ds()));
+  const off=require('fs').readFileSync(OFFICE,'utf8');
+  ok('T10 closeout: the first open tick, then the first step that can be taken',off.includes("next:()=>'[data-tick]:not(:checked):not(:disabled),[data-close]:not(:disabled)'"));
+  ok('T10 the opening: the lead’s own form first, then certainty, the two ticks and Open project',off.includes("?'#lead-edit':!OPENING.cert?'#op-cert':!OPENING.acct?'#op-acct':!OPENING.tcp?'#op-tcp':'#op-go'"));
 }

@@ -7,6 +7,14 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **142. The deploy waits for its package to be listed** (owner, 2026-12-09: "add the wait
+      to the deploy workflow"). Two deploys to preview failed with "No artifacts named
+      github-pages": GitHub had not yet listed the package the step before had uploaded.
+      `deploy-pages.yml` now waits 20 seconds between the upload and the deploy.
+      **Shipped v1.84.4 (PR #285, 2026-12-09).**
+      - *Limits left in place, 2026-12-09:* `main`'s copy of the workflow gets the wait at
+        the next promotion. A failed deploy still can't be re-run (the re-run finds two
+        packages): start a fresh run with "Run workflow".
 - [x] **141. A hands-on tour in Office, from a lead to a closed job** (owner, 2026-12-08: "a
       tour from Lead through project completion with coach marks, using the Demo Client";
       "Hands-on: do each step"; "Stay in Office"). "Take the tour" on Overview starts
@@ -23,6 +31,11 @@ release-by-release record.
         clickable because of an open dialog waiting for user input, add an arrow pointing at
         the fields for the user to fill in." An open form now shows an arrow on the next
         empty field a job needs, then on the form's button.
+      - *2026-12-09, the coach mark follows each control (v1.84.4, PR #285):* the owner:
+        "continue the tour style logic throughout the rest of the tour through closeout.
+        Coach marks right next to the field they're referring to, arrows at highlighted
+        fields". While a step is to do, the highlight, an arrow and the card sit on the one
+        control to use next, and move on as each is done.
       - *Limits left in place, 2026-12-08:* the card does not follow the person into
         Timeline; it waits in Office. Each run leaves one more made-up job under the Sample
         client. Where a tour stands is kept in the browser, not with the person.

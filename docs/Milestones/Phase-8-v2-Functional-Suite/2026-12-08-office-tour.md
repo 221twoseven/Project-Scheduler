@@ -79,6 +79,28 @@ move on when it is filled.
 
 ![](screenshots/after-tour-form-arrow.png)
 
+## The coach mark follows each control (v1.84.4, PR #285)
+
+The owner, 2026-12-09: "continue the tour style logic throughout the rest of the tour
+through closeout. Coach marks right next to the field they're referring to, arrows at
+highlighted fields". Until now a step ringed a whole tab or panel and the card waited in
+the corner. Now, while a step is to do, the highlight, an arrow and the card sit on the
+one button or field to use next, and move on as each is done:
+
+- **Price the job:** Create estimate, Add item, the item's Lines, its labor line's hours,
+  then its rate.
+- **Send and approve:** Mark as sent, then Record client approval.
+- **Open the project:** Edit details while the lead lacks a scope, PM, contact or target
+  end date; then the date's certainty, the two ticks, and Open project.
+- **Schedule:** the link to Timeline.
+- **Budget and invoices:** the cost budget; Add invoice, then the invoice's amount.
+- **Close it out:** each open tick, then each step's button as it becomes available.
+
+When a step is done the highlight goes back to the whole tab and the card's Next is lit.
+A control below the fold is scrolled into view once; the person can scroll away after.
+
+![](screenshots/after-tour-next-control.png)
+
 ## Decided with the owner (2026-12-08)
 
 "Hands-on: do each step", rather than a walk through the finished DEMO PROJECT. "Stay in
