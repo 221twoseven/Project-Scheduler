@@ -19,8 +19,8 @@ release-by-release record.
       **Shipped v1.88.0 (PR #290, 2026-12-11).** [tracker #44]
       - *Limits left in place, 2026-12-11:* Main Shop Fab's subtasks still never get the
         hand-over note (v1.42.0's ruling: they're the fabricators' own). A drag reassigns
-        only within one department; it never moves a phase to another department. Users get
-        this with v2.0.0 on `main`, or sooner as a hotfix if the owner asks.
+        only within one department; it never moves a phase to another department. Hotfixed to
+        `main` as v1.55.8 (PR #292, 2026-12-11).
 
 - [x] **146. A record's tabs are the job's steps** (owner, 2026-12-11). Item 145's stage bar
       read as a second row of tabs ("These two rows are very similar visually"), so it goes and
