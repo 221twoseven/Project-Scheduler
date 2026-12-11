@@ -65,10 +65,14 @@ is the log in §8.
 
 ## 0. Where we stand
 
-As of 2026-12-01: production (`main`) runs **v1.55.7**, a hotfix built from `main`
+As of 2026-12-11: production (`main`) runs **v1.55.8**, a hotfix built from `main`
 (v1.55.1 was promoted 2026-11-17, release/2026-11-17c).
 
 The newest work on production:
+- v1.55.8: on the Departments view a project bar drags to another person (the role and that
+  person's phases and subtasks move from today) and stretches or shifts their phases; a role
+  change also moves bars the old holder shares (tracker #44; ported from
+  `development`'s v1.88.0, where its notes live);
 - v1.55.7: a person's time off covers their whole Departments row again, drawn over the
   project bars in see-through stripes (ported from `development`'s v1.65.3);
 - v1.55.6: on the Departments view the "more" caret and a person's time off each take a
