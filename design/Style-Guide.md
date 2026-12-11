@@ -959,10 +959,13 @@ Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>
 checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
 filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 
-Also in `office/`, v1.86.0 (item 145): a record's stage bar `.recsteps` under its name, an `<ol>`
-labelled Stage. 12px `--ts-muted`, steps passed in `--ts-text`, the current one (`aria-current="step"`)
-in `--ts-action` at 600, steps parted by a `›`. Open project, the step from lead to project, is
-outlined: a 1px dashed `--ts-control-line` border on the chip radius. No new colour.
+Also in `office/`, v1.86.0 (item 145): a record's tabs are its steps (`.tabs.steps`): one line, a
+narrow window scrolls them, an 8px gap and a 12px `--ts-muted` `›` (`.tabsep`) between steps, Activity
+16px apart with none. A step done (`data-mark="done"`) ends in a `✓` in `--ts-success-text`; the current
+one (`data-mark="now"`) in a 6px `--ts-action` dot; each says so in its `aria-label`. The Schedule
+tab's calendar `.cal`: a fixed-layout month table, Monday first, 74px cells with a 1px `--ts-line`
+border, days outside the month on `--ts-soft`, today outlined 2px `--ts-action`; a phase is a one-line
+chip `.ph` in `--ts-link` on `--ts-selected`. No new colour.
 
 Also in `office/`, v1.73.0 (item 11): a button whose step isn't available yet is `disabled`,
 drawn at 45% opacity with the not-allowed cursor (`.btn:disabled`).

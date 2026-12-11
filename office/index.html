@@ -185,12 +185,23 @@ body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from und
 .trail a:hover{text-decoration:underline}
 .rechead{display:flex;align-items:flex-start;gap:16px;padding:20px}
 .rechead h1{margin:5px 0}
-/* item 145: the stage bar under a record's name; Open project, the step from lead to project, is outlined */
-.recsteps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;list-style:none;margin:10px 0 0;padding:0;font-size:12px;color:var(--ts-muted)}
-.recsteps li+li::before{content:'›';margin:0 8px;color:var(--ts-muted)}
-.recsteps li.done{color:var(--ts-text)}
-.recsteps li[aria-current]>span{color:var(--ts-action);font-weight:600}
-.recsteps li[data-gate]>span{border:1px dashed var(--ts-control-line);border-radius:var(--ts-radius-chip);padding:1px 8px}
+/* item 146: the tabs are the job's steps: a › between them, a tick on a step finished, a dot on the current one */
+.tabs.steps{gap:8px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap} /* one line, as the steps read (owner, 2026-12-11); a narrow window scrolls them */
+.tabsep{align-self:center;font-size:12px;color:var(--ts-muted)}
+.tabs.steps [data-tab="Activity"]{margin-left:16px}
+.tabs button[data-mark="done"]::after{content:'✓';margin-left:4px;color:var(--ts-success-text)}
+.tabs button[data-mark="now"]::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--ts-action);vertical-align:middle}
+.panel+.two{margin-top:16px}
+/* item 146: the Schedule tab's calendar, read from Timeline: phases only, nothing to edit */
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-h b{min-width:140px;text-align:center}
+.cal{width:100%;table-layout:fixed;border-collapse:collapse}
+.cal th{font-size:11px;font-weight:600;color:var(--ts-muted);text-align:left;padding:4px}
+.cal td{height:74px;vertical-align:top;border:1px solid var(--ts-line);padding:4px;font-size:11px}
+.cal td.out{background:var(--ts-soft);color:var(--ts-muted)}
+.cal td[aria-current]{outline:2px solid var(--ts-action);outline-offset:-2px}
+.cal .d{display:block;font-family:var(--ts-mono);color:var(--ts-muted)}
+.cal .ph{display:block;margin-top:2px;padding:1px 4px;border-radius:4px;background:var(--ts-selected);color:var(--ts-link);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rechead .code{font-family:var(--mono);font-size:11px;color:var(--ts-muted)}
 .pad{padding:20px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -748,7 +759,7 @@ function paintRecord(){
    closeout are built (items 45, 44, 43, 11); each adds its own fact to stageOf(). */
 const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closing out','Closed'];
 const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue','Approved':'good','Sent':'blue','Project already opened':'good'}; /* and an estimate's states */
-const TABS=['Overview','Estimate','Open project','Schedule','Financials','Closeout','Documents','Activity'];
+const TABS=['Overview','Lead','Estimate','Open project','Schedule','Financials','Closeout','Documents','Activity']; /* item 146: in the job's order; Activity apart, last */
 const stageOf=x=>x.status==='forecast'?'Leads':x.status!=='complete'?'Active':closing(x)&&x.p.closeoutStatus!=='closed'?'Closing out':'Closed'; /* item 10: finished isn't closed out */
 /* Item 45: a lead's stage and next action follow its outcome. A won lead is ready to open; a lost
    or cancelled one is closed, kept with its history; a postponed one stays a lead. */
@@ -768,7 +779,8 @@ function leadNext(l){
 /* under a lead's next action in a queue: who is chasing it, and what it still lacks */
 function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target end date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
   return (f?'Follows up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
-const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
+const CHIP_SAY={'Ready to open':'Approved'}; /* item 146: a lead's stage reads as the record's stage bar does; the register's filters keep the stage's name */
+const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(CHIP_SAY[s]||s)+'</span>';
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
 const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
 function regRows(){
@@ -850,13 +862,12 @@ const lockedProps=(keys)=>propsHtml(keys.map(k=>[k,lockedField()]));
 function tabBody(r){
   const x=r.x,y=r.y,l=r.l,client=r.cid?'<a class="link" href="#/client/'+encodeURIComponent(r.cid)+'">'+esc(r.client)+'</a>':esc(r.client||'—');
   if(TAB==='Overview')return '<div class="two">'
-    +panelHtml('Project Details',propsHtml([['Client',client],l&&CONTACTS_OK?['Client contact',esc((CONTACTS.find(c=>c.spId===l.contactId)||{}).name||'None')]:null,['Cost code','<span class="code">'+esc(r.code||(y?'—':'Not allocated'))+'</span>'],
+    +panelHtml('Project Details',propsHtml([['Client',client],['Cost code','<span class="code">'+esc(r.code||(y?'—':'Not allocated'))+'</span>'],
       ['Project manager',esc(r.pm||'—')],['Delivery / finish','<span class="code">'+esc(r.day?niceDay(r.day):'—')+'</span>'],
-      y?['Venue',esc(y.venue)]:null,l?['Location',esc(l.location)]:null,x?['Team',esc(teamOf(x,true))]:y?['Team',esc(y.team.trim())]:null,
-      y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null,l&&l.scope?['Scope','<span class="pre">'+esc(l.scope)+'</span>']:null]))
+      y?['Venue',esc(y.venue)]:null,x?['Team',esc(teamOf(x,true))]:y?['Team',esc(y.team.trim())]:null,
+      y&&y.desc?['Description','<span class="pre">'+esc(y.desc)+'</span>']:null])) /* the lead's own details are on its Lead tab (item 146) */
     +panelHtml('Lifecycle & Handoffs',propsHtml([['Commercial stage',chip(r.stage)],
       ['Production status',x?pill(x):y?'Finished before Timeline':'Not scheduled'],
-      l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follows up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
       x&&(r.stage==='Closing out'||x.p.closeoutStatus==='closed')?['Closeout status',chip(closeoutWord(x.p))]:null,
       ['Next action',esc(r.next)]])
       +'<div class="divider"></div>'+(r.stage==='Closing out'?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Closeout">Review closeout</a>':l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?(estsOf(l)[0]?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
@@ -865,6 +876,15 @@ function tabBody(r){
     +'</div>'+panelHtml('Commercial Summary',(()=>{const o=moneyOn(r)&&moneyOut(r),v=o&&[o.approved,o.budget,o.actual];
       return '<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map((k,i)=>'<div><div class="k">'+k+'</div>'+(v?'<b>'+money(v[i])+'</b>':lockedField())+'</div>').join('')+'</div>'
       +(v?SAMPLE_NOTE:lockedNote('Dollar figures','Nothing is missing from this project.'));})(),'wide');
+  if(TAB==='Lead'){ /* item 146: the lead's own details, also for the project it was opened as */
+    const ld=r.el;
+    if(!ld)return '<p class="mut">'+(y?'Historical record. No lead was recorded.':'No lead on record. This project was made in Timeline, before Office kept leads.')+'</p>';
+    return panelHtml('Lead Details',propsHtml([['Client',client],CONTACTS_OK?['Client contact',esc((CONTACTS.find(c=>c.spId===ld.contactId)||{}).name||'None')]:null,
+      ['Project manager',esc(disp(personOf(ld.pmId,ld.pm))||'—')],['Target end date','<span class="code">'+esc(ld.day?niceDay(ld.day):'—')+'</span>'],
+      ['Location',esc(ld.location||'—')],['Scope',ld.scope?'<span class="pre">'+esc(ld.scope)+'</span>':'—'],
+      ['Who follows up',esc(disp(personOf(ld.followId,ld.follow))||'No one')],['Outcome',esc(OUTCOME[ld.outcome]||OUTCOME[''])]])
+      +(l?'<div class="divider"></div><p class="mut">Change these with Edit details, above.</p>':''));
+  }
   if(TAB==='Schedule'){
     if(l)return '<p class="mut">Not scheduled yet. A lead reaches Timeline once it\'s opened as a project.</p>';
     if(y)return '<p class="mut">No Timeline schedule for this record. It finished before Timeline.</p>';
@@ -873,7 +893,7 @@ function tabBody(r){
         ['Dates',esc(span(x.start,x.end))],['Delivery / finish',esc(x.due?niceDay(x.due)+' (due)':'')],['Now and next',esc(now)],
         ['PM',esc(pmOf(x.p)||'—')],['Technical designer',esc(names(x.p.drafter).map(disp).join(', '))],['Project lead',esc(names(x.p.leadFab).map(disp).join(', '))]])
         +'<div class="divider"></div><a class="btn primary" href="../timeline/#/project/'+encodeURIComponent(x.p.id)+'">Open in Timeline ↗</a>')
-      +panelHtml('Ownership','<p>Timeline owns phases, assignments, milestones and production dates. Office reads the shared schedule; editing remains in Timeline.</p>')+'</div>';
+      +panelHtml('Ownership','<p>Timeline owns phases, assignments, milestones and production dates. Office reads the shared schedule; editing remains in Timeline.</p>')+'</div>'+schedCal(x);
   }
   if(TAB==='Financials'&&moneyOn(r))return moneyTab(r);
   if(TAB==='Financials')return (x&&sampleRec(r)&&!MONEY_OK?'<p class="mut">The sample\'s budget and invoices aren\'t set up in SharePoint yet.</p>':'')+'<div class="two">'
@@ -892,14 +912,39 @@ function tabBody(r){
   if(TAB==='Closeout')return y?'<p class="mut">Historical record. Closeout evidence was not imported.</p>':closeTab(r);
   return y?'<p class="mut">Historical record. No activity was recorded.</p>':actTab(r);
 }
-/* Where the job is, under its name (owner, 2026-12-11: "A new lead is not a new project"). Everything before
-   Open project is still a lead; opening it makes the project. A lost or cancelled lead never gets there: no bar. */
-const REC_STEPS=['Lead','Estimate','Approved','Open project','Active','Closing out','Closed'],
-  REC_AT={'Leads':0,'Estimates':1,'Ready to open':2,'Active':4,'Closing out':5,'Closed':6};
-function recSteps(r){
-  if(r.l&&r.stage==='Closed')return '';
-  const at=REC_AT[r.stage];if(at==null)return '';
-  return '<ol class="recsteps" aria-label="Stage">'+REC_STEPS.map((t,i)=>'<li'+(i===3?' data-gate':'')+(i<at?' class="done"':i===at?' aria-current="step"':'')+'><span>'+t+'</span></li>').join('')+'</ol>';
+/* The tabs are the job's steps, in order (owner, 2026-12-11: "make the register labels reflect the actual steps"):
+   a tick on each step already finished, a dot on the job's current one. A lead is not a project until Open
+   project. Overview, Financials, Documents and Activity are no step of their own; a lost or cancelled lead and a
+   project from before Timeline show no marks, and a project made in Timeline skips the lead's steps. */
+const TAB_STEP={'Lead':0,'Estimate':1,'Open project':2,'Schedule':3,'Closeout':4},
+  STAGE_STEP={'Leads':0,'Estimates':1,'Ready to open':2,'Active':3,'Closing out':4,'Closed':5};
+function tabMark(r,t){
+  const n=TAB_STEP[t],at=STAGE_STEP[r.stage];
+  if(n==null||at==null||r.y||(r.l&&r.stage==='Closed')||(!r.el&&n<3))return '';
+  return n<at?'done':n===at?'now':'';
+}
+const tabHtml=(r,t,i)=>{const m=tabMark(r,t);
+  return (i&&t!=='Activity'?'<span class="tabsep" aria-hidden="true">›</span>':'')
+    +'<button role="tab" id="tab-'+i+'" aria-controls="tabpanel" aria-selected="'+(TAB===t)+'" tabindex="'+(TAB===t?0:-1)+'" data-tab="'+esc(t)+'"'+(m?' data-mark="'+m+'" aria-label="'+esc(t)+(m==='done'?', done':', current step')+'"':'')+'>'+esc(t)+'</button>';};
+/* Item 146 (owner, 2026-12-11): the job's phases from Timeline on a month calendar, as Timeline has them now.
+   Phases only (no subtasks, no notes), nothing to edit. One month at a time, from the month of today when the
+   job runs through it, else its first month. ponytail: re-read on each paint; the job's Outlook events join it later. */
+let CAL_MON='',CAL_FOR='';
+function schedCal(x){
+  const ts=x.ts.filter(t=>t.startDate&&t.endDate),t0=fmtDate(today());
+  if(!ts.length)return panelHtml('Calendar','<p class="mut">No phases scheduled in Timeline yet.</p>');
+  if(CAL_FOR!==REC||!CAL_MON){CAL_FOR=REC;const lo=x.start||t0,hi=x.end||lo;CAL_MON=(t0>=lo&&t0<=hi?t0:lo).slice(0,7);}
+  const [Y,M]=CAL_MON.split('-').map(Number),first=new Date(Y,M-1,1),from=new Date(Y,M-1,1-(first.getDay()+6)%7),weeks=[];
+  for(let w=0;w<6;w++){const wk=[];for(let i=0;i<7;i++)wk.push(new Date(from.getFullYear(),from.getMonth(),from.getDate()+w*7+i));
+    if(w&&wk[0].getMonth()!==M-1)break;weeks.push(wk);}
+  const cell=d=>{const k=fmtDate(d),on=ts.filter(t=>t.startDate<=k&&t.endDate>=k);
+    return '<td'+(d.getMonth()!==M-1?' class="out"':'')+(k===t0?' aria-current="date"':'')+'><span class="d">'+d.getDate()+'</span>'
+      +on.map(t=>'<span class="ph" title="'+esc(phaseName(t)+' · '+span(t.startDate,t.endDate))+'">'+esc(phaseName(t))+'</span>').join('')+'</td>';};
+  return panelHtml('Calendar','<div class="cal-h"><button class="btn" data-cal="-1" aria-label="Previous month">‹</button><b aria-live="polite">'
+      +esc(first.toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</b><button class="btn" data-cal="1" aria-label="Next month">›</button></div>'
+    +'<table class="cal"><thead><tr>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<th scope="col">'+d+'</th>').join('')+'</tr></thead><tbody>'
+    +weeks.map(wk=>'<tr>'+wk.map(cell).join('')+'</tr>').join('')+'</tbody></table>'
+    +'<p class="mut">As scheduled in Timeline: phases only, read-only. Change them in Timeline.</p>');
 }
 function paintProject(){
   const r=regRows().find(z=>z.key===REC);
@@ -908,11 +953,11 @@ function paintProject(){
   recentNote('Office',r.l&&!r.x?'Lead':'Project',r.name);
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.est||r.name)+'</span></nav>'
     +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?r.est||'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
-    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p>'+recSteps(r)+'</div>'+chip(r.stage)
+    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)
     +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
       :r.l?'<button class="btn" id="lead-edit">Edit details</button>'
       :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'
-    +'<div class="tabs" role="tablist" aria-label="Project record">'+TABS.map((t,i)=>'<button role="tab" id="tab-'+i+'" aria-controls="tabpanel" aria-selected="'+(TAB===t)+'" tabindex="'+(TAB===t?0:-1)+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
+    +'<div class="tabs steps" role="tablist" aria-label="Project record">'+TABS.map((t,i)=>tabHtml(r,t,i)).join('')+'</div>'
     +'<div class="pad" id="tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-'+TABS.indexOf(TAB)+'">'+tabBody(r)+'</div></section>';
   /* tabs: a click or an arrow key picks one (Design-Language §9); the address follows, with no Back step */
   const pick=t=>{TAB=t;history.replaceState(history.state,'',location.pathname+location.search+recHref(r)+(t==='Overview'?'':'/'+encodeURIComponent(t)));
@@ -923,6 +968,8 @@ function paintProject(){
       if(to!=null){ev.preventDefault();pick(TABS[to]);}});});
   const cp=document.getElementById('pv-copy');if(cp)cp.addEventListener('click',()=>copyFolder(r.y.folder));
   const le=document.getElementById('lead-edit');if(le)le.addEventListener('click',()=>openLead(r.l));
+  M().querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{const [Y,M]=CAL_MON.split('-').map(Number),d=new Date(Y,M-1+Number(b.dataset.cal),1);
+    CAL_MON=fmtDate(d).slice(0,7);paintProject();const nb=document.querySelector('[data-cal="'+b.dataset.cal+'"]');if(nb)nb.focus();}));
   bindOpenTab(r);bindCloseTab(r);
   M().querySelectorAll('[data-est]').forEach(b=>b.addEventListener('click',()=>b.dataset.est==='create'?createEst(r.l,b):openEst(b.dataset.est,r.l)));
   bindEst(r);bindMoney(r);
@@ -1095,7 +1142,7 @@ function estTab(r){
   const es=estsOf(r.el),e=es[0],open=r.l&&r.stage!=='Closed',btn=(k,t,p)=>'<button class="btn'+(p?' primary':'')+'" data-est="'+k+'">'+t+'</button>';
   const figs=estFigs(r.el),b=figs&&e?estBuilder(e):null,o=b?estOut(estFig(e)):{},fig=k=>'<span data-o="'+k+'">'+o[k]+'</span>';
   const acts=!open?'':!e?btn('create','Create estimate',1):e.state==='draft'?btn('sent','Mark as sent',1)
-    :e.state==='sent'?btn('revise','Create revision',1)+btn('approve','Record client approval'):'';
+    :e.state==='sent'?btn('revise','Create revision',1):''; /* item 146: the client's approval is recorded on Open project, its first step */
   return (figs?'<div class="est">':'')+'<div class="two">'+panelHtml('Estimate Record',propsHtml([['Estimate',esc(e?e.number:'Not created')],['Revision',e?revName(e):'—'],
       e?['State',chip(EST_STATE[e.state])]:null,e&&e.sent?['Sent',esc(niceDay(e.sent))]:null,e&&e.approved?['Approved',esc(niceDay(e.approved))]:null,
       e?['Approval recorded by',esc(e.by)]:null,e&&e.evidence?['Approval evidence','<span class="pre">'+esc(e.evidence)+'</span>']:null,
@@ -1543,7 +1590,7 @@ const TOUR_STEPS=[
   {tab:'',sel:'#new-lead',t:'A job starts as a lead',b:'Every job is entered once, here, as a lead: its client, project manager, target end date and scope.',
    act:()=>'Click + New lead, follow the arrow through the form and save. The client '+tourClient().name+' is already picked.',next:()=>'#new-lead',
    done:()=>{const l=tourLead()||tourLeads().find(l=>!TOUR.had.includes(l.id));if(l&&TOUR.lead!==l.id){TOUR.lead=l.id;tourKeep();}return !!l;}},
-  {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'This is the lead\'s record. It stays a lead, with no cost code and nothing in Timeline, until you open it as a project, after the client approves the estimate. The bar under its name shows where it is. This is the Demo client: every figure is made up.'},
+  {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'This is the lead\'s record. It stays a lead, with no cost code and nothing in Timeline, until you open it as a project, after the client approves the estimate. The tabs are its steps, in order: a tick marks each one done. This is the Demo client: every figure is made up.'},
   {tab:'Estimate',sel:'#tabpanel',t:'Price the job',b:'Items, with labor, materials, print and install lines. Totals work themselves out as you type.',
    act:()=>'Click Create estimate, add an item, open its Lines and enter hours or a material.',
    next:()=>{const e=estsOf(tourLead())[0];if(!e)return '[data-est="create"]';
@@ -1552,18 +1599,17 @@ const TOUR_STEPS=[
      const l=(it.labor||[])[0],p='items.'+it.id+'.labor';
      return l?'[data-f="'+p+'.'+l.id+'.'+(l.hours>0?'rate':'hours')+'"]':'[data-estadd="'+p+'"]';},
    done:()=>{const e=estsOf(tourLead())[0];return !!(e&&e.fig&&priceEstimate(e.fig).invoiced>0);}},
-  {tab:'Estimate',sel:'#tabpanel .panel',t:'Send it, then record the approval',b:'Mark the estimate sent. When the client agrees, record the approval and what proves it.',
-   act:()=>'Click Mark as sent, then Record client approval.',
-   next:()=>'[data-est="'+((estsOf(tourLead())[0]||{}).state==='sent'?'approve':'sent')+'"]',
-   done:()=>(estsOf(tourLead())[0]||{}).state==='approved'},
+  {tab:'Estimate',sel:'#tabpanel .panel',t:'Send the estimate',b:'Mark the estimate sent once the client has it. Their approval is recorded on Open project, the next step.',
+   act:()=>'Click Mark as sent.',next:()=>'[data-est="sent"]',
+   done:()=>{const e=estsOf(tourLead())[0];return !!e&&e.state!=='draft';}},
   ...EST_REPORTS.map(([k,t])=>({tab:'Estimate',sel:'[data-rep="'+k+'"]',t,rep:k,b:TOUR_REP[k]+' Click it to preview it, then Print or save as a PDF.'})),
-  {tab:'Open project',sel:'#tabpanel .panel',t:'Open the project',b:'Five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
-   act:()=>'Finish the five checks and click Open project. Edit details adds anything a check says is missing.',
-   next:()=>{const n=openNeeds(tourLead()); /* what the lead's own form holds first, then the picks and ticks on this page */
+  {tab:'Open project',sel:'#tabpanel .panel',t:'Open the project',b:'First the client\'s approval, then five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
+   act:()=>'Record client approval, finish the five checks and click Open project. Edit details adds anything a check says is missing.',
+   next:()=>{const n=openNeeds(tourLead()),e=estsOf(tourLead())[0];if(e&&e.state==='sent')return '[data-est="approve"]'; /* what the lead's own form holds first, then the picks and ticks on this page */
      return n[0].includes('a scope')||n[1].length||n[2].includes('a target end date')?'#lead-edit':!OPENING.cert?'#op-cert':!OPENING.acct?'#op-acct':!OPENING.tcp?'#op-tcp':'#op-go';},
    done:()=>!!tourLead().projectId},
   /* read and passed (owner, 2026-12-09: "everyone knows how to use it already"): nothing is asked of Timeline */
-  {tab:'Schedule',sel:'#tabpanel',t:'Schedule it in Timeline',b:'Edit the project in Timeline to add its phases, team members and assignments. Everything scheduled there is reflected here in Office.'},
+  {tab:'Schedule',sel:'#tabpanel',t:'Schedule it in Timeline',b:'This calendar shows the phases Timeline has scheduled for the job, as they stand. It is read-only: phases, team members and assignments are edited in Timeline. Later, the job\'s Outlook calendar events will show here too.'},
   {tab:'Financials',sel:'#tabpanel .panel',t:'Budget and costs',b:"Type the budget and costs; the forecast and margin are worked out. Real jobs' figures stay locked until the Systems database.",
    act:()=>'Type a cost budget.',next:()=>'[data-m="budget"]',done:()=>tourMoney().budget>0},
   {tab:'Financials',sel:'[data-madd]',t:'Invoices',b:'Add each invoice and what has been paid. Billing totals follow.',
@@ -1686,11 +1732,16 @@ function openNeeds(l){
     [!OPENING.acct&&'a tick'],[!OPENING.tcp&&'a tick']].map(a=>a.filter(Boolean));
 }
 function openTab(r){
-  if(!OPEN_OK)return '<p class="mut">Opening a project isn\'t set up in SharePoint yet.</p>';
   const l=r.l,lead=r.el,x=r.x;
   if(!lead)return '<p class="mut">This project was made in Timeline, before Office opened projects.</p>';
+  const e=estsOf(lead)[0];
+  /* item 146 (owner, 2026-12-11): the client's approval is Open project's first step */
+  const appr=!l||r.stage==='Closed'||(e&&e.state==='approved')?'':panelHtml('Client Approval',e&&e.state==='sent'
+      ?'<div class="qline"><span class="grow">'+esc(e.number+' '+revName(e))+' was sent'+(e.sent?' on '+esc(niceDay(e.sent)):'')+'. When the client agrees, record it here, with what proves it.</span><button class="btn primary" data-est="approve">Record client approval</button></div>'
+      :'<p class="mut">'+(e?'Mark the estimate sent on the Estimate tab first.':'Create and send an estimate on the Estimate tab first.')+' The client\'s approval is recorded here.</p>');
+  if(!OPEN_OK)return appr+'<p class="mut">Opening a project isn\'t set up in SharePoint yet.</p>';
   if(l&&OPENING.id!==l.id)OPENING={id:l.id,cert:'',acct:false,tcp:false};
-  const ready=l&&r.stage==='Ready to open',needs=x?OPEN_CHECKS.map(()=>[]):openNeeds(lead),done=needs.filter(n=>!n.length).length,e=estsOf(lead)[0];
+  const ready=l&&r.stage==='Ready to open',needs=x?OPEN_CHECKS.map(()=>[]):openNeeds(lead),done=needs.filter(n=>!n.length).length;
   const line=(t,i)=>{const met=!needs[i].length,tick=i>2&&!x,id='op-'+(i===3?'acct':'tcp');
     return '<div class="oline">'+(tick?'<input type="checkbox" id="'+id+'"'+(met?' checked':'')+(ready?'':' disabled')+'>'
         :'<span class="chip"'+(met?' data-k="good"':'')+'>'+(met?'Done':'To do')+'</span>')
@@ -1700,7 +1751,7 @@ function openTab(r){
         +Object.keys(CERT).map(k=>'<option value="'+k+'"'+(OPENING.cert===k?' selected':'')+'>'+CERT[k]+'</option>').join('')+'</select></label>':'')+'</div></div>';};
   const hand=sys=>{if(!x)return 'Pending';const h=HANDS.find(h=>h.id===x.p.id+'|'+sys&&h.state==='recorded');
     return h?esc(HAND_DONE[sys]+(h.by?' · '+h.by:'')):'Pending <button class="btn" data-hand="'+sys+'">Mark as recorded</button>';};
-  return '<div class="two">'+panelHtml('Opening Checklist','<div class="qline"><span class="mut">Administrative readiness</span><span class="grow"></span><span class="code">'+done+'/5</span></div>'
+  return appr+'<div class="two">'+panelHtml('Opening Checklist','<div class="qline"><span class="mut">Administrative readiness</span><span class="grow"></span><span class="code">'+done+'/5</span></div>'
       +'<progress class="bar" max="5" value="'+done+'" aria-label="Administrative readiness"></progress>'+OPEN_CHECKS.map(line).join('')+'<div class="divider"></div>'
       +(ready?'<button class="btn primary" id="op-go"'+(done<5?' disabled':'')+'>Open project</button>':chip(x?'Project already opened':'Awaiting approval')))
     +panelHtml('Opening Record',propsHtml([['Approved estimate',esc(e&&e.state==='approved'?e.number+' '+revName(e):'—')],

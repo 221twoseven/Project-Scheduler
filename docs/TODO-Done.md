@@ -22,6 +22,20 @@ release-by-release record.
         only within one department; it never moves a phase to another department. Users get
         this with v2.0.0 on `main`, or sooner as a hotfix if the owner asks.
 
+- [x] **146. A record's tabs are the job's steps** (owner, 2026-12-11). Item 145's stage bar
+      read as a second row of tabs ("These two rows are very similar visually"), so it goes and
+      the tabs take its place, in the job's order on one line: Overview, Lead, Estimate, Open
+      project, Schedule, Financials, Closeout, Documents, then Activity; a tick on each step done
+      and a dot on the current one. A new Lead tab holds the lead's own details. The client's
+      approval moves to the top of Open project, its first step. A lead the client approved is
+      labelled Approved. Schedule shows the job's Timeline phases on a read-only month calendar
+      ("live preview but not editable, no subtasks or notes"). Record:
+      [2026-12-11-office-step-tabs](Milestones/Phase-8-v2-Functional-Suite/2026-12-11-office-step-tabs.md).
+      **Shipped v1.87.0 (PR #289, 2026-12-11).**
+      - *Limits left in place, 2026-12-11:* the Projects page's filter, the Overview count and
+        the Reports pipeline still call the stage Ready to open. The calendar shows phases
+        only; syncing the job's Outlook events is future work with no item yet.
+
 - [x] **145. Four things found using Office, and a lead is not a project** (owner, 2026-12-11). The tour moves on by
       itself once a step is done ("the tour stops right after a lead is created"), waiting
       while a field has the focus. A new lead's Overview has Create estimate ("There is no
