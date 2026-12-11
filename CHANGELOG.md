@@ -9,6 +9,12 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.88.0 — Dec 11, 2026
+- Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.
+- Departments view: drag a project bar's left or right end to move that person's first or last phase on the job, or drag its middle to shift all of them. Pinned phases and Protect dates still hold.
+- Changing a project's PM, Technical Designer or Project lead now also moves the phases and subtasks the old holder shares with someone else, so the job no longer stays on the old person's row.
+- The Project Schedule's "Hand over from today" note now also lists PM and Technical Design subtasks still held by someone who no longer has the role.
+
 ## v1.87.0 — Dec 11, 2026
 - Office: a record's tabs are now the job's steps, in order on one line (Lead, Estimate, Open project, Schedule, Closeout), with a tick on each step done and a dot on the current one. They replace the stage bar under the record's name.
 - Office: a new Lead tab holds the lead's own details (contact, location, scope, who follows up, outcome); the Overview keeps the summary.
