@@ -90,7 +90,7 @@ async function run(){
   sec('T4 carrying on after a reload');
   a=await office({hash:'#/clients',kept:{i:3,lead:'L4',had:[]}});
   c=a.card();
-  ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='STEP 4 OF 16'&&c.title==='Send it, then record the approval'&&a.W.location.hash==='#/clients',JSON.stringify(c));
+  ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='STEP 4 OF 16'&&c.title==='Send the estimate'&&a.W.location.hash==='#/clients',JSON.stringify(c));
   ok('T4 a draft estimate: To do',c.state==='To do'&&c.nextOff);
   a=await office({hash:'#/project/lead-L5/Open%20project',kept:{i:10,lead:'L5',had:[]}});
   c=a.card();
