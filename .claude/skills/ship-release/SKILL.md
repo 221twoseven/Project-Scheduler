@@ -73,11 +73,19 @@ git switch -c fix/<slug> origin/development          # or feat/ style/ docs/
    stand" doesn't name `APP_VER`, when item numbers collide, when a finished item is left in
    `TODO.md`, when a `Shipped vX` isn't a release, or when `TODO.md` uses a decision code.
 
-## 4. Evidence in a real browser (any visible change)
+## 4. Evidence: before/after screenshots (any visible change)
 
-1. Build the stubbed preview and screenshot **before** and **after** with headless Chrome,
-   per the `visual-preview-stub` memory. Get the "before" build from
-   `git show origin/development:timeline/index.html`, using the same seed data.
+Never skipped and never "once this deploys": the screenshots are in the PR when it opens
+(owner, 2026-12-11, after two PRs went without).
+
+1. Build the stubbed preview (made-up data, the tests' seed) for **before** and **after**, per
+   the `visual-preview-stub` memory. Get the "before" build from
+   `git show origin/development:<product>/index.html`, with the same seed data.
+   Render each with **headless Chrome in the background** at a desktop width (1280 px or
+   wider), so the owner's screen is never needed (owner, 2026-12-11: a visible browser
+   stalls whenever its window is covered). Drive the page to the state the change is about,
+   and look at every capture before using it. Never screenshot `/preview/` signed in: the
+   repo and its PRs are public, and it shows real clients and staff.
 2. Save the PNGs to the running phase's `screenshots/` folder
    (`docs/Milestones/Phase-8-v2-Functional-Suite/screenshots/` today) as
    `before-<product>-<slug>.png` / `after-<product>-<slug>.png`. A page that is new has no
@@ -154,7 +162,7 @@ The PR body (written with Write) holds:
 
 - **What changed for users:** the CHANGELOG line.
 - **Requirements → tests:** a table of R / assertion / suite, when it comes from a spec.
-- **Evidence:** before/after screenshots.
+- **Evidence:** before/after screenshots (§4), embedded from the pushed commit's raw URLs.
 - **Checks:** the full suite result (`N/N suites, 0 FAIL`), the code-review outcome and the
   ponytail review's.
 - `Fixes 221twoseven/Project-Scheduler-issues#N` for each tracker issue. They close when
