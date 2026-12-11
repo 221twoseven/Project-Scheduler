@@ -1,6 +1,6 @@
 # Office: four usability fixes, and a lead is not a project — v1.86.0
 
-**Date:** 2026-12-11 · **Version:** v1.86.0 · **Item:** 145 · **PR:** #PRNUM
+**Date:** 2026-12-11 · **Version:** v1.86.0 · **Item:** 145 · **PR:** #288
 
 ## Why
 

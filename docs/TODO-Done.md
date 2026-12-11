@@ -20,7 +20,7 @@ release-by-release record.
       out, Closed), the "Project open" tab renamed "Open project", and the tour's step 2 saying
       the lead stays a lead until it is opened. Record:
       [2026-12-11-office-usability-fixes](Milestones/Phase-8-v2-Functional-Suite/2026-12-11-office-usability-fixes.md).
-      **Shipped v1.86.0 (PR #PRNUM, 2026-12-11).**
+      **Shipped v1.86.0 (PR #288, 2026-12-11).**
       - *Limits left in place, 2026-12-11:* the estimator still prices only the Sample
         client's jobs: real jobs' figures stay locked until the Systems database (the
         no-real-dollars ruling). A lead whose project is opened can't change client in
