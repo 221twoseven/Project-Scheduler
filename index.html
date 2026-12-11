@@ -21,7 +21,7 @@ else if(/^#(\/|view=)/.test(location.hash)&&location.hash!=='#/settings')locatio
 <!-- A Timeline tab opened before the move still checks this page for a newer build, so this
      page names the move's release for it: APP_VER='1.56.0' (fixed; only pre-move tabs read it). -->
 <!-- The suite tokens and the shell's header come from the shared stylesheet (item 52 step 4). -->
-<link rel="stylesheet" href="common/common.css?v=1.85.1">
+<link rel="stylesheet" href="common/common.css?v=1.86.0">
 <style>
 /* The look of the owner's Portal Option 1 wireframe (design/wireframes/), in the target
    guide's tokens and normalised values (design/TwoSeven-Application-Style-Guide.md §2–§5, §10). */
@@ -114,7 +114,7 @@ h2{font-size:15px;line-height:1.35;font-weight:600}
 </main>
 <div id="toasts" aria-live="polite"></div>
 <script src="common/msal-browser.min.js"></script>
-<script src="common/common.js?v=1.85.1"></script>
+<script src="common/common.js?v=1.86.0"></script>
 <script>
 /* Item 124 (owner, 2026-12-02: "add sign in"): the Systems page signs in with the products'
    shared sign-in, which returns to this page's own address. The tiles show once you're in.
@@ -135,7 +135,7 @@ function paintRecent(){
    here by admins. The gate is this page's: the list itself is readable by anyone on the site, so
    nothing private goes in it. */
 const COMPANY=[['address','Address'],['website','Website'],['phone','Phone number']];
-const BUILD=("common/common.js?v=1.85.1".match(/v=([\d.]+)/)||[])[1]; /* this build: npm run notes stamps it, as it does the tags above */
+const BUILD=("common/common.js?v=1.86.0".match(/v=([\d.]+)/)||[])[1]; /* this build: npm run notes stamps it, as it does the tags above */
 async function saveKey(k,v){
   if(CFG.ids[k])await store.update('config',CFG.ids[k],{value:v});
   else{const r=await store.create('config',{Title:k,value:v});if(r&&r.id)CFG.ids[k]=r.id;}

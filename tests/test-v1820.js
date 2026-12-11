@@ -96,8 +96,8 @@ async function run(){
   await a.go('#/project/p1/Overview');
   ok('B4 Overview\'s Commercial Summary ('+a.qa('#tabpanel .three>div').map(a.txt).join(' | ')+')',a.qa('#tabpanel .three>div').map(a.txt).join('|')==='Approved / quoted value$960.00|Cost budget$700.00|Actual cost$300.00'
     &&a.qa('#tabpanel p.mut').some(x=>a.txt(x)==='Sample client: made-up figures only.'));
-  await a.go('#/project/p1/Project%20open');
-  ok('B4 Project open\'s Original budget',a.props()['Original budget']==='$700.00');
+  await a.go('#/project/p1/Open%20project');
+  ok('B4 Open project\'s Original budget',a.props()['Original budget']==='$700.00');
   await a.go('#/project/p3/Closeout');
   ok('B4 Closeout\'s final invoice is the latest one dated ('+a.props()['Final invoice amount']+')',a.props()['Final invoice amount']==='$460.00');
   await a.go('#/project/p3/Financials');p=a.props();

@@ -9,6 +9,16 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.86.0 — Dec 11, 2026
+- Office: the tour now moves on by itself once you've done a step, after a moment showing Done; it waits while you're still typing in a field. It used to stop at Done until you found Next.
+- Office: a new lead's Overview has a Create estimate button; it makes the estimate and opens the Estimate tab.
+- Office: on a client other than the Sample client, the Estimate tab now says the estimator works on the Sample client's jobs until the Systems database.
+- Office: a client's record lists its open leads, so a lead moved to another client shows on that client's record.
+- Office: a report now opens as a preview over the page, not a full page; the browser's Back button or Close shuts it and leaves you where you were.
+- Office: every record shows where the job is under its name: Lead, Estimate, Approved, Open project, Active, Closing out, Closed. A lead stays a lead, with no cost code and nothing in Timeline, until it is opened as a project.
+- Office: the record's "Project open" tab is now "Open project"; old links still open it.
+- Office: the tour's second step now explains that the lead stays a lead until you open it as a project.
+
 ## v1.85.1 — Dec 9, 2026
 - Office: in the tour, a report with nothing on it for your job now previews a made-up sample, and says so; it was a blank box.
 - Office: the tour's first step now reads "Click + New lead, follow the arrow through the form and save."

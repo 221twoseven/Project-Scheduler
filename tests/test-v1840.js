@@ -72,14 +72,14 @@ async function run(){
   sec('T3 step 1: make a lead');
   a.click(a.q('#new-lead'));await wait(50);
   ok('T3 the lead form opens over the tour',a.q('#lead-dlg').hasAttribute('open'));
-  ok('T3 the Sample client is already picked (v1.84.2)',a.q('#ld-client').value==='7');a.set(a.q('#ld-name'),'Tour job');a.click(a.q('#ld-save'));await wait(900);
+  ok('T3 the Sample client is already picked (v1.84.2)',a.q('#ld-client').value==='7');a.set(a.q('#ld-name'),'Tour job');a.click(a.q('#ld-save'));await wait(300);
   c=a.card();const made=a.kept().lead;
   ok('T3 a new lead for the Sample client marks the step Done',c.state==='Done'&&!c.nextOff&&!!made&&!['L1','L3','L4','L5'].includes(made)&&a.q('#tour-state').dataset.k==='good',JSON.stringify(c));
   { const n=a.W.__spCalls.filter(x=>x.method!=='GET').length;await wait(700);
     ok('T3 the tour itself writes nothing to SharePoint',a.W.__spCalls.filter(x=>x.method!=='GET').length===n); }
-  a.click(a.q('#tour-next'));await wait(150);
+  await wait(1200);
   c=a.card();
-  ok('T3 Next opens the new job\'s record',a.W.location.hash==='#/project/lead-'+made+'/Overview'&&c.step==='STEP 2 OF 16'&&c.title==='One record, lead to closeout',a.W.location.hash);
+  ok('T3 done, it moves on by itself to the new job\'s record (v1.86.0)',a.W.location.hash==='#/project/lead-'+made+'/Overview'&&c.step==='STEP 2 OF 16'&&c.title==='One record, lead to closeout',a.W.location.hash);
   ok('T3 a step that is only read has nothing to do, and Next is ready',c.act===''&&c.state===''&&!c.nextOff&&!c.backOff);
   a.click(a.q('#tour-next'));await wait(150);
   c=a.card();
@@ -92,7 +92,7 @@ async function run(){
   c=a.card();
   ok('T4 the card is back at its step, and the page is left where it was opened',c.shown&&c.step==='STEP 4 OF 16'&&c.title==='Send it, then record the approval'&&a.W.location.hash==='#/clients',JSON.stringify(c));
   ok('T4 a draft estimate: To do',c.state==='To do'&&c.nextOff);
-  a=await office({hash:'#/project/lead-L5/Project%20open',kept:{i:10,lead:'L5',had:[]}});
+  a=await office({hash:'#/project/lead-L5/Open%20project',kept:{i:10,lead:'L5',had:[]}});
   c=a.card();
   ok('T4 step 6 on a job not yet opened: To do',c.title==='Open the project'&&c.state==='To do'&&a.q('#lead-edit').classList.contains('tour-at'));
   a=await office({hash:'#/project/p1/Schedule',kept:{i:11,lead:'L1',had:[]}});
@@ -100,10 +100,10 @@ async function run(){
   ok('T4 the Timeline step is read and passed: nothing to do, Next is lit, no link is pointed at (owner, 2026-12-09)',c.title==='Schedule it in Timeline'&&c.state===''&&c.act===''&&!c.nextOff&&a.q('#tabpanel').classList.contains('tour-at')&&!a.q('#tour-hole').classList.contains('do'),JSON.stringify(c));
   a=await office({hash:'#/project/p1/Financials',kept:{i:12,lead:'L1',had:[]}});
   ok('T4 step 8: To do with no budget',a.card().title==='Budget and costs'&&a.card().state==='To do');
-  { const f=a.qa('#tabpanel [data-m]').find(x=>x.dataset.m==='budget');a.set(f,'500');await wait(900);
+  { const f=a.qa('#tabpanel [data-m]').find(x=>x.dataset.m==='budget');a.set(f,'500');await wait(300);
     ok('T4 typing a budget marks it Done, and the field is still the one typed in',a.card().state==='Done'&&a.d.contains(f)&&f.value==='500'); }
-  a.click(a.q('#tour-next'));await wait(150);
-  ok('T4 step 9 rings Add invoice: To do',a.card().title==='Invoices'&&a.card().state==='To do'&&a.txt(a.q('.tour-at'))==='Add invoice');
+  await wait(1800);
+  ok('T4 then on by itself: step 9 rings Add invoice, To do (v1.86.0)',a.card().title==='Invoices'&&a.card().state==='To do'&&a.txt(a.q('.tour-at'))==='Add invoice');
   a=await office({hash:'#/project/p3/Closeout',kept:{i:14,lead:'L3',had:[]}});
   ok('T4 step 10 on a closed job: Done',a.card().title==='Close it out'&&a.card().state==='Done'&&!a.card().nextOff);
 
@@ -193,7 +193,7 @@ async function reports(){
   for(const i of [0,5]){
     const a=await office({hash:'#/project/p1/Estimate',kept:{i:4+i,lead:'L1',had:[]}}),c=a.card(),at=a.q('.tour-at');
     ok('T11 step '+(5+i)+' is '+names[i]+', on its button, read and passed',c.step==='STEP '+(5+i)+' OF 16'&&c.title===names[i]&&!!at&&at.dataset.rep===keys[i]&&c.state===''&&!c.nextOff,JSON.stringify(c));
-    ok('T11 it says what the report is for and how to open it',/Click it to open the full page, then Print or save as a PDF\.$/.test(a.txt(a.q('#tour-body')))&&a.txt(a.q('#tour-body')).length>80,a.txt(a.q('#tour-body')));
+    ok('T11 it says what the report is for and how to open it',/Click it to preview it, then Print or save as a PDF\.$/.test(a.txt(a.q('#tour-body')))&&a.txt(a.q('#tour-body')).length>80,a.txt(a.q('#tour-body')));
     ok('T11 its preview is the job’s own report, or a made-up sample that says so when the job has nothing on it; hidden from a screen reader',a.q('#tour-prev').getAttribute('aria-hidden')==='true'&&!!a.q('#tour-prev table')&&(i?/^Sample: this job has nothing on this report yet..*Birch plywood/.test(a.txt(a.q('#tour-prev'))):/Plinth/.test(a.txt(a.q('#tour-prev')))&&!/Sample:/.test(a.txt(a.q('#tour-prev')))),a.txt(a.q('#tour-prev')).slice(0,80));
   }
   const a=await office({hash:'#/project/p1/Financials',kept:{i:12,lead:'L1',had:[]}});
