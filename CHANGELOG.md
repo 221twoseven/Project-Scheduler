@@ -17,6 +17,7 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 - Office: a report now opens as a preview over the page, not a full page; the browser's Back button or Close shuts it and leaves you where you were.
 - Office: every record shows where the job is under its name: Lead, Estimate, Approved, Open project, Active, Closing out, Closed. A lead stays a lead, with no cost code and nothing in Timeline, until it is opened as a project.
 - Office: the record's "Project open" tab is now "Open project"; old links still open it.
+- Office: a lead whose estimate the client approved is now labelled Approved, matching the bar; the Projects page's filter still calls the stage Ready to open.
 - Office: the tour's second step now explains that the lead stays a lead until you open it as a project.
 
 ## v1.85.1 — Dec 9, 2026

@@ -115,12 +115,17 @@ async function report(){
 async function stages(){
   sec('U6 a lead is not a project');
   const a=await office({hash:'#/project/lead-L4'});
-  const bar=()=>({all:a.qa('#main .rechead .recsteps li').map(a.txt).join('|'),done:a.qa('#main .recsteps li.done').map(a.txt).join('|'),at:a.txt(a.q('#main .recsteps li[aria-current="step"]'))});
+  const bar=()=>({all:a.qa('#main .rechead+.recsteps li').map(a.txt).join('|'),done:a.qa('#main .recsteps li.done').map(a.txt).join('|'),at:a.txt(a.q('#main .recsteps li[aria-current="step"]'))});
   ok('U6 the bar\'s steps, under the name',bar().all==='Lead|Estimate|Approved|Open project|Active|Closing out|Closed'&&a.q('#main .recsteps').getAttribute('aria-label')==='Stage',bar().all);
   ok('U6 a new lead is at Lead; Open project is marked as the step from lead to project',bar().at==='Lead'&&bar().done===''&&a.txt(a.q('.recsteps li[data-gate]'))==='Open project');
   a.click(a.q('#tabpanel [data-est="create"]'));await wait(900);
   ok('U6 with an estimate it is at Estimate',bar().at==='Estimate'&&bar().done==='Lead',JSON.stringify(bar()));
   await a.go('#/project/p1');
+  { const b=await office({hash:'#/project/lead-L4'});
+    b.W.eval("ESTS=ESTS.concat([{id:'E4',number:'EST-064',leadId:'L4',rev:1,state:'approved',sent:'',approved:'2026-12-10',by:'',evidence:'',note:''}]);paint()");await wait(200);
+    ok('U6 an approved lead\'s chip says Approved, as its bar does',b.txt(b.q('.rechead .chip'))==='Approved'&&b.txt(b.q('.recsteps li[aria-current="step"]'))==='Approved',b.txt(b.q('.rechead .chip')));
+    await b.go('#/projects');
+    ok('U6 …and in the register; its filter keeps the stage\'s name',b.qa('.reg .chip').some(c=>b.txt(c)==='Approved')&&b.qa('#stagebar button').some(x=>/^Ready to open/.test(b.txt(x)))); }
   ok('U6 an opened project is at Active, past Open project',bar().at==='Active'&&bar().done==='Lead|Estimate|Approved|Open project',JSON.stringify(bar()));
   await a.go('#/project/lead-L7');
   ok('U6 a lost lead never became a project: no bar',!a.q('#main .recsteps')&&a.txt(a.q('#main h1'))==='Alder kiosk');

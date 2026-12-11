@@ -186,7 +186,7 @@ body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from und
 .rechead{display:flex;align-items:flex-start;gap:16px;padding:20px}
 .rechead h1{margin:5px 0}
 /* item 145: the stage bar under a record's name; Open project, the step from lead to project, is outlined */
-.recsteps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;list-style:none;margin:10px 0 0;padding:0;font-size:12px;color:var(--ts-muted)}
+.recsteps{display:flex;align-items:center;white-space:nowrap;overflow-x:auto;list-style:none;margin:-8px 0 0;padding:0 20px 14px;font-size:12px;color:var(--ts-muted)} /* its own row, the header's full width, on one line (owner, 2026-12-11); a phone scrolls it */
 .recsteps li+li::before{content:'›';margin:0 8px;color:var(--ts-muted)}
 .recsteps li.done{color:var(--ts-text)}
 .recsteps li[aria-current]>span{color:var(--ts-action);font-weight:600}
@@ -768,7 +768,8 @@ function leadNext(l){
 /* under a lead's next action in a queue: who is chasing it, and what it still lacks */
 function leadLine(r){const f=personOf(r.l.followId,r.l.follow),miss=[[r.client,'client'],[r.pm,'PM'],[r.day,'target end date'],[r.l.scope,'scope']].filter(m=>!m[0]).map(m=>m[1]);
   return (f?'Follows up: '+disp(f):'No one is following up')+(miss.length?' · Missing: '+miss.join(', '):'');}
-const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(s)+'</span>';
+const CHIP_SAY={'Ready to open':'Approved'}; /* item 145: a lead's stage reads as the record's stage bar does; the register's filters keep the stage's name */
+const chip=s=>'<span class="chip"'+(STAGE_KIND[s]?' data-k="'+STAGE_KIND[s]+'"':'')+'>'+esc(CHIP_SAY[s]||s)+'</span>';
 const pmOf=p=>names(p.projectManager).map(disp).join(', ');
 const pill=x=>'<span class="st-pill" data-st="'+esc(x.status)+'">'+esc(STATUS_LBL[x.status]||x.status)+'</span>'; /* Timeline's status pill */
 function regRows(){
@@ -908,10 +909,10 @@ function paintProject(){
   recentNote('Office',r.l&&!r.x?'Lead':'Project',r.name);
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.est||r.name)+'</span></nav>'
     +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?r.est||'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
-    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p>'+recSteps(r)+'</div>'+chip(r.stage)
+    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)
     +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
       :r.l?'<button class="btn" id="lead-edit">Edit details</button>'
-      :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'
+      :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'+recSteps(r)
     +'<div class="tabs" role="tablist" aria-label="Project record">'+TABS.map((t,i)=>'<button role="tab" id="tab-'+i+'" aria-controls="tabpanel" aria-selected="'+(TAB===t)+'" tabindex="'+(TAB===t?0:-1)+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
     +'<div class="pad" id="tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-'+TABS.indexOf(TAB)+'">'+tabBody(r)+'</div></section>';
   /* tabs: a click or an arrow key picks one (Design-Language §9); the address follows, with no Back step */

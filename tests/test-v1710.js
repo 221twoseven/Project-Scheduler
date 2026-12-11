@@ -73,7 +73,7 @@ async function run(){
     await B.go('#/project/lead-L1');
     ok('the record offers no "Review estimate"', !/Review estimate/.test(B.txt(B.q('#tabpanel'))));
     await B.go('#/projects');
-    ok('a won lead is still ready to open', B.cells('Trade show booth')[2]==='Ready to open'&&B.cells('Trade show booth')[5]==='Complete setup', B.cells('Trade show booth').join(' | '));
+    ok('a won lead is still ready to open', B.cells('Trade show booth')[2]==='Approved'&&B.cells('Trade show booth')[5]==='Complete setup', B.cells('Trade show booth').join(' | '));
   }
 
   sec('E2: a lead with an estimate');
@@ -151,7 +151,7 @@ async function run(){
   p=P.props();
   ok('the record shows it', p.State==='Approved'&&p.Approved==='Dec 4, 2026'&&p['Approval recorded by']==='Sam'&&p['Approval evidence']==='Email from the client, Dec 3.'&&P.toast()==='Client approval recorded', JSON.stringify(p));
   ok('an approved estimate offers no further step', P.acts()==='');
-  ok('the lead is ready to open', txt(q('.rechead .chip'))==='Ready to open', txt(q('.rechead .chip')));
+  ok('the lead is ready to open', txt(q('.rechead .chip'))==='Approved', txt(q('.rechead .chip')));
   P.undo();await wait(200);
   w=P.writes().slice(before+2);
   ok('Undo puts both back', w.length===2&&w.some(c=>/Estimates/.test(c.url)&&c.f.state==='sent')&&w.some(c=>/Leads/.test(c.url)&&c.f.outcome==='open')&&txt(q('.rechead .chip'))==='Estimates', JSON.stringify(w));

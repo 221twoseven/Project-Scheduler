@@ -94,10 +94,10 @@ async function run(){
   ok('a lead names who is following up', /Qualify inquiry\s*Follows up: Kim Ng$/.test(txt(row('Lobby installation').children[5])), txt(row('Lobby installation').children[5]));
   ok('…or that no one is, and what it lacks', /Qualify inquiry\s*No one is following up · Missing: PM, target end date, scope$/.test(txt(row('Pop-up kiosk').children[5])), txt(row('Pop-up kiosk').children[5]));
   ok('a postponed lead stays a lead, and says so', /^Postponed/.test(txt(row('Summer float').children[5]))&&txt(row('Summer float').children[2])==='Leads');
-  ok('a won lead is ready to open', txt(row('Trade show booth').children[2])==='Ready to open'&&txt(row('Trade show booth').children[5])==='Complete setup');
+  ok('a won lead is ready to open', txt(row('Trade show booth').children[2])==='Approved'&&txt(row('Trade show booth').children[5])==='Complete setup');
   ok('every value is the locked field, never a figure', qa('#main table.reg tbody td.val').every(td=>!!td.querySelector('.ts-locked')));
   const panels=qa('#main .two .panel').map(txt);
-  ok('Project Open lists the job awaiting setup', /^Project Open.*Trade show booth\s*Ready to open$/.test(panels[0]), panels[0]);
+  ok('Project Open lists the job awaiting setup', /^Project Open.*Trade show booth\s*Approved$/.test(panels[0]), panels[0]);
   ok('Project Close says none await closeout', /No jobs awaiting closeout\.$/.test(panels[1]), panels[1]);
 
   sec('L5: + New lead');
@@ -142,7 +142,7 @@ async function run(){
   pick(q('#ld-outcome'),'won');click(q('#ld-save'));await wait(200);
   const e=writes()[2];
   ok('a change updates the lead\'s own row', !!e&&e.m==='PATCH'&&/items\/41/.test(e.url)&&e.f.outcome==='won'&&e.f.Title==='Lobby installation', e&&JSON.stringify(e));
-  ok('won: the record reads Ready to open', txt(q('.rechead .chip'))==='Ready to open');
+  ok('won: the record reads Approved', txt(q('.rechead .chip'))==='Approved');
   undo();await wait(200);
   ok('Undo puts it back as it was', writes().length===4&&writes()[3].f.outcome==='open'&&txt(q('.rechead .chip'))==='Leads', JSON.stringify(writes()[3]));
   await go('#/projects');click(q('#stagebar button')); /* All projects: the count's stage filter is still on */
