@@ -73,7 +73,7 @@ async function run(){
     await B.go('#/project/lead-L1');
     ok('the record offers no "Review estimate"', !/Review estimate/.test(B.txt(B.q('#tabpanel'))));
     await B.go('#/projects');
-    ok('a won lead is still ready to open', B.cells('Trade show booth')[2]==='Ready to open'&&B.cells('Trade show booth')[5]==='Complete setup', B.cells('Trade show booth').join(' | '));
+    ok('a won lead is still ready to open', B.cells('Trade show booth')[2]==='Approved'&&B.cells('Trade show booth')[5]==='Complete setup', B.cells('Trade show booth').join(' | '));
   }
 
   sec('E2: a lead with an estimate');
@@ -100,7 +100,7 @@ async function run(){
   let p=P.props();
   ok('the estimate record: number, revision, state, sent', p.Estimate==='EST-044'&&p.Revision==='R02'&&p.State==='Sent'&&p.Sent==='Nov 23, 2026'&&p.Scope==='Three lobby pieces.', JSON.stringify(p));
   ok('the history lists both revisions, the current one first', P.hist().join(' || ')==='R02 / Sent / '+LOCKED+' / Two pieces dropped. || R01 / Superseded / '+LOCKED+' / ', P.hist().join(' || '));
-  ok('a sent estimate offers a revision and the approval', P.acts()==='Create revision|Record client approval', P.acts());
+  ok('a sent estimate offers a revision; the approval is on Open project (item 146)', P.acts()==='Create revision', P.acts());
 
   sec('E3: Create estimate');
   await go('#/project/lead-L2/Estimate');
@@ -138,11 +138,13 @@ async function run(){
   ok('Undo: R02 is the sent one again, R03 gone', P.props().Revision==='R02'&&P.props().State==='Sent'&&P.hist().length===2, JSON.stringify(P.props()));
 
   sec('E6: Record client approval');
-  const before=P.writes().length;
+  const before=P.writes().length,estAt=P.W.location.hash;
+  await go(estAt.replace(/\/Estimate$/,'/Open%20project'));
   click(q('[data-est="approve"]'));
   click(q('#es-save'));
   ok('refused with no evidence', q('#lead-dlg').hasAttribute('open')&&txt(q('#ld-err'))==='Say what shows the client\'s approval first.'&&P.writes().length===before, txt(q('#ld-err')));
   type(q('#es-text'),'Email from the client, Dec 3.');click(q('#es-save'));await wait(200);
+  await go(estAt);
   w=P.writes().slice(before);
   const ew=w.find(c=>/Estimates/.test(c.url)),lw=w.find(c=>/Leads/.test(c.url));
   ok('the estimate: approved today, by the person signed in, with the evidence',
@@ -151,7 +153,7 @@ async function run(){
   p=P.props();
   ok('the record shows it', p.State==='Approved'&&p.Approved==='Dec 4, 2026'&&p['Approval recorded by']==='Sam'&&p['Approval evidence']==='Email from the client, Dec 3.'&&P.toast()==='Client approval recorded', JSON.stringify(p));
   ok('an approved estimate offers no further step', P.acts()==='');
-  ok('the lead is ready to open', txt(q('.rechead .chip'))==='Ready to open', txt(q('.rechead .chip')));
+  ok('the lead is ready to open', txt(q('.rechead .chip'))==='Approved', txt(q('.rechead .chip')));
   P.undo();await wait(200);
   w=P.writes().slice(before+2);
   ok('Undo puts both back', w.length===2&&w.some(c=>/Estimates/.test(c.url)&&c.f.state==='sent')&&w.some(c=>/Leads/.test(c.url)&&c.f.outcome==='open')&&txt(q('.rechead .chip'))==='Estimates', JSON.stringify(w));
@@ -168,7 +170,7 @@ async function run(){
   sec('E8: a form with changes asks first');
   {
     let asked=0,answer=false;
-    const C=await page({hash:'#/project/lead-L1/Estimate',confirm:()=>{asked++;return answer;}});
+    const C=await page({hash:'#/project/lead-L1/Open%20project',confirm:()=>{asked++;return answer;}});
     C.click(C.q('[data-est="approve"]'));C.type(C.q('#es-text'),'x');
     C.click(C.q('#ld-cancel'));
     ok('Cancel asks, and stays when declined', asked===1&&C.q('#lead-dlg').hasAttribute('open'));

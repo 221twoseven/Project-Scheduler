@@ -9,6 +9,14 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.87.0 — Dec 11, 2026
+- Office: a record's tabs are now the job's steps, in order on one line (Lead, Estimate, Open project, Schedule, Closeout), with a tick on each step done and a dot on the current one. They replace the stage bar under the record's name.
+- Office: a new Lead tab holds the lead's own details (contact, location, scope, who follows up, outcome); the Overview keeps the summary.
+- Office: the client's approval is now recorded at the top of the Open project tab, its first step, instead of on the Estimate tab.
+- Office: a lead whose estimate the client approved is now labelled Approved; the Projects page's filter still calls the stage Ready to open.
+- Office: the Schedule tab shows the job's phases from Timeline on a month calendar. It is read-only; phases are still changed in Timeline.
+- Office: the tour's second step says the tabs are the lead's steps, and the Schedule step says the job's Outlook events will show there later.
+
 ## v1.86.0 — Dec 11, 2026
 - Office: the tour now moves on by itself once you've done a step, after a moment showing Done; it waits while you're still typing in a field. It used to stop at Done until you found Next.
 - Office: a new lead's Overview has a Create estimate button; it makes the estimate and opens the Estimate tab.
