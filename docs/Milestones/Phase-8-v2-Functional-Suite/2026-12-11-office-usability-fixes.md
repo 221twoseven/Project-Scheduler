@@ -31,6 +31,19 @@ lead, with no cost code and nothing in Timeline. Three changes make that step vi
 
 Tests: `tests/test-v1860.js`; the tour suite (`test-v1840`) now expects the tour to move on by itself.
 
+## Screenshots
+
+Taken in Chrome on the stubbed page, which uses made-up data (2026-12-11, after the fact). The
+tour moving on by itself is motion, so it has no still. The stage bar in the "after" shots was
+replaced by step tabs in v1.87.0 (`2026-12-11-office-step-tabs.md`).
+
+| Before (v1.85.1) | After (v1.86.0) |
+|---|---|
+| ![](screenshots/before-office-new-lead-overview.png) A new lead: Review estimate, to an empty tab | ![](screenshots/after-office-new-lead-create-estimate.png) Create estimate |
+| ![](screenshots/before-office-lead-estimate-note.png) A real client's Estimate tab: prices locked, no way forward | ![](screenshots/after-office-lead-estimate-note.png) The note points to Sample Client's jobs |
+| ![](screenshots/before-office-client-no-leads.png) The client lists no leads | ![](screenshots/after-office-client-leads.png) The client's Leads |
+| ![](screenshots/before-office-report-full-page.png) A report replaces the page | ![](screenshots/after-office-report-modal.png) A report opens over the page, with Print and Close |
+
 ## Limits left in place
 
 - The estimator still prices only the Sample client's jobs: real jobs' figures stay locked

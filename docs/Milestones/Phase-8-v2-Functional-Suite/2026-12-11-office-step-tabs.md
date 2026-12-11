@@ -25,6 +25,17 @@ make the register labels reflect the actual steps".
   first, today outlined. Phases only (no subtasks, no notes), nothing to edit. The tour's Schedule
   step says the job's Outlook calendar events will show there later.
 
+## Screenshots
+
+Taken in Chrome on the stubbed page, which uses made-up data (2026-12-11).
+
+| Before (v1.86.0) | After (v1.87.0) |
+|---|---|
+| ![](screenshots/before-office-record-stage-bar.png) The stage bar above the tabs | ![](screenshots/after-office-record-step-tabs.png) The tabs are the steps, ✓ done, • current |
+| — (new tab) | ![](screenshots/after-office-lead-tab.png) The Lead tab |
+| ![](screenshots/before-office-approval-on-estimate.png) Approval on the Estimate tab | ![](screenshots/after-office-approval-on-open-project.png) Approval first on Open project |
+| ![](screenshots/before-office-schedule-tab.png) Schedule: summary only | ![](screenshots/after-office-schedule-calendar.png) Schedule: the month calendar |
+
 Tests: `tests/test-v1860.js` (U6, U7); `test-v1680`, `test-v1700`, `test-v1710` and `test-v1840`
 follow the new tabs and the approval's new place.
 
