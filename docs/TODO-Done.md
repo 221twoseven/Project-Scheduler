@@ -16,7 +16,7 @@ release-by-release record.
       labelled Approved. Schedule shows the job's Timeline phases on a read-only month calendar
       ("live preview but not editable, no subtasks or notes"). Record:
       [2026-12-11-office-step-tabs](Milestones/Phase-8-v2-Functional-Suite/2026-12-11-office-step-tabs.md).
-      **Shipped v1.87.0 (PR pending, 2026-12-11).**
+      **Shipped v1.87.0 (PR #289, 2026-12-11).**
       - *Limits left in place, 2026-12-11:* the Projects page's filter, the Overview count and
         the Reports pipeline still call the stage Ready to open. The calendar shows phases
         only; syncing the job's Outlook events is future work with no item yet.

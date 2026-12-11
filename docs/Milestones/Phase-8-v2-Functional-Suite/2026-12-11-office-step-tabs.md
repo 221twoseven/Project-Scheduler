@@ -1,6 +1,6 @@
 # Office: a record's tabs are the job's steps (v1.87.0, item 146)
 
-**Date:** 2026-12-11 · **Release:** v1.87.0 · **PR:** pending · **Follows:** [item 145](2026-12-11-office-usability-fixes.md)
+**Date:** 2026-12-11 · **Release:** v1.87.0 · **PR:** [#289](https://github.com/221twoseven/Project-Scheduler/pull/289) · **Follows:** [item 145](2026-12-11-office-usability-fixes.md)
 
 ## Why
 
