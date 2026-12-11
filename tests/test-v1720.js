@@ -58,20 +58,20 @@ async function office(o){
 async function run(){
   sec('O1: before Part C exists');
   {
-    const B=await office({part:false,hash:'#/project/lead-L1/Project%20open'});
-    ok('the Project open tab says opening isn\'t set up', B.txt(B.q('#tabpanel'))==='Opening a project isn\'t set up in SharePoint yet.', B.txt(B.q('#tabpanel')));
+    const B=await office({part:false,hash:'#/project/lead-L1/Open%20project'});
+    ok('the Open project tab says opening isn\'t set up', B.txt(B.q('#tabpanel'))==='Opening a project isn\'t set up in SharePoint yet.', B.txt(B.q('#tabpanel')));
     ok('no error is shown for the missing lists', !B.q('#toasts .toast'));
   }
 
   sec('O2: the opening checklist');
-  const P=await office({hash:'#/project/lead-L3/Project%20open'}),{q,qa,txt,click,go}=P;
+  const P=await office({hash:'#/project/lead-L3/Open%20project'}),{q,qa,txt,click,go}=P;
   let c=P.checks();
   ok('five lines, the wireframe\'s', c.length===5&&/Approved estimate and scope confirmed/.test(c[0])&&/TimeClock\+ handoff prepared/.test(c[4]), c.join(' | '));
   ok('a line says what it still needs', /Needs: a scope$/.test(c[0])&&/Needs: a client contact$/.test(c[1])&&/Needs: a target end date, the date's certainty/.test(c[2]), c.slice(0,3).join(' | '));
   ok('"Open project" waits for all five', q('#op-go').disabled&&/0\/5/.test(txt(q('#tabpanel'))));
-  await go('#/project/lead-L5/Project%20open');
+  await go('#/project/lead-L5/Open%20project');
   ok('a lead with no approved estimate: awaiting approval, nothing to tick', !q('#op-go')&&/Awaiting approval/.test(txt(q('#tabpanel')))&&q('#op-acct').disabled&&!q('#op-cert'));
-  await go('#/project/lead-L1/Project%20open');
+  await go('#/project/lead-L1/Open%20project');
   ok('a complete lead: two lines met, the certainty and two ticks to go', /2\/5/.test(txt(q('#tabpanel')))&&q('#op-go').disabled, txt(q('#tabpanel')).slice(0,80));
   P.pick(q('#op-cert'),'tentative');P.tick(q('#op-acct'));
   ok('four of five: still waiting', /4\/5/.test(txt(q('#tabpanel')))&&q('#op-go').disabled);
@@ -89,7 +89,7 @@ async function run(){
   ok('one project is created in Timeline\'s list, from the lead', pw.length===1&&pw[0].m==='POST'&&pf.Title==='Lobby installation'&&pf.client==='Alder Studio'&&pf.jobCode==='ALD042'&&pf.projectManager==='Sam'&&pf.deadline==='2027-02-10'&&pf.status==='auto'&&pf.appId===cw[0].f.projectId, JSON.stringify(pf));
   ok('…with the lead, its location, scope and contact, and the date\'s certainty', pf.leadId==='L1'&&pf.location==='New York'&&pf.scope==='Three pieces.'&&pf.contactId===21&&pf.dateCertainty==='tentative', JSON.stringify(pf));
   ok('the lead is linked to the project', lw.length===1&&lw[0].m==='PATCH'&&/items\/41/.test(lw[0].url)&&lw[0].f.projectId===pf.appId, JSON.stringify(lw));
-  ok('the page moves to the project\'s record, on Project open', P.W.location.hash==='#/project/'+pf.appId+'/Project%20open'&&txt(q('#main h1'))==='Lobby installation', P.W.location.hash);
+  ok('the page moves to the project\'s record, on Open project', P.W.location.hash==='#/project/'+pf.appId+'/Open%20project'&&txt(q('#main h1'))==='Lobby installation', P.W.location.hash);
   ok('the toast names the code', P.toasts().some(t=>/^ALD042 opened/.test(t)), P.toasts().join(' | '));
 
   sec('O6: after opening');
@@ -109,7 +109,7 @@ async function run(){
 
   sec('O3b: the list names a column with other capitals (the pilot, 2026-12-08; v1.83.1)');
   {
-    const C=await office({hash:'#/project/lead-L1/Project%20open',codeCols:['Title','clientId','alias','sequence','projectId','leadId','issuedBy','IssuedAt']});
+    const C=await office({hash:'#/project/lead-L1/Open%20project',codeCols:['Title','clientId','alias','sequence','projectId','leadId','issuedBy','IssuedAt']});
     await C.ready();C.click(C.q('#op-go'));await wait(400);
     const f=(C.writes(/CostCodes/)[0]||{}).f||{};
     ok('the code\'s row is written under the list\'s own name, "IssuedAt"', /^2026-12-04T/.test(f.IssuedAt)&&!('issuedAt' in f)&&f.issuedBy==='Sam'&&f.Title==='ALD042', JSON.stringify(f));
@@ -117,13 +117,13 @@ async function run(){
   }
 
   sec('O4: aliases and a code taken a moment before');
-  await go('#/project/lead-L2/Project%20open');await P.ready();click(q('#op-go'));await wait(400);
+  await go('#/project/lead-L2/Open%20project');await P.ready();click(q('#op-go'));await wait(400);
   ok('a two-letter alias: CG001', P.writes(/CostCodes/)[1].f.Title==='CG001', JSON.stringify(P.writes(/CostCodes/)[1]));
-  await go('#/project/lead-L4/Project%20open');await P.ready();
+  await go('#/project/lead-L4/Open%20project');await P.ready();
   const n=P.writes(/CostCodes|ShopTimeline_Projects/).length;click(q('#op-go'));await wait(300);
   ok('a client with no alias: refused, nothing written', P.writes(/CostCodes|ShopTimeline_Projects/).length===n&&P.toasts().some(t=>/^Give the client an alias first: the cost code starts with it\./.test(t)), P.toasts().join(' | '));
   {
-    const T=await office({hash:'#/project/lead-L1/Project%20open',codeTaken:true});
+    const T=await office({hash:'#/project/lead-L1/Open%20project',codeTaken:true});
     await T.ready();T.click(T.q('#op-go'));await wait(500);
     const w=T.writes(/CostCodes/).map(x=>x.f.Title),pj=T.writes(/ShopTimeline_Projects/);
     ok('the code was issued to someone else a moment before: the next one is taken', w.join('|')==='ALD042|ALD043'&&pj.length===1&&pj[0].f.jobCode==='ALD043', w.join('|'));
@@ -131,10 +131,10 @@ async function run(){
 
   sec('O5: an opening that stopped halfway');
   {
-    const T=await office({hash:'#/project/lead-L1/Project%20open',projectFails:true});
+    const T=await office({hash:'#/project/lead-L1/Open%20project',projectFails:true});
     await T.ready();T.click(T.q('#op-go'));await wait(500);
     ok('the project wasn\'t created: the message says the code is held', T.toasts().some(t=>/^Couldn't open the project: .* The cost code ALD042 is held for it; try again\./.test(t)), T.toasts().join(' | '));
-    ok('the lead is still a lead, ready to open', T.W.location.hash==='#/project/lead-L1/Project%20open'&&!!T.q('#op-go')&&T.writes(/SystemsTemp_Leads/).length===0);
+    ok('the lead is still a lead, ready to open', T.W.location.hash==='#/project/lead-L1/Open%20project'&&!!T.q('#op-go')&&T.writes(/SystemsTemp_Leads/).length===0);
     T.click(T.q('#op-go'));await wait(500);
     const w=T.writes(/CostCodes/),pj=T.writes(/ShopTimeline_Projects/);
     ok('the retry issues no second code, and creates the project under the held one', w.length===1&&pj.length===2&&pj[1].f.jobCode==='ALD042'&&pj[1].f.appId===w[0].f.projectId, JSON.stringify(pj.map(x=>x.f.jobCode)));

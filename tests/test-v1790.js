@@ -69,7 +69,7 @@ async function run(){
   sec('P1 the Reports panel');
   ok('P1 the sample client\'s Estimate tab has a Reports panel with the six, in the workbook\'s order',!!a.panel('Reports')
     &&a.qa('#tabpanel [data-rep]').map(a.txt).join('|')==='Invoice|Labor Review|Bill of Materials|Outsourcing|Hours Per Item|Material Cost Per Item');
-  ok('P1 …and says what they do',a.txt(a.panel('Reports').querySelector('p'))==='Each opens as a page to print or save as a PDF.');
+  ok('P1 …and says what they do',a.txt(a.panel('Reports').querySelector('p'))==='Each opens in a preview to print or save as a PDF.');
   await a.go('#/project/lead-L2/Estimate');
   ok('P1 a client whose figures are locked has no Reports panel',!a.panel('Reports')&&!a.q('[data-rep]'));
   await a.go('#/project/lead-L1/Estimate');

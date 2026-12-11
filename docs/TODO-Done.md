@@ -7,6 +7,25 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **145. Four things found using Office, and a lead is not a project** (owner, 2026-12-11). The tour moves on by
+      itself once a step is done ("the tour stops right after a lead is created"), waiting
+      while a field has the focus. A new lead's Overview has Create estimate ("There is no
+      create estimate button"), and a real client's Estimate tab says the estimator works on
+      the Sample client until the Systems database. A client's record lists its open leads, so
+      a lead moved to another client shows there ("the project disappears and doesn't show up
+      for any clients"). A report opens as a preview in a modal; the browser's Back closes it
+      ("Print preview should be in a modal"). Then, the owner's reading of the confusion ("A new
+      lead is not a new project, so there is a step between the lead and project"): a stage
+      bar under every record's name (Lead, Estimate, Approved, Open project, Active, Closing
+      out, Closed), the "Project open" tab renamed "Open project", and the tour's step 2 saying
+      the lead stays a lead until it is opened. Record:
+      [2026-12-11-office-usability-fixes](Milestones/Phase-8-v2-Functional-Suite/2026-12-11-office-usability-fixes.md).
+      **Shipped v1.86.0 (PR #288, 2026-12-11).**
+      - *Limits left in place, 2026-12-11:* the estimator still prices only the Sample
+        client's jobs: real jobs' figures stay locked until the Systems database (the
+        no-real-dollars ruling). A lead whose project is opened can't change client in
+        Office or Timeline; that is unchanged.
+
 - [x] **144. Two Closeout fixes from the pilot run** (found 2026-12-08; owner's choices,
       2026-12-09). "PM submission" reads "Submitted" once the PM has submitted, and
       "Returned" while it is sent back; it read "Closed" on a closed job. Closing a job whose

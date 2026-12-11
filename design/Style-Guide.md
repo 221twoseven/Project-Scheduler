@@ -959,6 +959,11 @@ Also in `office/`, v1.69.0 (item 105), following 7.4's field recipe: a `<select>
 checkbox row (`.check`: 16px box in `--ts-action`, 12px/600 label), and the search box with a
 filter beside it (`.qrow`: flex, 8px gap; the select keeps its content width).
 
+Also in `office/`, v1.86.0 (item 145): a record's stage bar `.recsteps` under its name, an `<ol>`
+labelled Stage. 12px `--ts-muted`, steps passed in `--ts-text`, the current one (`aria-current="step"`)
+in `--ts-action` at 600, steps parted by a `›`. Open project, the step from lead to project, is
+outlined: a 1px dashed `--ts-control-line` border on the chip radius. No new colour.
+
 Also in `office/`, v1.73.0 (item 11): a button whose step isn't available yet is `disabled`,
 drawn at 45% opacity with the not-allowed cursor (`.btn:disabled`).
 

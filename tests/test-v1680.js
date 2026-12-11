@@ -139,7 +139,7 @@ async function run(){
   ok('the rail still marks Projects', txt(q('#rail a[aria-current="page"]'))==='Projects');
   ok('Open in Timeline goes to the project', /\.\.\/timeline\/#\/project\/p1$/.test(q('.rechead a.btn').getAttribute('href')));
   const tabs=()=>qa('.tabs [role="tab"]');
-  ok('the eight tabs are the wireframe\'s', tabs().map(txt).join('|')==='Overview|Estimate|Project open|Schedule|Financials|Closeout|Documents|Activity', tabs().map(txt).join('|'));
+  ok('the eight tabs are the wireframe\'s', tabs().map(txt).join('|')==='Overview|Estimate|Open project|Schedule|Financials|Closeout|Documents|Activity', tabs().map(txt).join('|'));
   ok('they are real tabs: a tablist, one selected, one in the tab order', q('.tabs').getAttribute('role')==='tablist'
     &&tabs().filter(t=>t.getAttribute('aria-selected')==='true').length===1&&tabs().filter(t=>t.tabIndex===0).length===1);
   ok('…with a tab panel named by the selected tab', q('#tabpanel').getAttribute('role')==='tabpanel'&&q('#tabpanel').getAttribute('aria-labelledby')===q('.tabs [aria-selected="true"]').id);
@@ -178,7 +178,7 @@ async function run(){
   ok('…with its venue, team and description', dl().includes('Venue=12 Main St')&&dl().includes('Team=PM Jo Day')&&dl().includes('Description=Storefront build-out'), dl().join(' | '));
   ok('…and no way into Timeline, but one to where it is edited', q('.rechead a.btn').getAttribute('href')==='#/client/7/past/3');
   tab('Estimate');ok('its Estimate says none was recorded', txt(q('#tabpanel'))==='Historical record. No estimate was recorded.');
-  tab('Project open');ok('its Project open says the checklist is unavailable', txt(q('#tabpanel'))==='Historical record; opening checklist unavailable.');
+  tab('Open project');ok('its Open project tab says the checklist is unavailable', txt(q('#tabpanel'))==='Historical record; opening checklist unavailable.');
   tab('Closeout');ok('its Closeout says the evidence wasn\'t imported', txt(q('#tabpanel'))==='Historical record. Closeout evidence was not imported.');
   tab('Schedule');ok('its Schedule says there is none', /^No Timeline schedule for this record\./.test(txt(q('#tabpanel'))));
   tab('Documents');ok('its Documents show the project folder, with Copy', txt(q('#pv-path'))==='\\\\server\\Projects\\Old storefront'&&!!q('#pv-copy'));

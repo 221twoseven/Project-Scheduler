@@ -14,7 +14,7 @@
      the shared sign-in, data layer, toasts, sync pill, header and update check come from
      ../common/. v1.59.0 (item 92, the owner's review): the list scrolls on its own, and a
      record shows each current project at a glance and the client's project history. -->
-<link rel="stylesheet" href="../common/common.css?v=1.85.1">
+<link rel="stylesheet" href="../common/common.css?v=1.86.0">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -185,6 +185,12 @@ body.tour-on #main{padding-bottom:260px} /* room to scroll anything out from und
 .trail a:hover{text-decoration:underline}
 .rechead{display:flex;align-items:flex-start;gap:16px;padding:20px}
 .rechead h1{margin:5px 0}
+/* item 145: the stage bar under a record's name; Open project, the step from lead to project, is outlined */
+.recsteps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;list-style:none;margin:10px 0 0;padding:0;font-size:12px;color:var(--ts-muted)}
+.recsteps li+li::before{content:'›';margin:0 8px;color:var(--ts-muted)}
+.recsteps li.done{color:var(--ts-text)}
+.recsteps li[aria-current]>span{color:var(--ts-action);font-weight:600}
+.recsteps li[data-gate]>span{border:1px dashed var(--ts-control-line);border-radius:var(--ts-radius-chip);padding:1px 8px}
 .rechead .code{font-family:var(--mono);font-size:11px;color:var(--ts-muted)}
 .pad{padding:20px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -262,9 +268,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 /* item 115 (style guide §9): on a phone, the list, then the record with "Back to clients" */
 #back{display:none;margin-bottom:12px}
 @media (max-width:650px){.list{max-height:none}main.rec-open .qrow{display:none}main.rec-open #q,main.rec-open .list{display:none}main.rec-open #back{display:inline-flex}main:not(.rec-open) .rec{display:none}}
-/* item 137 (v1.79.0): an estimate's report, a page over the app; printing prints the page alone */
+/* item 137 (v1.79.0): an estimate's report; printing prints it alone. Item 145: a preview in a modal, the page dimmed behind it */
 .rep-pick{justify-content:flex-start;flex-wrap:wrap}
-#est-rep{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--ts-panel);padding:0 24px 40px}
+dialog#est-rep{width:min(960px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto;background:var(--ts-panel);padding:0 24px 32px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.25)}
 #est-rep .rep-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:12px 0;background:var(--ts-panel);border-bottom:1px solid var(--ts-line)}
 #est-rep article{max-width:880px;margin:24px auto 0}
 #est-rep header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid var(--ts-text)}
@@ -279,7 +285,7 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
 #est-rep tr.grp th,#est-rep tr.tot th,#est-rep tr.tot td{font-weight:600}
 #est-rep tr.grp th{background:var(--ts-soft)}
 #est-rep tr.sub th{padding-left:22px;color:var(--ts-muted)}
-@media print{body>*:not(#est-rep){display:none!important}#est-rep{position:static;padding:0;overflow:visible}#est-rep .rep-bar{display:none}#est-rep article{max-width:none;margin:0}}
+@media print{body>*:not(#est-rep){display:none!important}dialog#est-rep{position:static;width:auto;max-width:none;max-height:none;margin:0;padding:0;overflow:visible;border-radius:0;box-shadow:none}#est-rep::backdrop{display:none}#est-rep .rep-bar{display:none}#est-rep article{max-width:none;margin:0}}
 </style>
 </head>
 <body>
@@ -319,9 +325,9 @@ main h1[tabindex]:focus{outline:none} /* focused only to move a screen reader to
   </div>
 </div>
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.85.1"></script>
+<script src="../common/common.js?v=1.86.0"></script>
 <script>
-const APP_VER='1.85.1'; // stamped from Timeline's by `npm run notes`: one version for every product
+const APP_VER='1.86.0'; // stamped from Timeline's by `npm run notes`: one version for every product
 const POLL_MS=90000;     // the same freshness knob as Timeline's
 let CLIENTS=[],PEOPLE=[],PROJECTS=[],TASKS=[];
 let LOADED=false,SEL=null,EDIT=null,Q='',SAVING=0,PENDING=null,LISTVIEW=false; /* item 115: a phone's Back to clients, keeping the selection */
@@ -630,7 +636,7 @@ function route(){
   const h=location.hash;let m;
   if(/^#\/projects(?:[/?]|$)/.test(h))return {page:'projects'};
   if((m=/^#\/project\/([^/?#]+)(?:\/([^/?#]+))?/.exec(h))){
-    const tab=m[2]?dec(m[2]):'';
+    const tab=m[2]?dec(m[2]).replace(/^Project open$/,'Open project'):''; /* item 145: the tab's old name, in links made before v1.86.0 */
     return {page:'record',rec:dec(m[1]),tab:TABS.includes(tab)?tab:'Overview'};}
   if((m=/^#\/(reports|administration)(?:[/?]|$)/.exec(h)))return {page:m[1]};
   if(/^#\/clients(?:[/?]|$)/.test(h))return {page:'clients',sel:null,view:null};
@@ -685,7 +691,7 @@ function paintRecord(){
       +'<td class="dates">'+esc(span(x.start,x.end)||'—')+'</td><td>'+esc(teamOf(x,true)||'—')+'</td></tr>'
     :'<tr><td><button class="link" data-past="'+esc(y.spId)+'">'+esc(y.name)+'</button></td><td class="code">'+esc(y.code||'—')+'</td>'
       +'<td class="dates">'+esc(span(y.start,y.end)||'—')+'</td><td>'+esc(y.team.trim()||'—')+'</td></tr>';
-  const cs=contactsOf(c),pc=cs.find(x=>x.primary);
+  const cs=contactsOf(c),pc=cs.find(x=>x.primary),lds=regRows().filter(r=>r.l&&r.cid===ckey(c)&&r.stage!=='Closed');
   el.innerHTML='<div class="rec-top"><div class="row-h"><h2 class="grow">'+esc(c.name)+'</h2>'+(c.status?'<span class="chip">'+STATUS_NAME[c.status]+'</span>':'')+'</div>'
     +(c.alias?'<div class="alias">'+esc(c.alias)+'</div>':'')+(c.sector?'<div class="mut">'+esc(c.sector)+'</div>':'')+'</div>'
     +'<div class="sec"><div class="sec-h"><h3>Details</h3><span class="grow"></span><button class="link" id="edit">Edit client</button></div>'
@@ -702,6 +708,10 @@ function paintRecord(){
         +cs.map(x=>'<tr><td><button class="link" data-contact="'+esc(x.spId)+'">'+esc(x.name)+'</button>'+(x.primary?' <span class="chip" data-k="blue">Primary</span>':'')+'</td><td>'+esc(x.role||'—')+'</td>'
           +'<td>'+(x.email?'<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'—')+'</td><td>'+esc(x.phone||'—')+'</td></tr>').join('')+'</tbody></table></div>'
         :'<p class="mut">No contacts yet.</p>')+'</div>':'')
+    /* its open leads: a lead moved to this client shows here (owner, 2026-12-11: it "doesn't show up for any clients") */
+    +(lds.length?'<div class="sec"><div class="sec-h"><h3>Leads</h3></div><ul class="projs">'+lds.map(r=>{const meta=[r.est,r.day&&'target '+niceDay(r.day)].filter(Boolean).join(' · ');
+        return '<li><a class="proj" href="#/project/'+encodeURIComponent(r.key)+'"><span class="grow"><span class="nm">'+esc(r.name)+'</span>'+(meta?'<div class="meta">'+esc(meta)+'</div>':'')
+          +'<div class="now">'+esc(r.next)+'</div></span><span class="side">'+chip(r.stage)+'<span class="mut">Open lead →</span></span></a></li>';}).join('')+'</ul></div>':'')
     +'<div class="sec"><div class="sec-h"><h3>Current projects</h3><span class="grow"></span>'+(all.length?'<span class="mut">'+all.length+' in all</span>':'')
     +(PROJ_OK?'<button class="link" id="to-reg">Open project register →</button>':'')+'</div>'
     +(cur.length?'<ul class="projs">'+cur.map(x=>{
@@ -738,7 +748,7 @@ function paintRecord(){
    closeout are built (items 45, 44, 43, 11); each adds its own fact to stageOf(). */
 const STAGES=['All projects','Leads','Estimates','Ready to open','Active','Closing out','Closed'];
 const STAGE_KIND={'Active':'good','Closed':'good','Ready to open':'warn','Closing out':'warn','Estimates':'blue','Approved':'good','Sent':'blue','Project already opened':'good'}; /* and an estimate's states */
-const TABS=['Overview','Estimate','Project open','Schedule','Financials','Closeout','Documents','Activity'];
+const TABS=['Overview','Estimate','Open project','Schedule','Financials','Closeout','Documents','Activity'];
 const stageOf=x=>x.status==='forecast'?'Leads':x.status!=='complete'?'Active':closing(x)&&x.p.closeoutStatus!=='closed'?'Closing out':'Closed'; /* item 10: finished isn't closed out */
 /* Item 45: a lead's stage and next action follow its outcome. A won lead is ready to open; a lost
    or cancelled one is closed, kept with its history; a postponed one stays a lead. */
@@ -849,7 +859,8 @@ function tabBody(r){
       l?['Outcome',OUTCOME[l.outcome]]:null,l?['Follows up',esc(disp(personOf(l.followId,l.follow))||'No one')]:null,
       x&&(r.stage==='Closing out'||x.p.closeoutStatus==='closed')?['Closeout status',chip(closeoutWord(x.p))]:null,
       ['Next action',esc(r.next)]])
-      +'<div class="divider"></div>'+(r.stage==='Closing out'?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Closeout">Review closeout</a>':l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
+      +'<div class="divider"></div>'+(r.stage==='Closing out'?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Closeout">Review closeout</a>':l&&ESTS_OK&&(r.stage==='Leads'||r.stage==='Estimates')?(estsOf(l)[0]?'<a class="btn primary" href="#/project/'+encodeURIComponent(r.key)+'/Estimate">Review estimate</a>'
+          :'<button class="btn primary" data-est="create">Create estimate</button>') /* a new lead's first step (owner, 2026-12-11: "There is no create estimate button") */
         :'<a class="link" href="#/project/'+encodeURIComponent(r.key)+'/Financials">View financials</a>'))
     +'</div>'+panelHtml('Commercial Summary',(()=>{const o=moneyOn(r)&&moneyOut(r),v=o&&[o.approved,o.budget,o.actual];
       return '<div class="three">'+['Approved / quoted value','Cost budget','Actual cost'].map((k,i)=>'<div><div class="k">'+k+'</div>'+(v?'<b>'+money(v[i])+'</b>':lockedField())+'</div>').join('')+'</div>'
@@ -877,9 +888,18 @@ function tabBody(r){
       :l?'<p class="mut">A lead has no project folder yet. Documents are added once it\'s opened as a project.</p>':docsTab(r);
   }
   if(TAB==='Estimate')return y?'<p class="mut">Historical record. No estimate was recorded.</p>':estTab(r);
-  if(TAB==='Project open')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':openTab(r);
+  if(TAB==='Open project')return y?'<p class="mut">Historical record; opening checklist unavailable.</p>':openTab(r);
   if(TAB==='Closeout')return y?'<p class="mut">Historical record. Closeout evidence was not imported.</p>':closeTab(r);
   return y?'<p class="mut">Historical record. No activity was recorded.</p>':actTab(r);
+}
+/* Where the job is, under its name (owner, 2026-12-11: "A new lead is not a new project"). Everything before
+   Open project is still a lead; opening it makes the project. A lost or cancelled lead never gets there: no bar. */
+const REC_STEPS=['Lead','Estimate','Approved','Open project','Active','Closing out','Closed'],
+  REC_AT={'Leads':0,'Estimates':1,'Ready to open':2,'Active':4,'Closing out':5,'Closed':6};
+function recSteps(r){
+  if(r.l&&r.stage==='Closed')return '';
+  const at=REC_AT[r.stage];if(at==null)return '';
+  return '<ol class="recsteps" aria-label="Stage">'+REC_STEPS.map((t,i)=>'<li'+(i===3?' data-gate':'')+(i<at?' class="done"':i===at?' aria-current="step"':'')+'><span>'+t+'</span></li>').join('')+'</ol>';
 }
 function paintProject(){
   const r=regRows().find(z=>z.key===REC);
@@ -888,7 +908,7 @@ function paintProject(){
   recentNote('Office',r.l&&!r.x?'Lead':'Project',r.name);
   M().innerHTML='<nav class="trail" aria-label="Breadcrumb"><a href="#/projects">Projects</a><span aria-hidden="true">›</span><span>'+esc(r.code||r.est||r.name)+'</span></nav>'
     +'<section class="panel"><div class="rechead"><div class="grow"><div class="code">'+esc([r.l?r.est||'Lead':r.code,r.client].filter(Boolean).join(' · ')||'No cost code')+'</div>'
-    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p></div>'+chip(r.stage)
+    +'<h1 tabindex="-1">'+esc(r.name)+'</h1><p class="mut">'+esc([r.l&&r.l.location,r.pm&&'PM: '+r.pm].filter(Boolean).join(' · '))+'</p>'+recSteps(r)+'</div>'+chip(r.stage)
     +(r.x?'<a class="btn" href="../timeline/#/project/'+encodeURIComponent(r.x.p.id)+'">Open in Timeline ↗</a>'
       :r.l?'<button class="btn" id="lead-edit">Edit details</button>'
       :r.cid?'<a class="btn" href="#/client/'+encodeURIComponent(r.cid)+'/past/'+encodeURIComponent(r.y.spId)+'">Edit in the client\'s record</a>':'')+'</div>'
@@ -1081,7 +1101,7 @@ function estTab(r){
       e?['Approval recorded by',esc(e.by)]:null,e&&e.evidence?['Approval evidence','<span class="pre">'+esc(e.evidence)+'</span>']:null,
       ['Client price',b?fig('t.inv'):lockedField()],['Estimated cost',b?fig('t.cost'):lockedField()],r.el.scope?['Scope','<span class="pre">'+esc(r.el.scope)+'</span>']:null])
       +(acts?'<div class="divider"></div><div class="foot">'+acts+'</div>':''))
-    +(b?b.set:panelHtml('Estimate Structure',figs?'<p class="mut">No estimate yet.</p>':sampleLead(r.el)?'<p class="mut">Estimate figures aren\'t set up in SharePoint yet.</p>':lockedNote('Work packages and prices')))+'</div>'+(b?b.body+panelHtml('Reports','<div class="foot rep-pick">'+EST_REPORTS.map(([k,t])=>'<button class="btn" data-rep="'+k+'">'+t+'</button>').join('')+'</div><p class="mut">Each opens as a page to print or save as a PDF.</p>','wide'):'')
+    +(b?b.set:panelHtml('Estimate Structure',figs?'<p class="mut">No estimate yet.</p>':sampleLead(r.el)?'<p class="mut">Estimate figures aren\'t set up in SharePoint yet.</p>':lockedNote('Work packages and prices',tourClient()?'Until then, the estimator works on '+tourClient().name+'\'s jobs: try it there.':'')))+'</div>'+(b?b.body+panelHtml('Reports','<div class="foot rep-pick">'+EST_REPORTS.map(([k,t])=>'<button class="btn" data-rep="'+k+'">'+t+'</button>').join('')+'</div><p class="mut">Each opens in a preview to print or save as a PDF.</p>','wide'):'')
     +panelHtml('Revision History',es.length?'<div class="tablewrap"><table class="reg"><thead><tr><th scope="col">Revision</th><th scope="col">State</th><th scope="col">Client price</th><th scope="col">Note</th></tr></thead><tbody>'
       +es.map((x,i)=>'<tr><td class="code">'+revName(x)+'</td><td>'+chip(EST_STATE[x.state])+'</td><td>'+(!figs?lockedField():i?money(priceEstimate(estFig(x)).invoiced):fig('t.inv'))+'</td><td>'+esc(x.note||(i?'':'Current revision'))+'</td></tr>').join('')+'</tbody></table></div>'
       :'<p class="mut">No estimate yet.</p>','wide')+(figs?'</div>':'');
@@ -1105,6 +1125,7 @@ async function createEst(l,b){
   if(EST_MAKING)return;EST_MAKING=true;b.disabled=true;
   const all=[...ESTS,...(await readEsts().catch(()=>[]))],n=Math.max(0,...all.map(e=>+(/^EST-(\d+)$/.exec(e.number)||[])[1]||0))+1;
   EST_MAKING=false;
+  if(PAGE==='record'&&REC==='lead-'+l.id&&TAB!=='Estimate'){TAB='Estimate';history.replaceState(history.state,'',location.pathname+location.search+'#/project/'+encodeURIComponent(REC)+'/Estimate');} /* made from the Overview: show it */
   const row={id:genId(),number:'EST-'+String(n).padStart(3,'0'),leadId:l.id,rev:1,state:'draft',sent:'',approved:'',by:'',evidence:'',note:''};
   applyEst(row.number+' R01 created',[row]);
 }
@@ -1314,7 +1335,7 @@ function estPut(id,fig,re,msg){
   if(msg)undoToast(msg,()=>{if(leaveEdit())estPut(id,was,'-');});
 }
 /* Item 137 (v1.79.0): the estimating workbook's six outputs, worked out from an estimate's figures when
-   asked for. Each opens as a page to print (the browser saves it as a PDF). Column names are the
+   asked for. Each opens in a preview to print (the browser saves it as a PDF). Column names are the
    workbook's. An item placed nowhere is on none of them. The letterhead is the company's address, website and
    phone, three settings of the whole suite (Config keys company.address, company.website, company.phone;
    item 138 gives them a page): they are not in this code. */
@@ -1367,15 +1388,20 @@ function estReport(kind,fig){
 /* The report as a page over the app: Print, Close (Escape too), and the focus back where it was. */
 function estOpenReport(kind,lead,e){
   const title=(EST_REPORTS.find(r=>r[0]===kind)||[])[1];if(!title||!e)return;
-  const cl=CLIENTS.find(c=>String(c.spId)===lead.clientId),back=document.activeElement,box=document.createElement('div');
-  box.id='est-rep';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
+  const cl=CLIENTS.find(c=>String(c.spId)===lead.clientId),back=document.activeElement,box=document.createElement('dialog');
+  box.id='est-rep';box.className='modal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
   box.innerHTML='<div class="rep-bar"><button class="btn primary" id="rep-print">Print</button><button class="btn" id="rep-close">Close</button></div>'
     +'<article><header><div><b class="rep-brand">TWOSEVEN INC.</b>'+'<span class="rep-co">'+['address','website','phone'].map(k=>(CFG_RAW['company.'+k]||'').trim()).filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('')+'</span></div><h1>'+esc(title.toUpperCase())+'</h1></header>'
     +propsHtml([['Client',esc(cl?cl.name:'—')],['Job Name',esc(lead.name||'—')],['Estimate',esc(e.number)+' '+revName(e)],['Date',esc(niceDay(fmtDate(today())))],['Estimated By',esc(lead.pm||'—')]])
     +estReport(kind,estFig(e))+'</article>';
-  const close=()=>{box.remove();if(back&&back.focus)back.focus();};
-  box.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();close();}});
-  document.body.appendChild(box);
+  /* a preview over the page, not a page of its own (owner, 2026-12-11): it takes one step in the browser's
+     history, so Back closes it and leaves the app where it was */
+  const pop=()=>close(true),close=popped=>{if(!box.isConnected)return;window.removeEventListener('popstate',pop);if(box.open)box.close();box.remove();
+    if(popped!==true&&history.state&&history.state.rep)history.back();if(back&&back.focus)back.focus();};
+  box.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();close();}});
+  box.addEventListener('cancel',ev=>{ev.preventDefault();close();});
+  history.pushState({...(history.state||{}),rep:1},'',location.href);window.addEventListener('popstate',pop);
+  document.body.appendChild(box);box.showModal();
   document.getElementById('rep-print').addEventListener('click',()=>window.print());
   document.getElementById('rep-close').addEventListener('click',close);
   document.getElementById('rep-close').focus();
@@ -1517,7 +1543,7 @@ const TOUR_STEPS=[
   {tab:'',sel:'#new-lead',t:'A job starts as a lead',b:'Every job is entered once, here, as a lead: its client, project manager, target end date and scope.',
    act:()=>'Click + New lead, follow the arrow through the form and save. The client '+tourClient().name+' is already picked.',next:()=>'#new-lead',
    done:()=>{const l=tourLead()||tourLeads().find(l=>!TOUR.had.includes(l.id));if(l&&TOUR.lead!==l.id){TOUR.lead=l.id;tourKeep();}return !!l;}},
-  {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'The lead becomes this record. Each tab is a stage of the job. This is the Demo client: every figure is made up.'},
+  {tab:'Overview',sel:'#tabpanel',t:'One record, lead to closeout',b:'This is the lead\'s record. It stays a lead, with no cost code and nothing in Timeline, until you open it as a project, after the client approves the estimate. The bar under its name shows where it is. This is the Demo client: every figure is made up.'},
   {tab:'Estimate',sel:'#tabpanel',t:'Price the job',b:'Items, with labor, materials, print and install lines. Totals work themselves out as you type.',
    act:()=>'Click Create estimate, add an item, open its Lines and enter hours or a material.',
    next:()=>{const e=estsOf(tourLead())[0];if(!e)return '[data-est="create"]';
@@ -1530,8 +1556,8 @@ const TOUR_STEPS=[
    act:()=>'Click Mark as sent, then Record client approval.',
    next:()=>'[data-est="'+((estsOf(tourLead())[0]||{}).state==='sent'?'approve':'sent')+'"]',
    done:()=>(estsOf(tourLead())[0]||{}).state==='approved'},
-  ...EST_REPORTS.map(([k,t])=>({tab:'Estimate',sel:'[data-rep="'+k+'"]',t,rep:k,b:TOUR_REP[k]+' Click it to open the full page, then Print or save as a PDF.'})),
-  {tab:'Project open',sel:'#tabpanel .panel',t:'Open the project',b:'Five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
+  ...EST_REPORTS.map(([k,t])=>({tab:'Estimate',sel:'[data-rep="'+k+'"]',t,rep:k,b:TOUR_REP[k]+' Click it to preview it, then Print or save as a PDF.'})),
+  {tab:'Open project',sel:'#tabpanel .panel',t:'Open the project',b:'Five checks, then Open project. Office issues the cost code and creates the job for Timeline.',
    act:()=>'Finish the five checks and click Open project. Edit details adds anything a check says is missing.',
    next:()=>{const n=openNeeds(tourLead()); /* what the lead's own form holds first, then the picks and ticks on this page */
      return n[0].includes('a scope')||n[1].length||n[2].includes('a target end date')?'#lead-edit':!OPENING.cert?'#op-cert':!OPENING.acct?'#op-acct':!OPENING.tcp?'#op-tcp':'#op-go';},
@@ -1548,7 +1574,8 @@ const TOUR_STEPS=[
    done:()=>(tourRow()||{}).stage==='Closed'},
   {tab:'Activity',sel:'#tabpanel',t:'Every step is recorded',b:'Who did what, and when, from the lead to the close.'}];
 const tourKeep=()=>{try{TOUR?localStorage.setItem(TOUR_KEY,JSON.stringify(TOUR)):localStorage.removeItem(TOUR_KEY);}catch(e){}};
-let TOUR_TICK=0,TOUR_SEEN='';
+let TOUR_TICK=0,TOUR_SEEN='',TOUR_ARM=-1,TOUR_OK_AT=0;
+const tourBusy=()=>!!document.querySelector('dialog[open]')||!!(document.activeElement&&document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'));
 function tourEnd(){
   TOUR=null;tourKeep();clearInterval(TOUR_TICK);
   document.getElementById('tour').hidden=true;document.body.classList.remove('tour-on');
@@ -1567,6 +1594,12 @@ function tourShow(){
   const st=TOUR_STEPS[TOUR.i],last=TOUR.i===TOUR_STEPS.length-1;
   if(TOUR.i&&!tourLead()){tourEnd();return;} /* its job has gone */
   const ok=!st.done||!!st.done(),set=(id,v)=>{const el=document.getElementById(id);if(el.textContent!==v)el.textContent=v;};
+  /* A step seen To do moves on by itself once it is done (owner, 2026-12-11: the tour "stops right after
+     a lead is created"): after a moment showing Done, and never while a form is open or a field has the focus. */
+  if(st.act&&!ok){TOUR_ARM=TOUR.i;TOUR_OK_AT=0;}
+  else if(st.act&&TOUR_ARM===TOUR.i&&!tourBusy()){
+    if(!TOUR_OK_AT)TOUR_OK_AT=Date.now();
+    else if(Date.now()-TOUR_OK_AT>=800){TOUR_ARM=-1;TOUR_OK_AT=0;tourStep(1);return;}}
   set('tour-step','STEP '+(TOUR.i+1)+' OF '+TOUR_STEPS.length);set('tour-title',st.t);set('tour-body',st.b);set('tour-do',st.act?st.act():'');
   const chip=document.getElementById('tour-state');set('tour-state',st.act?(ok?'Done':'To do'):'');chip.dataset.k=ok?'good':'warn';
   const next=document.getElementById('tour-next');set('tour-next',last?'Done':'Next');next.disabled=!ok;
@@ -1633,7 +1666,7 @@ document.getElementById('tour-back').addEventListener('click',()=>tourStep(-1));
 document.getElementById('tour-next').addEventListener('click',()=>tourStep(1));
 
 /* ===================== OPENING A PROJECT (items 42, 43, v1.72.0) ===================== */
-/* The Project open tab. Opening issues the cost code (the client's alias and the next number,
+/* The Open project tab (named Project open until v1.86.0). Opening issues the cost code (the client's alias and the next number,
    never typed) and creates the project in Timeline's list, from the lead. SharePoint has no
    transaction, so the steps run in an order a retry can finish: the code first (its row names
    the lead and the project's ID), then the project, then the lead's link to it. The QuickBooks
@@ -1718,7 +1751,7 @@ async function openProject(l){
     await store.update('lead',LEAD_SP.get(l.id),leadToFields(row));
     LEADS=LEADS.map(x=>x.id===l.id?row:x);await loadProjects();GEN++;
     toast(mine.code+' opened');logAct('opening','Project opened · '+mine.code,{projectId:mine.projectId,leadId:l.id});
-    location.hash='#/project/'+encodeURIComponent(mine.projectId)+'/'+encodeURIComponent('Project open');
+    location.hash='#/project/'+encodeURIComponent(mine.projectId)+'/'+encodeURIComponent('Open project');
   }catch(e){console.error(e);
     toast('Couldn\'t open the project: '+store.explain(e)+(mine?' The cost code '+mine.code+' is held for it; try again.':' Nothing was created; try again.'),'err',null,String(e&&e.message));
   }finally{OPEN_BUSY=false;SAVING--;if(!PAST_RETRY.length&&!PENDING)setSync('ok','synced '+stamp());}
