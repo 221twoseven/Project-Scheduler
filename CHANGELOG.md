@@ -254,6 +254,12 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 - The app's address now opens the new Systems page, with a tile for each product: Timeline, People, Clients and Office (not built yet).
 - Timeline has its own address, ending in /timeline/. Bookmark it to skip the Systems page; links to a project or page still open in Timeline.
 
+## v1.55.8 — Dec 11, 2026
+- Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.
+- Departments view: drag a project bar's left or right end to move that person's first or last phase on the job, or drag its middle to shift all of them. Pinned phases and Protect dates still hold.
+- Changing a project's PM, Technical Designer or Project lead now also moves the phases and subtasks the old holder shares with someone else, so the job no longer stays on the old person's row.
+- The Project Schedule's "Hand over from today" note now also lists PM and Technical Design subtasks still held by someone who no longer has the role.
+
 ## v1.55.7 — Dec 1, 2026
 - A person's time off is back across their whole row on the Departments view, now drawn over the project bars in see-through stripes so you can still read the projects underneath. My Dashboard shows it the same way.
 

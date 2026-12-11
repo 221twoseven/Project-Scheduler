@@ -39,4 +39,4 @@ Tests: `tests/test-v1880.js`; `test-v1420` (the role hand-over) still passes unc
 - Main Shop Fab's subtasks never get the hand-over note: v1.42.0 ruled they are the
   fabricators' own.
 - A drag reassigns only within one department; it never moves a phase to another department.
-- This reaches users with v2.0.0 on `main`, or sooner as a hotfix if the owner asks.
+- Hotfixed to `main` as v1.55.8 ([#292](https://github.com/221twoseven/Project-Scheduler/pull/292), 2026-12-11), so users have it now.
