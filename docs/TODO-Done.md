@@ -7,6 +7,21 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **139. Reassign people on the Departments view, and a role change that really moves
+      the job** (a department manager's report, 2026-12-08: "I changed the drafter on a
+      job … but in the departments view it is under the wrong person"; owner "Proceed with
+      fix", 2026-12-11). A role change now hands over every bar whose crew includes an old
+      holder, subtasks too, and the "Hand over from today" note lists PM and Technical Design
+      subtasks. On the Departments view a project bar drags to another person of the same
+      department (the role and that person's phases and subtasks move from today, one Undo),
+      and its ends and middle move the person's phases. Record:
+      [2026-12-11-timeline-departments-reassign](Milestones/Phase-8-v2-Functional-Suite/2026-12-11-timeline-departments-reassign.md).
+      **Shipped v1.88.0 (PR #290, 2026-12-11).** [tracker #44]
+      - *Limits left in place, 2026-12-11:* Main Shop Fab's subtasks still never get the
+        hand-over note (v1.42.0's ruling: they're the fabricators' own). A drag reassigns
+        only within one department; it never moves a phase to another department. Users get
+        this with v2.0.0 on `main`, or sooner as a hotfix if the owner asks.
+
 - [x] **145. Four things found using Office, and a lead is not a project** (owner, 2026-12-11). The tour moves on by
       itself once a step is done ("the tour stops right after a lead is created"), waiting
       while a field has the focus. A new lead's Overview has Create estimate ("There is no

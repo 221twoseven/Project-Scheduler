@@ -16,7 +16,7 @@ Kept elsewhere so this file stays short:
 
 As of 2026-12-11:
 - **Live** (`main`, what users run): **v1.55.7**, Timeline only (hotfixes from `main`: items 96 to 98, 106 and 119 to 122).
-- **Preview** (`development`, at `/preview/`): **v1.86.0**. The Systems page sits at the
+- **Preview** (`development`, at `/preview/`): **v1.88.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -65,7 +65,6 @@ which you apply part by part ("Waiting on someone").
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
-| You | Reply to the spec on tracker #44: "Proceed with fix", or "Clarification:" (item 139) | A changed drafter moving the job to the new drafter's row; dragging jobs between people on the Departments view |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires (item 18) | People's test |
@@ -224,20 +223,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         forwards old Clients links to Office, and its deploy-list lines.
 
 ## Waiting on someone
-
-- [ ] **139. Reassign people on the Departments view, and a role change that really moves
-      the job** (a department manager's report, 2026-12-08: "I changed the drafter on a
-      job … but in the departments view it is under the wrong person"). Two problems:
-      - *The bug:* changing a role (`roleHandover`) hands over only bars whose crew is
-        exactly the old role list, and the "Hand over from today" note never checks
-        subtasks. A subtask crewed by the old drafter keeps the job on that person's row.
-        Fix: a bar whose crew includes an old holder hands over, subtasks too; the note
-        lists stale subtasks.
-      - *The feature:* item 119 left the Departments view's project bars undraggable. The
-        report asks to drag a job between people (swapping the role and that department's
-        phases and subtasks on the project, from today, one Undo) and to stretch or shorten
-        it (the ends move the first and last phase; the middle shifts them all).
-      - *Waits on:* the owner's reply to the spec (2026-12-08). [tracker #44]
 
 - [ ] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
       `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every

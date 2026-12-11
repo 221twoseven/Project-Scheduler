@@ -11,7 +11,7 @@
      the single-file architecture stays intact and the deploy guard skips data: hrefs. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzIyLjg1NSI+CiAgPHBhdGggZD0iTTE2MS4yMDcsMjc0LjEzOGM2LjY0MywwLDEyLjQsNS43NTgsMTIuNCwxMi44NDR2MjMuMDI5YzAsNy4wODUtNS43NTcsMTIuODQzLTEyLjQsMTIuODQzSDE0LjYxNmMtNi42NDMsMC0xMi40MDEtNS43NTgtMTIuNDAxLTEyLjg0M3YtMzEuMDAyYzAtMTUuMDU4LDMuNTQzLTIxLjcwMSw3Ljk3MS0yNy45MDFMMTA1Ljg0OCwxMTguNjljMTIuNC0xNy4yNzMsMTcuMjczLTIzLjkxNiwxNy4yNzMtMzcuNjQ1LDAtMjMuOTE0LTE3LjcxNi0zNC45ODctMzcuMjAyLTM0Ljk4Ny0yMS43MDEsMC0zNi4zMTUsMTMuNzI5LTM2LjMxNSwzOS44NTl2NC44NzFjMCw2LjY0My01Ljc1OCwxMi40MDEtMTIuODQ0LDEyLjQwMUgxMi44NDRjLTcuMDg2LDAtMTIuODQ0LTUuNzU4LTEyLjg0NC0xMi40MDF2LTEwLjE4NUMwLDI5LjIyOSwzOS40MTcsMCw4NS45MTgsMGM0NS4xNzMsMCw4OC4xMzIsMjcuMDE2LDg4LjEzMiw4MC42MDQsMCwxOS45MjktMS43NzIsMzYuMzE1LTE3LjcxNCw1OC45MDFsLTk2Ljk5LDEzNC42MzNoMTAxLjg2MVpNMzE5Ljc1MiwxODIuNDYzYzYuNjQzLDAsMTIuNCw1Ljc1OCwxMi40LDEyLjg0NHYxNy43MTRjMCw3LjA4Ni01Ljc1NywxMi44NDMtMTIuNCwxMi44NDNoLTEyOC44NzdjLTYuNjQzLDAtMTIuNC01Ljc1Ny0xMi40LTEyLjg0M3YtMTcuNzE0YzAtNy4wODYsNS43NTctMTIuODQ0LDEyLjQtMTIuODQ0aDEyOC44NzdaTTM0MS4wMDgsNTcuNTczYy03LjA4NiwwLTEyLjg0My01Ljc1Ny0xMi44NDMtMTIuNHYtMjMuOTE2YzAtNi42NDMsNS43NTctMTIuNCwxMi44NDMtMTIuNGgxNDYuMTQ4YzcuMDg2LDAsMTIuODQ0LDUuNzU3LDEyLjg0NCwxMi40djI2LjU3MmMwLDkuMzAxLTMuNTQzLDIwLjgxNi01LjMxNSwyNS42ODdsLTg3LjI0NywyMzcuMzc5Yy0yLjIxMyw2LjItNS4zMTUsMTEuOTU4LTExLjk1OCwxMS45NThoLTMzLjIxNWMtNS4zMTMsMC0xMC4xODYtNC40MjgtMTAuMTg2LTExLjk1OCwwLTEuNzcyLjQ0My0zLjU0MywxLjMzLTUuNzU3bDkwLjc4OC0yNDcuNTY3aC0xMDMuMTg5WiIvPgo8L3N2Zz4=">
 
-<link rel="stylesheet" href="../common/common.css?v=1.86.0">
+<link rel="stylesheet" href="../common/common.css?v=1.88.0">
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -427,6 +427,7 @@ kbd{font-family:var(--mono);font-size:var(--fs-fine);background:#EDF1F7;border:1
 .job-bar:not(.lg-bar):hover::after{content:'⋯';position:absolute;right:5px;top:50%;transform:translateY(-50%);font-weight:800;font-size:12px;opacity:.5;pointer-events:none}
 .job-bar:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(10,25,50,.26),0 0 0 1px rgba(0,0,0,.1);z-index:11}
 .job-bar.summary{cursor:pointer;border-radius:8px}
+.job-bar.proj-span{cursor:grab} /* tracker #44: Departments project bars drag like phases */
 .job-bar.is-ghost{pointer-events:none;z-index:50;opacity:.65;box-shadow:0 8px 24px rgba(0,0,0,.28);outline:2px solid rgba(255,255,255,.5);outline-offset:1px}
 .job-bar.is-drag-src{opacity:.25;pointer-events:none}
 .job-bar.is-pinned{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 1px 4px rgba(10,25,50,.18)!important}
@@ -1815,10 +1816,10 @@ body.cd-route #dash-bar{display:none!important}
      from common/, the folder every Systems product shares. ?v= is APP_VER, stamped by
      `npm run notes`, so a new page never runs against a cached old core. -->
 <script src="../common/msal-browser.min.js"></script>
-<script src="../common/common.js?v=1.86.0"></script>
+<script src="../common/common.js?v=1.88.0"></script>
 <script>
 'use strict';
-const APP_VER='1.86.0'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.88.0'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -2201,28 +2202,36 @@ function backN(end,n){let s=new Date(end);for(let i=1;i<n;i++)s=prevWorkingBefor
    new one. An umbrella part (no crew of its own) stays empty and follows the role. A bar that
    is already over is history: an umbrella one is pinned to the old holder so the change can't
    rewrite it. A bar crewed by anyone else is left alone, because someone chose it. Pure: tasks
-   in, tasks out, one save at the caller. umb=false is the legacy repair, which hands over
-   named bars only (an umbrella already follows the role). */
-function roleHandover(tasks,pid,dept,from,to,todayIso,umb){
+   in, tasks out, one save at the caller. umb=false is the legacy repair and the Departments
+   drag, which hand over named bars only (an umbrella already follows the role).
+   v1.88.0 (tracker #44): a bar whose crew includes an old holder hands over too, not only one
+   crewed by exactly the old list: the old holders leave its crew, the new ones join (when a
+   step only removes holders, as a checkbox does, whoever still holds the role joins), anyone
+   else on it stays; a crew left empty follows the role. The repair (rep) still takes only the
+   crew its note names, exactly, and keeps off Main Shop Fab's subtasks (the fabricators' own). */
+function roleHandover(tasks,pid,dept,from,to,todayIso,umb,rep){
   const key=l=>[...new Set(l)].sort().join('|');
   const A=key(from);if(!A||A===key(to))return tasks;
+  const gone=new Set(from.filter(n=>!to.includes(n))),add=to.filter(n=>!from.includes(n));
   const aTxt=from.join(', '),bTxt=to.join(', '),y=fmtDate(addDays(parseDate(todayIso),-1));
   const prim=tasks.find(t=>t.projectId===pid&&t.department===dept&&!t.range);
   const out=[];
   for(const t of tasks){
     if(t.projectId!==pid||t.department!==dept||!t.startDate||!t.endDate){out.push(t);continue;}
-    if(!umb&&t!==prim&&!t.range){out.push(t);continue;} /* the repair touches the department's own lines, never a subtask's chosen crew */
-    const c=crewOf(t),own=c.length>0;
-    if((own?key(c):(umb?A:''))!==A){out.push(t);continue;}
+    if(rep&&dept==='fab'&&t!==prim&&!t.range){out.push(t);continue;}
+    const c=crewOf(t),own=c.length>0,exact=own&&key(c)===A;
+    if(own?!(exact||!rep&&c.some(n=>gone.has(n))):!umb){out.push(t);continue;}
+    const rest=c.filter(n=>!gone.has(n)),was=own?c.join(', '):aTxt;
+    const nu=!own?'':exact?bTxt:rest.length||add.length?[...new Set([...rest,...(add.length?add:to)])].join(', '):'';
     if(t.endDate<todayIso){out.push(own?t:{...t,assignee:aTxt});continue;}
-    if(t.startDate>=todayIso){out.push(own?{...t,assignee:bTxt}:t);continue;}
+    if(t.startDate>=todayIso){out.push(own?{...t,assignee:nu}:t);continue;}
     const nodes=t.ticketNodes||[];
-    out.push({...t,endDate:y,estimatedDays:wdCount(parseDate(t.startDate),parseDate(y)),assignee:aTxt,
+    out.push({...t,endDate:y,estimatedDays:wdCount(parseDate(t.startDate),parseDate(y)),assignee:was,
       ticketNodes:nodes.filter(n=>!n.date||n.date<todayIso)});
     /* the part from today: a primary or range continues as a range on the department's row; a
        subtask stays a subtask. Notes and the pin stay with the original bar, as on a new range. */
     const f={...t,id:genId(),startDate:todayIso,estimatedDays:wdCount(parseDate(todayIso),parseDate(t.endDate)),
-      assignee:own?bTxt:'',ticketNodes:nodes.filter(n=>n.date&&n.date>=todayIso),notes:'',pinned:false};
+      assignee:nu,ticketNodes:nodes.filter(n=>n.date&&n.date>=todayIso),notes:'',pinned:false};
     if(t.range||t===prim)f.range=true;
     delete f.__manual;delete f.updatedBy;delete f.updatedAt;
     out.push(f);
@@ -4413,6 +4422,7 @@ function makeSpanBar(sp,row,lane){
   bar.style.left=x+'px';bar.style.top=(row.top+BAR_PAD+lane*(BAR_H+LANE_G))+'px';
   bar.style.width=w+'px';bar.style.height=BAR_H+'px';
   bar.style.backgroundColor=col; /* not the shorthand — it would wipe the on-hold hatch */
+  bar.style.color=labelColor(col); /* the handles' hover rules pick this up via currentColor */
   if(st==='forecast')bar.style.outlineColor=col;
   if(st==='estimating'){const ov=document.createElement('div');ov.className='bar-stripe';bar.appendChild(ov);}
   if(w>=BAR_W_TICK&&p){
@@ -4423,6 +4433,13 @@ function makeSpanBar(sp,row,lane){
     bar.appendChild(lbl);
   }
   if(p){
+    if(!row.projectId){ /* tracker #44: drag to another person, or by the ends to move the first or last phase */
+      const lh=document.createElement('div');lh.className='bar-handle bh-l';bar.appendChild(lh);
+      const rh=document.createElement('div');rh.className='bar-handle bh-r';bar.appendChild(rh);
+      const hz=edgeZone(w,9);if(hz!==9){lh.style.width=hz+'px';rh.style.width=hz+'px';}
+      bar.addEventListener('mousedown',ev=>{if(ev.button!==0||!bar.closest('#gantt-canvas'))return; /* never on Print's preview */
+        ev.stopPropagation();hideTooltip();startDrag(ev,null,bar,row,sp);});
+    }
     bar.addEventListener('click',ev=>{ev.stopPropagation();if(!SUPPRESS_CLICK)openProjModal(p.id);});
     bar.addEventListener('mouseenter',ev=>{if(!DRAG)showTooltipProj(p,s,e,ev);});
     bar.addEventListener('mousemove',ev=>{if(!DRAG)posTooltip(ev);});
@@ -4514,18 +4531,18 @@ function makeTaskBar(t,row,lane,labelMode){
 /* §6: edge grab zones are `base` px, growing to 12px on bars under 60px wide,
    capped at the bar's outer thirds so a move zone always survives in the middle. */
 function edgeZone(w,base){return w&&w<60?Math.min(12,Math.round(w/3)):base;}
-function startDrag(ev,taskId,bar,row){
+function startDrag(ev,taskId,bar,row,sp){
   if(!vcan('phases'))return; /* v1.8.0: no viewer drags (v1.11.0: unless granted) — a click still opens the modal */
   const rect=bar.getBoundingClientRect(),relX=ev.clientX-rect.left,w=rect.width;
   const hz=edgeZone(w,9);
   let type=relX<=hz?'resize-l':relX>=w-hz?'resize-r':'move';
-  const t=taskById(taskId);
-  const pinned=!!(t&&t.pinned);
+  const t=sp?{startDate:sp.s,endDate:sp.e}:taskById(taskId); /* sp: a Departments project bar (tracker #44) */
+  const pinned=sp?sp.ts.every(x=>x.pinned):!!(t&&t.pinned);
   /* Protect dates / a pin blocks resizing, but the grab still registers as a move so
      mouseup can tell a drag attempt from a click (a bare return would let a dragged-on
      pinned bar fire the modal). Move already no-ops dates for pinned/locked below. */
   if((DATE_LOCK||pinned)&&type!=='move')type='move';
-  DRAG={type,taskId,pinned,bar,row,ghost:null,holdReady:false,
+  DRAG={type,taskId,sp,pinned,bar,row,ghost:null,holdReady:false,
     holdTimer:setTimeout(()=>{if(DRAG)DRAG.holdReady=true;},200),
     sx:ev.clientX,sy:ev.clientY,
     ox:parseInt(bar.style.left),oy:parseInt(bar.style.top),ow:parseInt(bar.style.width),
@@ -4555,7 +4572,7 @@ document.addEventListener('mousemove',ev=>{
       const canvas=document.getElementById('gantt-canvas');
       const relY=ev.clientY-canvas.getBoundingClientRect().top;
       const tr=rowAtY(relY);
-      if(tr&&tr.kind==='deptLane'&&tr.secId===DRAG.row.secId){
+      if(tr&&tr.kind==='deptLane'&&tr.secId===DRAG.row.secId&&(!DRAG.sp||tr.key===DRAG.row.key||tr.dept===DRAG.row.dept&&DRAG.row.assignee!=='—'&&tr.assignee!=='—'&&vcan('project'))){
         DRAG.targetRow=tr;
         DRAG.ghost.style.top=(tr.top+BAR_PAD)+'px';
         document.querySelectorAll('.g-row,.sb-row').forEach(r=>r.classList.toggle('drop-hi',r.dataset.key===tr.key));
@@ -4572,7 +4589,7 @@ document.addEventListener('mousemove',ev=>{
 
 document.addEventListener('mouseup',ev=>{
   if(!DRAG)return;
-  const{type,taskId,pinned,dragging,sx,sy,oStart,oEnd,ghost,bar,holdTimer,row,targetRow}=DRAG;
+  const{type,taskId,sp,pinned,dragging,sx,sy,oStart,oEnd,ghost,bar,holdTimer,row,targetRow}=DRAG;
   const dx=ev.clientX-sx;
   clearTimeout(holdTimer);
   if(ghost)ghost.remove();
@@ -4588,6 +4605,7 @@ document.addEventListener('mouseup',ev=>{
   }
   SUPPRESS_CLICK=true;requestAnimationFrame(()=>{SUPPRESS_CLICK=false;});
   const DW_=dw(),dd=Math.round(dx/DW_);
+  if(sp){spanDrop(sp,row,targetRow,type,dd);return;}
   const t=taskById(taskId);
   const updated={...t};
   if(type==='move'){
@@ -4608,6 +4626,33 @@ document.addEventListener('mouseup',ev=>{
   }
   saveState({...ST,tasks:ST.tasks.map(x=>x.id===taskId?updated:x)});
 });
+/* v1.88.0 (tracker #44): a project bar on the Departments view stands for the person's phases on
+   that project in the lane's department. Its ends move the first and last of them, the middle
+   shifts them all (a pin or Protect dates holds, as on any bar). Dropped on another person of the
+   same department, that person's part of the project is handed over from today, as a role change
+   does: their name in the role (if there) and on every phase and subtask they're crewed on. One save. */
+function spanDrop(sp,row,to,type,dd){
+  const ids=new Set(sp.ts.filter(t=>t.department===row.dept&&!isInstall(t)).map(t=>t.id));
+  const mine=ST.tasks.filter(t=>ids.has(t.id)),sh=(d,n)=>fmtDate(addDays(parseDate(d),n));
+  const first=mine.reduce((a,t)=>!a||t.startDate<a.startDate?t:a,null),last=mine.reduce((a,t)=>!a||t.endDate>a.endDate?t:a,null);
+  let tasks=ST.tasks,projects=ST.projects;
+  if(dd&&!DATE_LOCK)tasks=tasks.map(t=>{
+    if(!ids.has(t.id)||t.pinned)return t;
+    if(type==='move')return {...t,startDate:sh(t.startDate,dd),endDate:sh(t.endDate,dd)};
+    if(type==='resize-l'&&t===first&&sh(t.startDate,dd)<=t.endDate)return {...t,startDate:sh(t.startDate,dd)};
+    if(type==='resize-r'&&t===last&&sh(t.endDate,dd)>=t.startDate)return {...t,endDate:sh(t.endDate,dd)};
+    return t;});
+  const d=row.dept,A=row.assignee,B=to&&to.assignee;
+  if(type==='move'&&B&&B!==A&&A!=='—'&&B!=='—'&&to.dept===d&&deptById(d)?.roster&&!isEndDept(d)&&vcan('project')){
+    const rf=roleField(d),p=projById(sp.pid),role=rf&&p?roleList(p[rf]):[],td=fmtDate(today());
+    if(role.includes(A)){
+      const nr=[...new Set(role.map(n=>n===A?B:n))];
+      tasks=roleHandover(tasks,sp.pid,d,role,nr,td,true);
+      projects=projects.map(x=>x.id===sp.pid?{...x,[rf]:nr.join(', ')}:x);
+    }else tasks=roleHandover(tasks,sp.pid,d,[A],[B],td,false);
+  }
+  if(tasks!==ST.tasks||projects!==ST.projects)saveState({...ST,projects,tasks});
+}
 
 /* ===================== TOOLTIP ===================== */
 function showTooltipTask(t,ev,hiNode){
@@ -6342,7 +6387,9 @@ function insDeptList(p,boxId){
       const rf=p&&canR&&active?roleField(id):null,hold=rf?roleList(p[rf]):[];
       if(hold.length){
         const hk=new Set(hold),seen=new Set(),td0=fmtDate(today());
-        for(const t of [prim,...ranges]){if(!t)continue;const c=crewOf(t); /* the department's own line(s): a subtask's crew is chosen per subtask */
+        /* v1.88.0 (tracker #44): PM and Technical Design subtasks too; Main Shop Fab's stay out, its
+           subtasks are the fabricators' own */
+        for(const t of id==='fab'?[prim,...ranges]:all){if(!t)continue;const c=crewOf(t);
           if(!c.length||t.endDate<td0||c.some(n=>hk.has(n)))continue;
           const k=c.join(', ');if(seen.has(k))continue;seen.add(k);
           h+='<span class="ins-note dhand">Bar is held by '+esc(c.map(dispName).join(', '))
@@ -6743,7 +6790,7 @@ function ppBindInspector(p,sel){
       if(b.classList.contains('radd')){npvCreateRange(b.dataset.dept);return;}
       /* v1.42.0 (tracker #34): the legacy repair, as of today, for the bars that holder still has */
       if(b.classList.contains('hand')){const pj=ppProject(),dp=b.dataset.dept;if(!pj||!NPV_LIVE)return;
-        const tasks=roleHandover(ST.tasks,pj.id,dp,roleList(b.dataset.from),roleList(pj[roleField(dp)]),fmtDate(today()),false);
+        const tasks=roleHandover(ST.tasks,pj.id,dp,roleList(b.dataset.from),roleList(pj[roleField(dp)]),fmtDate(today()),false,true);
         if(tasks===ST.tasks)return;
         PP_QUIET=true;try{saveState({projects:ST.projects,tasks});}finally{PP_QUIET=false;}
         npvRebuild();ppInspector();toastU('Handed over '+((deptById(dp)||{}).name||dp)+' from today');return;}
@@ -11183,6 +11230,10 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.88.0",d:"Dec 11, 2026",n:["Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.",
+   "Departments view: drag a project bar's left or right end to move that person's first or last phase on the job, or drag its middle to shift all of them. Pinned phases and Protect dates still hold.",
+   "Changing a project's PM, Technical Designer or Project lead now also moves the phases and subtasks the old holder shares with someone else, so the job no longer stays on the old person's row.",
+   "The Project Schedule's \"Hand over from today\" note now also lists PM and Technical Design subtasks still held by someone who no longer has the role."]},
  {v:"v1.86.0",d:"Dec 11, 2026",n:["Office: the tour now moves on by itself once you've done a step, after a moment showing Done; it waits while you're still typing in a field. It used to stop at Done until you found Next.",
    "Office: a new lead's Overview has a Create estimate button; it makes the estimate and opens the Estimate tab.",
    "Office: on a client other than the Sample client, the Estimate tab now says the estimator works on the Sample client's jobs until the Systems database.",
