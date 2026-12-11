@@ -75,9 +75,19 @@ git switch -c fix/<slug> origin/development          # or feat/ style/ docs/
 
 ## 4. Evidence in a real browser (any visible change)
 
-1. Build the stubbed preview and screenshot **before** and **after** with headless Chrome,
-   per the `visual-preview-stub` memory. Get the "before" build from
-   `git show origin/development:timeline/index.html`, using the same seed data.
+Never skipped and never "once this deploys": the screenshots are in the PR when it opens
+(owner, 2026-12-11, after two PRs went without).
+
+1. Build the stubbed preview (made-up data, the tests' seed) for **before** and **after**, per
+   the `visual-preview-stub` memory. Get the "before" build from
+   `git show origin/development:<product>/index.html`, with the same seed data.
+   Open each in a **real, visible browser**: the owner's Chrome through Claude in Chrome, or
+   the Browser pane at a desktop width (1280 px or wider; a narrower pane's captures are too
+   small to read, so ask the owner to widen it). Click through to the state the change is
+   about, look at it, and save the capture the browser tool returns. Headless Chrome, which
+   renders in the background with no one looking, is not evidence (owner, 2026-12-11).
+   Never screenshot `/preview/` signed in: the repo and its PRs are public, and it shows real
+   clients and staff.
 2. Save the PNGs to the running phase's `screenshots/` folder
    (`docs/Milestones/Phase-8-v2-Functional-Suite/screenshots/` today) as
    `before-<product>-<slug>.png` / `after-<product>-<slug>.png`. A page that is new has no
@@ -154,7 +164,7 @@ The PR body (written with Write) holds:
 
 - **What changed for users:** the CHANGELOG line.
 - **Requirements → tests:** a table of R / assertion / suite, when it comes from a spec.
-- **Evidence:** before/after screenshots.
+- **Evidence:** before/after screenshots (§4), embedded from the pushed commit's raw URLs.
 - **Checks:** the full suite result (`N/N suites, 0 FAIL`), the code-review outcome and the
   ponytail review's.
 - `Fixes 221twoseven/Project-Scheduler-issues#N` for each tracker issue. They close when

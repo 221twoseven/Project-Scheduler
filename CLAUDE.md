@@ -251,9 +251,12 @@ The read-only Azure test (item 51) was approved 2026-11-19; these hold for every
 
 - **Prefer small, reviewable changes.** Do not refactor unrelated working code unless
   explicitly requested.
-- **UI changes ship with evidence:** before/after screenshots from `/preview/` in the
-  PR description, and the accessibility checklist from `design/Design-Language.md` §9
-  confirmed for any surface you touched.
+- **UI changes ship with evidence:** before/after screenshots in the PR description and the
+  milestone record, and the accessibility checklist from `design/Design-Language.md` §9
+  confirmed for any surface you touched. They are taken in a real, visible browser, on the
+  stubbed page with made-up data, never on `/preview/` signed in: this repository and its
+  PRs are public and `/preview/` shows real clients and staff (owner, 2026-12-11). Not
+  rendered in the background, and not skipped or promised for later (`ship-release` §4).
 - **Before any substantial architectural change, first explain:** the proposed change,
   the files it affects, the risks (especially to shared SharePoint/Entra infrastructure
   and to data already in the lists), and the rollback path. Wait for approval before
