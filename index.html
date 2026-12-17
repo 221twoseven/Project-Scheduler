@@ -670,7 +670,7 @@ body.viewer .pg-rq:disabled{display:none} /* locked viewers lose the box with th
 #npv-gutrs{position:absolute;top:0;bottom:0;left:calc(var(--npv-gut,150px) - 3px);width:7px;cursor:col-resize;z-index:8}
 #npv-gutrs:hover,#npv-gutrs.on{background:rgba(47,111,228,.3)}
 .npv-in{position:relative;min-width:100%}
-.npv-axis{position:relative;height:34px;border-bottom:1px solid #E2E8F0;background:#FBFDFF;cursor:grab} /* v1.6.2: the strip pans/zooms like the global header */
+.npv-axis{position:sticky;top:0;z-index:10;height:34px;border-bottom:1px solid #E2E8F0;background:#FBFDFF;cursor:grab} /* v1.6.2: the strip pans/zooms like the global header. v1.55.9 (item 147, tracker #48): sticky, so the dates stay on top while the rows scroll under them; z10 clears the body's stacking context (names z8) */
 /* z-index lifts the label above the day/tint background columns painted after it —
    without it every column after the 1st covers the text ("AUGUST" read "AU"). */
 .npv-mon{position:absolute;top:2px;height:14px;font-size:var(--fs-fine);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8;padding-left:4px;white-space:nowrap;overflow:hidden;z-index:2;pointer-events:none}
@@ -764,6 +764,22 @@ body.vivid .npv-we{display:none} /* v1.0.2: no weekend strips over the vivid tin
 .npv-tk{width:10px;height:10px;top:9px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #3B7FD6;box-sizing:border-box}
 .npv-tk.hi{border-color:#CE4242}
 .npv-row.extra .npv-gut{color:#94A3B8;font-style:italic}
+/* v1.55.9 (item 151, tracker #49): the job's time off, read-only, in the .ooo-hatch stripes */
+.npv-ooo{position:absolute;top:7px;height:20px;border-radius:4px;z-index:2;overflow:hidden;white-space:nowrap;box-sizing:border-box;
+  border:1px solid #94A3B8;background:#EEF1F5 repeating-linear-gradient(-45deg,rgba(16,26,41,.14) 0 4px,transparent 4px 8px);
+  font-size:var(--fs-fine);font-weight:600;color:#33415A;line-height:18px;padding:0 6px;cursor:default}
+/* v1.55.9 (item 148, tracker #45): hold-to-highlight — a blue band while the button is down */
+.npv-hl{position:absolute;top:0;bottom:0;z-index:7;pointer-events:none;background:rgba(47,111,228,.15);
+  border-left:1px solid rgba(47,111,228,.6);border-right:1px solid rgba(47,111,228,.6);box-sizing:border-box}
+.npv-hl span{position:absolute;top:3px;left:4px;padding:1px 6px;border-radius:4px;background:#fff;color:#1E4FB8;
+  font-size:var(--fs-fine);font-weight:600;white-space:nowrap;box-shadow:0 1px 4px rgba(13,19,29,.18)}
+.npv-body.hl-on{user-select:none}
+/* v1.55.9 (item 152, tracker #50): Protect dates on the chart toolbar — the dark-toolbar switch, recoloured for the light bar */
+.npv-hd .lock-tog{margin-left:4px}
+.npv-hd .lock-track{background:#E2E8F0;border-color:#CBD5E1}
+.npv-hd .lock-thumb{background:#fff;box-shadow:0 1px 2px rgba(13,19,29,.3)}
+.npv-hd .lock-txt{font-size:var(--fs-fine);font-weight:600;color:#5B6B85}
+.npv-hd .lock-tog input:checked ~ .lock-txt{color:var(--ts-warning-text)}
 
 /* ============ REV41 ============ */
 .npv-ev{top:12px}
@@ -1373,7 +1389,9 @@ body.vivid .npv-web{display:none} /* v1.0.2: obj 13 */
 .pr-page .hdr-m-cell{background:#fff!important;color:#33415A!important;text-shadow:none!important;cursor:default;border-right:1px solid #CBD5E1;border-bottom:1px solid #94A3B8;box-sizing:border-box}
 .pr-page .hdr-m-cell:hover{text-decoration:none}
 .pr-page .hdr-d-cell,.pr-page .hdr-d-cell.is-wknd{color:#33415A;background:#fff!important}
-.pr-page .bg-col{background:#fff!important;border-left:1px dotted #CBD5E1;box-sizing:border-box}
+.pr-page .bg-col{background:transparent!important;border-left:1px dotted #CBD5E1;box-sizing:border-box} /* v1.55.9: was #fff — the paper is white anyway, and the day strips below read through */
+/* v1.55.9 (item 150, tracker #47): a light grey strip on every other day, under the week lines and the bars */
+.pr-day{position:absolute;top:0;pointer-events:none;z-index:0;background:#F1F4F8}
 .pr-page .wknd-col,.pr-page .past-col{display:none!important}
 .pr-side,.pr-page .sb-row{background:#fff!important}
 .pr-page .role-tag{background:#fff!important;color:#475569!important;box-shadow:inset 0 0 0 1px #94A3B8}
@@ -1894,7 +1912,7 @@ body.cd-route #dash-bar{display:none!important}
 <script src="msal-browser.min.js"></script>
 <script>
 'use strict';
-const APP_VER='1.55.8'; // bump this ONE string on every release; used everywhere the version shows up.
+const APP_VER='1.55.9'; // bump this ONE string on every release; used everywhere the version shows up.
 // Semver: last number for fixes/small releases, middle for feature drops, first for breaking changes.
 // History: REV1–50 alpha, REV50–100 beta; REV101 became v1.0.1 (first versioned release).
 
@@ -3741,7 +3759,7 @@ function applyPerms(){
   {const mi=document.getElementById('mi-reports');if(mi)mi.classList.toggle('hidden',!devUI());} /* v1.20.0: dev-only full reports page */
   if(v&&!vcan('phases')&&!DATE_LOCK){ /* Protect dates on by default and the toggle hidden (owner spec); the phases grant hands the toggle back */
     DATE_LOCK=true;
-    const ck=document.getElementById('lock-ck');if(ck)ck.checked=true;
+    syncLockCk();
   }
   document.body.classList.toggle('dates-locked',DATE_LOCK);
 }
@@ -4816,6 +4834,11 @@ function buildHeaderInto(hdr,DW_){
 
 function buildCanvasBgInto(canvas,totalW,DW_){
   const bgFrag=document.createDocumentFragment();
+  /* v1.55.9 (item 150, tracker #47): on paper, a light grey strip on every other day from the page's
+     first, so the days read down the page. First in the layer, so week lines and bars sit on top. */
+  if(canvas.classList.contains('pr-canvas'))
+    for(let d=addDays(TL_S,1);d<=TL_E;d=addDays(d,2)){const s=document.createElement('div');s.className='pr-day';
+      s.style.left=d2x(d)+'px';s.style.width=DW_+'px';s.style.height=TOTAL_H+'px';bgFrag.appendChild(s);}
   let wk=new Date(TL_S);const wd=wk.getDay();wk=addDays(wk,-(wd===0?6:wd-1));
   while(wk<=TL_E){
     const x=Math.max(0,d2x(wk)),ex=Math.min(totalW,d2x(wk)+7*DW_);
@@ -6722,8 +6745,10 @@ function prPaginate(groups,avail){
 function prWeekStart(d){const w=d.getDay();return addDays(d,-(w===0?6:w-1));}
 /* Whole-week slices of 13 (Letter) or 22 (Tabloid) weeks, one page width each. */
 function prSlices(s,e){
-  const P=PAPER_PX[PAPER],s0=prWeekStart(s),weeks=Math.max(1,Math.round((diffDays(s0,addDays(prWeekStart(e),6))+1)/7));
-  const out=[];for(let w=0;w<weeks;w+=P.weeks)out.push({s:addDays(s0,w*7),e:addDays(s0,Math.min(weeks,w+P.weeks)*7-1),w0:w+1,w1:Math.min(weeks,w+P.weeks),n:weeks});
+  /* v1.55.9 (item 149, tracker #46): the first page starts on s itself, not that week's Monday
+     (a print from today shows no past days); the last still runs to the end of e's week. */
+  const P=PAPER_PX[PAPER],s0=new Date(s),end=addDays(prWeekStart(e),6),weeks=Math.max(1,Math.ceil((diffDays(s0,end)+1)/7));
+  const out=[];for(let w=0;w<weeks;w+=P.weeks)out.push({s:addDays(s0,w*7),e:w+P.weeks>=weeks?end:addDays(s0,(w+P.weeks)*7-1),w0:w+1,w1:Math.min(weeks,w+P.weeks),n:weeks});
   return out;
 }
 /* Print rows at the Compact height whatever the screen density: heads 26, one lane 32, n lanes 8+24n+4(n-1). */
@@ -6877,11 +6902,15 @@ function prProjectGanttPages(pages){
   const size=prPageSize(false),P=PAPER_PX[PAPER],timeW=size.w-P.side;
   const p=ppProject(),name=(p&&p.name)||'New project',line2=prProjLine2(p),title='Shop Timeline · '+name;
   if(!NPV_TASKS.length){prPage(pages,size,title,'',line2,'').innerHTML='<div class="npv-empty">Nothing scheduled yet.</div>';return pages;}
-  const marks=npvMarkers();
   const due=dueOf(NPV_ALL),dl=due?parseDate(due.d):parseDate(readPageDraft().base.deadline);
   let lo=parseDate(NPV_TASKS[0].startDate),hi=dl;
   for(const t of NPV_TASKS){const a=parseDate(t.startDate),b=parseDate(t.endDate);if(a<lo)lo=a;if(b>hi)hi=b;}
-  for(const m of marks){const d=parseDate(m.date);if(d<lo)lo=d;if(d>hi)hi=d;}
+  for(const m of npvMarkers()){const d=parseDate(m.date);if(d<lo)lo=d;if(d>hi)hi=d;}
+  /* v1.55.9 (item 149, tracker #46): the print starts at today and leaves the past off, markers
+     included; a job that is over (nothing from today on) still prints whole, not as a blank page. */
+  {const t0=today();if(hi>=t0&&lo<t0)lo=t0;}
+  const marks=npvMarkers().filter(m=>parseDate(m.date)>=lo);
+  const off=npvTimeOff(lo,hi); /* v1.55.9 (item 151): the job's time off, a row above Milestones when anyone is out */
   const plan=npvRowPlan();
   const slices=prSlices(lo,hi),dwAll=slices.length>1?timeW/(P.weeks*7):null;
   /* v1.41.0 (owner): marker labels never overlap — each takes the first lane where it clears the label before it,
@@ -6898,6 +6927,7 @@ function prProjectGanttPages(pages){
       lanes[l].push([a,b]);pos.set(m,{l,flip});});
     return {n:Math.max(1,lanes.length),pos};};
   const rows=[];
+  if(off.length)rows.push({kind:'extra',label:'Time off',k:'ooo',h:22*off.length+8}); /* paper drops the row when nobody is out, as it drops empty marker rows */
   if(marks.length)for(const [label,k] of [['Milestones','ev'],['Notes','tk']]){const L=lanesOf(k);rows.push({kind:'extra',label,k,lanes:L,h:16*L.n+16});}
   for(const r of plan)rows.push({...r,h:PR_ROW});
   const units=[];
@@ -6920,7 +6950,8 @@ function prProjectGanttPages(pages){
         cv.style.width=tw+'px';cv.style.height=TOTAL_H+'px';
         buildCanvasBgInto(cv,tw,DW_);
         const bar=(t,row,kid)=>{
-          const a=parseDate(t.startDate),b=parseDate(t.endDate);if(b<TL_S||a>TL_E)return '';
+          let a=parseDate(t.startDate);const b=parseDate(t.endDate);if(b<TL_S||a>TL_E)return '';
+          if(a<TL_S)a=TL_S; /* v1.55.9 (item 149): a phase already under way starts at the page's edge, label and all, not cut off before it */
           const col0=DEPT_COLORS[t.department]||'#6B7484',col=kid?kidShade(col0):col0;
           const x=d2x(a)+NPV_PADL,w=Math.max(DW_,(diffDays(a,b)+1)*DW_-NPV_PADR);
           return '<div class="job-bar" style="left:'+x+'px;top:'+(row.top+4)+'px;width:'+w+'px;height:24px;background-color:'+col+';--c:'+col+'"><div class="bar-lbl" style="left:8px;right:6px">'+esc(phaseLabel(t))+'</div></div>';
@@ -6929,6 +6960,10 @@ function prProjectGanttPages(pages){
         for(const r of prow){
           const g=document.createElement('div');g.className='pr-gut'+(r.kind==='child'?' child':'')+(r.kind==='extra'?' extra':'');
           if(r.kind==='extra'){g.textContent=r.label;g.style.height=r.h+'px';side.appendChild(g);
+            if(r.k==='ooo')off.forEach((lane,l)=>{for(const {n,o} of lane){
+              let a=parseDate(o.start);const b=parseDate(o.end);if(b<TL_S||a>TL_E)continue;
+              if(a<TL_S)a=TL_S; /* someone out today starts at the page's edge, name whole, as the phase bars do */
+              h+='<div class="npv-ooo" style="left:'+(d2x(a)+NPV_PADL)+'px;top:'+(r.top+5+22*l)+'px;width:'+Math.max(DW_,(diffDays(a,b)+1)*DW_-NPV_PADR)+'px;height:18px;line-height:16px">'+esc(dispName(n))+'</div>';}});
             for(const m of marks){if(m.k!==r.k)continue;const d=parseDate(m.date);if(d<TL_S||d>TL_E)continue;
               const lp=r.lanes.pos.get(m),cx=d2x(d)+DW_/2;
               h+='<div class="pr-mk '+m.k+(lp.flip?' flip':'')+'" style="'+(lp.flip?'right:'+(tw-cx-5):'left:'+(cx-5))+'px;top:'+(r.top+9+16*lp.l)+'px"><i></i>'+esc(m.nm||(m.k==='ev'?'Untitled milestone':'Untitled note'))+'</div>';}
@@ -6963,6 +6998,8 @@ function prCalendarPages(pages){
     else if(ch.classList.contains('cal-dow'))m.dow=ch;
     else if(ch.classList.contains('cal-wk'))m.weeks.push(ch);
   }
+  /* v1.55.9 (item 149, tracker #46): the print starts at this month; a job that is over prints whole */
+  {const ym=fmtDate(today()).slice(0,7),now=months.filter(mo=>(mo.mon.dataset.ym||'')>=ym);if(now.length)months.splice(0,months.length,...now);}
   const mk=cal.classList.contains('mk0')?' mk0':'';
   const head=(mo,cont)=>{const b=document.createElement('div');b.className='cal pr-cal'+mk;
     const m=stripIds(mo.mon.cloneNode(true));if(cont)m.textContent+=' (continued)';b.appendChild(m);
@@ -7068,11 +7105,13 @@ function openPrintPreview(kind){
   const ov=document.getElementById('print-overlay');
   ov.classList.toggle('no-range',PP_KIND==='project');
   const sc=document.getElementById('gantt-scroll');
-  let s,e;
+  /* v1.55.9 (item 149, tracker #46): a print starts at today. To runs to the screen's right edge
+     when that is later, else one page width; an earlier From typed in by hand still prints. */
+  const s=today();let e=addDays(s,PAPER_PX[PAPER].weeks*7-1);
   if(ROUTE.view==='timeline'&&sc&&sc.clientWidth){
-    s=x2d(sc.scrollLeft);e=x2d(sc.scrollLeft+sc.clientWidth);
-    if(s<TL_S)s=new Date(TL_S);if(e>TL_E)e=new Date(TL_E);
-  }else{s=prWeekStart(today());e=addDays(s,PAPER_PX[PAPER].weeks*7-1);} /* off the timeline: one page width from this week */
+    const re=x2d(sc.scrollLeft+sc.clientWidth);
+    if(re>s)e=re>TL_E?new Date(TL_E):re;
+  }
   document.getElementById('pp-start').value=fmtDate(s);
   document.getElementById('pp-end').value=fmtDate(e);
   ov.classList.remove('hidden');
@@ -7299,7 +7338,10 @@ function renderProjectPage(){
    + '<div class="npv-subs"><button id="npv-tint" title="Colour the calendar background vividly by month">Vivid months</button>'
    + '<button id="npv-link" title="Dragging a department bar moves its subtasks with it">Link</button>'
    + '<button id="npv-focus" class="hidden" title="Show only the selected phase\'s bands on the calendar">Selected only</button></div>'
-   + '<button class="npv-btn" id="npv-reset" disabled title="Put the rows back in the schedule\'s own order">Reset</button></div>'
+   + '<button class="npv-btn" id="npv-reset" disabled title="Put the rows back in the schedule\'s own order">Reset</button>'
+   /* v1.55.9 (item 152, tracker #50): the timeline's Protect dates switch, here too (its toolbar row is hidden on this page) — one setting, see syncLockCk */
+   + '<label class="lock-tog" title="Protect dates: dragging a bar never changes its dates, on the timeline or a project page. Typed dates still change."><input type="checkbox" id="npv-lock-ck">'
+   + '<span class="lock-track"><span class="lock-thumb"></span></span><span class="lock-txt">Protect dates</span></label></div>'
    + '<div class="npv-leg" id="npv-leg"></div>'
    /* The wrap gives the gutter-resize handle a non-scrolling box to pin to — the
       gutter cells are sticky, so their edge always sits at NPV_GUT from the left. */
@@ -7431,6 +7473,11 @@ function renderProjectPage(){
                    :'Subtasks stay put — move them one at a time');});
   const fk=document.getElementById('npv-focus');
   if(fk)fk.addEventListener('click',()=>{NPV_CAL_FOCUS=!NPV_CAL_FOCUS;npvRender();});
+  /* v1.55.9 (item 152): the page's Protect dates switch hands its change to the timeline's, whose
+     handler keeps the viewer rule and saves the choice; syncLockCk puts both back in step */
+  const plk=document.getElementById('npv-lock-ck');
+  if(plk){plk.checked=DATE_LOCK;plk.addEventListener('change',()=>{const ck=document.getElementById('lock-ck');
+    ck.checked=plk.checked;ck.dispatchEvent(new Event('change'));syncLockCk();});}
   const tdy=document.getElementById('npv-today');
   if(tdy)tdy.addEventListener('click',npvToday);
   if(!NPV_RESIZE_BOUND){window.addEventListener('resize',()=>{if(ROUTE.view==='project')npvQueue();});NPV_RESIZE_BOUND=true;}
@@ -8519,7 +8566,7 @@ function setMeDockH(h){
 }
 let FIT_MAIN=()=>{};
 const NPV_ROWH=34;      /* must match .npv-row height in the stylesheet */
-const NPV_TOP=2;        /* leading marker rows: Milestones (0) and Notes (1) — owner ask 09-03 */
+let NPV_TOP=3;          /* leading rows: Time off (one per lane, at least one), then Milestones (NPV_TOP-2) and Notes (NPV_TOP-1) — owner ask 09-03; v1.55.9 (item 151): npvRender sets it from the time-off lanes */
 let NPV_GEO=null;
 let NPV_RAF=null;
 let NPV_GUT=150;                             /* left gutter width — the column edge drags */
@@ -9288,10 +9335,25 @@ function npvRender(){
   const axEl=document.getElementById('npv-axis');
   axEl.innerHTML=ax;axEl.style.width=innerW+'px';
 
-  /* rows — the marker rows lead (owner ask 09-03): Milestones on row 0, Notes on
-     row 1, phases below. NPV_TOP offsets every y↔row computation. */
+  /* rows — the marker rows lead (owner ask 09-03): Milestones, then Notes, phases below.
+     v1.55.9 (item 151, tracker #49): the job's time off leads them all, a row per lane.
+     NPV_TOP offsets every y↔row computation. */
   NPV_PLAN=npvRowPlan();
-  let h='<div class="npv-row extra" style="width:'+innerW+'px">'
+  const off=npvTimeOff(lo,hi);
+  NPV_TOP=2+Math.max(1,off.length);
+  let h='';
+  for(let l=0;l<Math.max(1,off.length);l++){
+    h+='<div class="npv-row extra ooo" style="width:'+innerW+'px">'
+     + '<div class="npv-gut" title="Time off for everyone on this job — read only; it is changed in People or on My Dashboard">'+(l?'':off.length?'Time off':'No time off')+'</div>';
+    for(const {n,o} of off[l]||[]){
+      const a=new Date(Math.max(+lo,+parseDate(o.start))),b=new Date(Math.min(+hi,+parseDate(o.end)));
+      const nt=oooNote(o);
+      h+='<div class="npv-ooo" style="left:'+(x(a)+NPV_PADL)+'px;width:'+Math.max(dwv,(diffDays(a,b)+1)*dwv-NPV_PADR)+'px" '
+       + 'title="'+esc(dispName(n)+' out '+fmtNice(o.start)+' → '+fmtNice(o.end)+(nt?' · '+nt:''))+'">'+esc(dispName(n))+'</div>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="npv-row extra" style="width:'+innerW+'px">'
    + '<div class="npv-gut" title="Milestones on this job — right-click the chart on the day it happens">Milestones</div></div>'
    + '<div class="npv-row extra" style="width:'+innerW+'px">'
    + '<div class="npv-gut" title="Notes on this job — one row, whatever the phase">Notes</div></div>';
@@ -9369,7 +9431,7 @@ function npvRender(){
     const d=parseDate(mk.date);
     if(d<lo||d>hi)continue;
     const pr=(mk.k==='ev'&&NPV_MSP!=='top')?msRow(mk):-1;
-    const rows=mk.k!=='ev'?[1]:pr<0?[0]:NPV_MSP==='both'?[0,NPV_TOP+pr]:[NPV_TOP+pr];
+    const MS=NPV_TOP-2,rows=mk.k!=='ev'?[MS+1]:pr<0?[MS]:NPV_MSP==='both'?[MS,NPV_TOP+pr]:[NPV_TOP+pr];
     const left=x(d)+Math.floor(dwv/2);
     const cls=mk.k==='ev'?'npv-ev':('npv-tk'+(mk.pr==='high'||mk.pr==='urgent'?' hi':''));
     const nm=mk.nm||(mk.k==='ev'?'Untitled milestone':'Untitled note');
@@ -9385,7 +9447,7 @@ function npvRender(){
   /* Holiday name pills — same .hol-tag the global canvas wears. */
   {let hp=new Date(lo);
    while(hp<=hi){const hn=holidayName(hp);
-     if(hn)h+='<div class="hol-tag" style="left:'+(x(hp)+dwv/2)+'px">'+esc(hn)+'</div>';
+     if(hn)h+='<div class="hol-tag" style="left:'+(x(hp)+dwv/2)+'px;top:'+((NPV_TOP-2)*NPV_ROWH+3)+'px">'+esc(hn)+'</div>'; /* v1.55.9: in the Milestones row, clear of the Time off names */
      hp=addDays(hp,1);}}
   /* Tint sits in its own layer appended last so it can't shift the rows' nth-child
      zebra, and is held under them by z-index rather than document order. */
@@ -9508,7 +9570,9 @@ function npvBindHost(host){
          empty space: the bar's band is the box's height minus its client height. */
       const sc=ev.currentTarget,sbH=sc.offsetHeight-sc.clientHeight;
       const onScrollbar=sbH>0&&ev.target===sc&&ev.clientY>=sc.getBoundingClientRect().bottom-sbH;
+      const prev=PP_SEL;
       if(NPV_MODE!=='calendar'&&blank(ev.target)&&!onScrollbar&&PP_SEL&&!hadMenu&&!ev._hadPop)ppSelect(null,true);
+      if(NPV_MODE==='gantt'&&ev.button===0&&blank(ev.target)&&!onScrollbar&&NPV_GEO)npvHighlight(ev,prev);
     });
     /* N11: left-click only selects and edits — empty canvas deselects (above) and no
        longer opens the create menu; that lives on right-click alone, both modes. */
@@ -10099,6 +10163,42 @@ function npvRenderLegend(){
   box.querySelectorAll('button[data-mk]').forEach(b=>b.addEventListener('click',()=>{NPV_CAL_MK=!NPV_CAL_MK;npvRender();}));
 }
 
+/* v1.55.9 (item 148, tracker #45, revised 2026-12-17): hold and drag across empty chart space to
+   highlight a run of days. A blue band shows while the button is down and goes on release; it
+   changes and saves nothing. A press that turns into a drag (over 4px sideways) gives back the
+   selection the press dropped, so only a plain click deselects. */
+function npvHighlight(ev,prev){
+  const host=document.getElementById('npv-body');if(!host)return;
+  const dayAt=cx=>Math.max(0,Math.min(NPV_GEO.span-1,Math.floor((cx-host.getBoundingClientRect().left-NPV_GUT)/NPV_GEO.dw)));
+  const x0=ev.clientX,d0=dayAt(x0);
+  let hl=null;
+  const mv=e2=>{
+    if(!hl){
+      if(Math.abs(e2.clientX-x0)<=4)return;
+      if(prev&&!PP_SEL)ppSelect(prev);
+      hl=document.createElement('div');hl.className='npv-hl';hl.appendChild(document.createElement('span'));
+    }
+    if(!hl.isConnected){host.appendChild(hl);host.classList.add('hl-on');} /* a repaint mid-hold rewrites the rows: put the band back */
+    const d1=dayAt(e2.clientX),a=Math.min(d0,d1),n=Math.abs(d1-d0)+1;
+    hl.style.left=(NPV_GUT+a*NPV_GEO.dw)+'px';hl.style.width=(n*NPV_GEO.dw)+'px';
+    hl.firstChild.textContent=fmtNice(fmtDate(addDays(NPV_GEO.lo,a)))+' – '+fmtNice(fmtDate(addDays(NPV_GEO.lo,a+n-1)))+' · '+n+(n===1?' day':' days');
+  };
+  const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);
+    if(hl){hl.remove();host.classList.remove('hl-on');}};
+  document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+}
+/* v1.55.9 (item 151, tracker #49): the job's time off between lo and hi — everyone on a phase's
+   crew plus the project's PM and drafter — packed into lanes, earliest first; a lane takes a stretch
+   only once its last one has ended, so no two in a lane overlap. Lanes of {n:name,o:stretch}. */
+function npvTimeOff(lo,hi){
+  const b=ppProject()||{},s=fmtDate(lo),e=fmtDate(hi); /* the saved project, or the draft while creating */
+  const who=new Set([...NPV_TASKS.flatMap(t=>barCrew(t)),...roleList(b.projectManager),...roleList(b.drafter)]);
+  const all=[...who].flatMap(n=>oooOverlaps(n,s,e).map(o=>({n,o})))
+    .sort((p,q)=>p.o.start<q.o.start?-1:p.o.start>q.o.start?1:0);
+  const lanes=[];
+  for(const it of all){let l=lanes.find(ln=>ln[ln.length-1].o.end<it.o.start);if(!l)lanes.push(l=[]);l.push(it);}
+  return lanes;
+}
 function npvMarkers(){
   const out=[];
   if(NPV_LIVE){
@@ -10175,7 +10275,7 @@ function npvPaintCalendar(lo,hi,dl){
     if(hdr){
       const k=hdr.getFullYear()+'-'+hdr.getMonth();
       if(k!==lastKey){
-        h+='<div class="cal-mon">'+hdr.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</div>'
+        h+='<div class="cal-mon" data-ym="'+fmtDate(hdr).slice(0,7)+'">'+hdr.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</div>' /* v1.55.9: data-ym lets the print drop past months */
          + '<div class="cal-dow">'+DOW_FULL.map(d=>'<span>'+d+'</span>').join('')+'</div>';
         lastKey=k;
       }
@@ -10778,7 +10878,7 @@ function npvBindDrag(){
         const ri=Math.round((top0+dy-9.5)/NPV_ROWH);
         const pr=(ri>=NPV_TOP&&ri-NPV_TOP<NPV_PLAN.length)?NPV_PLAN[ri-NPV_TOP]:null;
         /* item 98: a subtask's own row hands the milestone to that subtask (saved jobs only) */
-        dept=ri===row0?undefined:ri===0?'pm':pr?(NPV_LIVE&&pr.kind==='child'?'sub:'+pr.t.id:pr.dept):undefined;
+        dept=ri===row0?undefined:ri===NPV_TOP-2?'pm':pr?(NPV_LIVE&&pr.kind==='child'?'sub:'+pr.t.id:pr.dept):undefined;
         if(hot)hot.classList.remove('pickrow');
         hot=dept!==undefined?rows[ri]:null; /* the target row lights up, the way a selected bar's row does */
         if(hot&&hot.classList.contains('pickrow'))hot=null; /* already lit (the selected bar's row): leave it be */
@@ -11836,10 +11936,12 @@ function viewsOnRow(){return STAFF_OK&&!VIEWS_ROW_OFF&&!!myStaffId();}
    {views:[…],protectDates:true|false}, with its own browser cache; each key is written
    only once this browser holds it, so a row never loses the other half. */
 const PROTECT_KEY='shopTimelineProtect';
+/* v1.55.9 (item 152, tracker #50): two switches, one setting — the timeline's and the project page's */
+function syncLockCk(){for(const id of ['lock-ck','npv-lock-ck']){const c=document.getElementById(id);if(c)c.checked=DATE_LOCK;}}
 function loadProtect(){let v=null;try{v=localStorage.getItem(PROTECT_KEY);}catch(e){}return v==='1'?true:v==='0'?false:null;}
 function setProtect(on){ /* viewers stay forced on (applyPerms); the phases grant hands the toggle back */
   if(isViewer()&&!vcan('phases'))return;
-  DATE_LOCK=on;const ck=document.getElementById('lock-ck');if(ck)ck.checked=on;
+  DATE_LOCK=on;syncLockCk();
   document.body.classList.toggle('dates-locked',DATE_LOCK);
 }
 function saveProtect(on){try{localStorage.setItem(PROTECT_KEY,on?'1':'0');}catch(e){}pushViews();}
@@ -12028,7 +12130,7 @@ document.getElementById('tb-viewas').addEventListener('change',e=>{
   const nowViewer=(VIEW_AS==='viewer');
   if(nowViewer&&!wasViewer)DEV_LOCK0=DATE_LOCK;
   else if(!nowViewer&&wasViewer&&DEV_LOCK0!=null){DATE_LOCK=DEV_LOCK0;DEV_LOCK0=null;
-    const ck=document.getElementById('lock-ck');if(ck)ck.checked=DATE_LOCK;}
+    syncLockCk();}
   toast(VIEW_AS==='dev'?'Back to your developer view.'
     :VIEW_AS==='admin'?'Previewing as a non-developer admin — dev-only tools hidden, your Summary reads as others see it.'
     :'Previewing as a non-admin — every edit door closed, dev-only tools hidden, your Summary reads as others see it.');
@@ -12622,6 +12724,12 @@ async function fbSetStatus(spId,status,btn){
    block drifts from the changelog. ===== */
 /* RELEASE_NOTES:BEGIN — generated from CHANGELOG.md by tools/gen-release-notes.js; run `npm run notes`, never edit by hand */
 const RELEASE_NOTES=[
+ {v:"v1.55.9",d:"Dec 17, 2026",n:["A project's Gantt: the dates across the top now stay in place while you scroll down through the phases.",
+   "A project's Gantt: hold the mouse down on empty space and drag to shade a stretch of days in blue, with how many days it covers. It's only a guide: it changes nothing and disappears when you let go.",
+   "A project's Gantt: a Time off row above Milestones shows when anyone on the job is out (the crew, the PM and the Technical Designer), one striped bar per person. It's read only; time off is still entered in My Dashboard or People.",
+   "A project's page now has its own Protect dates switch on the chart's toolbar. It's the same setting as the switch on the timeline, so turning either one on or off changes both.",
+   "Printing starts at today: the timeline print's From date starts at today, and a project's Gantt and Calendar prints leave out the past. A job that's already finished still prints whole.",
+   "Printed Gantts shade every other day in light grey, so you can follow a day down the page."]},
  {v:"v1.55.8",d:"Dec 11, 2026",n:["Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.",
    "Departments view: drag a project bar's left or right end to move that person's first or last phase on the job, or drag its middle to shift all of them. Pinned phases and Protect dates still hold.",
    "Changing a project's PM, Technical Designer or Project lead now also moves the phases and subtasks the old holder shares with someone else, so the job no longer stays on the old person's row.",

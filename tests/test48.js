@@ -51,7 +51,7 @@ function rightClick(px,py){return at(px,py,'contextmenu',2);}
 const GUT=()=>E('NPV_GUT'), DW=()=>E('NPV_GEO.dw'), RH=()=>E('NPV_ROWH');
 const colOf=iso=>E("diffDays(NPV_GEO.lo,parseDate('"+iso+"'))");
 /* 09-03: the Milestones + Notes rows lead the chart (NPV_TOP) â€” dept rows sit below them */
-const TOPR=src.indexOf('NPV_TOP=')>=0?2:0;
+const TOPR=src.indexOf('NPV_TOP=')>=0?E('NPV_TOP'):0; /* v1.55.9: the Time off rows lead now, so read the live offset */
 const rowOfDept=d=>E("NPV_PLAN.findIndex(r=>r.dept==='"+d+"')")+TOPR;
 
 setTimeout(()=>{

@@ -65,10 +65,14 @@ is the log in §8.
 
 ## 0. Where we stand
 
-As of 2026-12-11: production (`main`) runs **v1.55.8**, a hotfix built from `main`
+As of 2026-12-17: production (`main`) runs **v1.55.9**, a hotfix built from `main`
 (v1.55.1 was promoted 2026-11-17, release/2026-11-17c).
 
 The newest work on production:
+- v1.55.9: six Timeline changes from the tracker, built here first: the project Gantt's
+  dates stay on top, a hold-to-highlight drag, a Time off row, Protect dates on the project
+  page, prints from today and day strips on printed Gantts (tracker #43, #45 to #50;
+  their notes live in `development`'s TODO);
 - v1.55.8: on the Departments view a project bar drags to another person (the role and that
   person's phases and subtasks move from today) and stretches or shifts their phases; a role
   change also moves bars the old holder shares (tracker #44; ported from
