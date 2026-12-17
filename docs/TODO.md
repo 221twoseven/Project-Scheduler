@@ -65,6 +65,7 @@ which you apply part by part ("Waiting on someone").
 
 | Who | What they need to do | What it holds up |
 |---|---|---|
+| You | Reply to the specs on tracker #43 and #45 to #50, filed 2026-12-07 to 12-17: "Proceed with fix" or "Clarification:" (items 147 to 152) | Six Timeline changes, built together in one release: the date bar stays on screen, a highlight drag, print from today, day strips in print, time off on a project's Gantt, Protect dates on a project page |
 | You | Copies, or the column headers, of the Master Project Tracker, the Master Cost Code List (with its numbering and abbreviation rules) and the estimate and forecast sheets, and their names (items 13, 22, 44) | Cost codes that follow the workbook's rules (until then: client alias + next number); the estimate record's fields |
 | You | Who uses Office in the pilot besides admins (the Bookkeeper, the Project Director), and who verifies closeout (item 11) | Limiting verification and invoicing to those people (any Office user may take any closeout step until then); opening Office beyond admins |
 | You | Which People spreadsheet, if any, v2 retires (item 18) | People's test |
@@ -223,6 +224,33 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         forwards old Clients links to Office, and its deploy-list lines.
 
 ## Waiting on someone
+
+The six Timeline tickets below were specced on 2026-12-17. Each spec defaults to
+`development` and one shared release (v1.89.0), so they reach users with v2.0.0.
+
+- [ ] **147. The date bar stays on screen when you scroll down a project's Gantt** (a
+      shop report and the owner's own, 2026-12-07 and 12-16). The project Gantt's date bar
+      scrolls away with the rows; it becomes sticky. The global timeline's header already
+      stays put. *Waits on:* Proceed on #48 (#43 follows it). [tracker #48] [tracker #43]
+
+- [ ] **148. Drag to highlight a range of days on a project's Gantt** (owner, 2026-12-16).
+      A blue band over the dragged days, only a screen aid: it changes and saves nothing.
+      *Waits on:* Proceed. [tracker #45]
+
+- [ ] **149. Print from today forward** (owner, 2026-12-16). The timeline print's From
+      defaults to today; a project's Gantt and Calendar prints drop the past. *Waits on:*
+      Proceed. [tracker #46]
+
+- [ ] **150. Light day strips on printed Gantts** (owner, 2026-12-16). A light grey strip on
+      every other day, so the days read down the page. *Waits on:* Proceed. [tracker #47]
+
+- [ ] **151. Time off on a project's Gantt** (owner, 2026-12-16). A read-only Time off row
+      above Milestones with each crew member's, PM's and drafter's time off; the project page
+      shows none today. *Waits on:* Proceed. [tracker #49]
+
+- [ ] **152. Protect dates on a project's page** (owner, 2026-12-17). The switch lives on the
+      timeline's own toolbar row, hidden on a project page, though it already applies there.
+      A second copy goes on the chart toolbar. *Waits on:* Proceed. [tracker #50]
 
 - [ ] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
       `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every
