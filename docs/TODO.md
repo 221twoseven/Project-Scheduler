@@ -91,6 +91,13 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
+- **Six Timeline changes from the tracker, as one hotfix to `main` (v1.55.9):** the date bar
+  stays on screen, a hold-to-highlight drag, print from today, day strips in print, time off
+  on a project's Gantt, Protect dates on a project page (items 147 to 152). Approved
+  2026-12-17; then the same changes on `development`.
+- **Replace Protect dates and the project page's Done button with Save and Exit** (item 153).
+  Needs a design pass first: edits save as they're made today.
+
 ## Later — waits on other work
 
 - **Outlook calendar events in Timeline, People and Office** — meetings, deliveries,
@@ -488,7 +495,47 @@ What we still need from people: schemas, rules and examples, not screenshots. St
 
 ## Next
 
-Nothing open here as of 2026-11-30 (item 106 shipped); the summary's Next lines point to their items.
+The six Timeline tickets below were specced and approved on 2026-12-17. The owner asked for
+them as one hotfix to `main` (v1.55.9), so users get them before v2.0.0; the same changes
+then go to `development`. Not built yet.
+
+- [ ] **147. The date bar stays on screen when you scroll down a project's Gantt** (a
+      shop report and the owner's own, 2026-12-07 and 12-16). The project Gantt's date bar
+      scrolls away with the rows; it becomes sticky. The global timeline's header already
+      stays put. [tracker #48] [tracker #43]
+
+- [ ] **148. Hold to highlight a range of days on a project's Gantt** (owner, 2026-12-16;
+      revised 2026-12-17). A blue band over the days you drag across, shown while the mouse
+      button is held and gone on release. It changes and saves nothing. [tracker #45]
+
+- [ ] **149. Print from today forward** (owner, 2026-12-16). The timeline print's From
+      defaults to today; a project's Gantt and Calendar prints drop the past. [tracker #46]
+
+- [ ] **150. Light day strips on printed Gantts** (owner, 2026-12-16). A light grey strip on
+      every other day, so the days read down the page. [tracker #47]
+
+- [ ] **151. Time off on a project's Gantt** (owner, 2026-12-16). A read-only Time off row
+      above Milestones with each crew member's, PM's and drafter's time off; the project page
+      shows none today. [tracker #49]
+
+- [ ] **152. Protect dates on a project's page** (owner, 2026-12-17). The switch lives on the
+      timeline's own toolbar row, hidden on a project page, though it already applies there.
+      A second copy goes on the chart toolbar. [tracker #50]
+
+- [ ] **153. Save and Exit instead of Protect dates and Done** (owner, 2026-12-17, on tracker
+      #50). Do away with the Protect dates switch altogether. A project page's Done button
+      becomes two buttons. **Save** sends the job's changes to everyone else's views,
+      redundant to any in-place autosave. **Exit** asks "Save changes?" with three answers:
+      Save, Exit without saving, and Cancel. Exit without saving puts the project back the
+      way it was when it was opened.
+      - *Needs a design pass before building:* edits save to SharePoint as they're made
+        today, and other people's browsers pick them up within 90 seconds. So "back the way
+        it was" means writing the old values back over edits others may already have seen
+        or built on. The pass decides whether edits are held locally until Save, how undo
+        and the 90-second refresh fit, and what replaces Protect dates for view-only users.
+        It is an architectural change (`CLAUDE.md`): it is explained to the owner, with
+        risks and rollback, before any code. Item 152's switch stays until then.
+        [tracker #50]
 
 ## Later
 
