@@ -17,9 +17,9 @@ const P={appId:'p1',Title:'Q4 Windows',client:'Hermès',jobCode:'HE276',deadline
   drafter:'Oscar',leadFab:'Milo',fabricators:'',activeDepartments:JSON.stringify(['pm','td','fab','shipping']),createdAt:'2026-07-01',sortIndex:0};
 const T=(id,dept,s,e,nodes)=>({appId:id,projectId:'p1',department:dept,assignee:'',startDate:s,endDate:e,estimatedDays:5,
   ticketNodes:JSON.stringify(nodes||[]),notes:'',pinned:false,label:''});
-const same=['SCOTTSDALE','TROY','BOISE'].map((n,i)=>({id:'n'+i,date:'2026-11-23',target:'SHIPPING : '+n}));
+const same=['SCOTTSDALE','TROY','BOISE'].map((n,i)=>({id:'n'+i,date:'2026-11-28',target:'SHIPPING : '+n}));
 const tasks=[T('t1','td','2026-09-07','2026-10-02'),T('t2','fab','2026-10-05','2026-11-13'),
-  T('t3','shipping','2026-11-02','2026-11-24',[{id:'na',date:'2026-11-05',target:'SHIPPING : AVE'},{id:'nb',date:'2026-11-06',target:'Crate check'},{id:'nc',date:'2026-11-02',target:'Shippingdock sweep'},...same])];
+  T('t3','shipping','2026-11-02','2026-11-24',[{id:'na',date:'2026-11-12',target:'SHIPPING : AVE'},{id:'nb',date:'2026-11-13',target:'Crate check'},{id:'nc',date:'2026-11-16',target:'Shippingdock sweep'},...same])];
 const staff=[{appId:'s1',Title:'Sam',email:'user@example.com',depts:'["pm"]',ooo:'[]',role:''}];
 
 const dom=boot(FILE,{data:{projects:[P],tasks,staff,todos:[]}});
@@ -33,7 +33,7 @@ ok('R2: Color bars are an 8% tint with the 3px edge', /\.pr-page \.job-bar\{back
 ok('R2: Outline bars are white in a 1px outline, the 3px edge kept (Gantt and Calendar)', /\.pr-ol \.job-bar,\.pr-ol \.cal-band\.ph,\.pr-ol \.cal-band\.ph\.slim\{background-color:#fff!important;border:1px solid var\(--c\);border-left:3px solid var\(--c\)\}/.test(src));
 ok('R2: Outline milestones are hollow; Color keeps the yellow diamond', /\.pr-ol \.pr-mk\.ev i,\.pr-ol \.cal-band\.ev \.cal-mki\{background:#fff\}/.test(src)&&/\.pr-mk\.ev i\{background:#F7C948/.test(src));
 ok('R3: no weekend or past fill on paper', /\.pr-page \.wknd-col,\.pr-page \.past-col\{display:none!important\}/.test(src));
-ok('R3: white week columns, month header, sidebar and calendar cells', /\.pr-page \.bg-col\{background:#fff!important/.test(src)&&/\.pr-page \.hdr-m-cell\{background:#fff!important/.test(src)
+ok('R3: see-through week columns (white paper, day strips under them), white month header, sidebar and calendar cells', /\.pr-page \.bg-col\{background:transparent!important/.test(src)&&/\.pr-page \.hdr-m-cell\{background:#fff!important/.test(src)
   &&/\.pr-side,\.pr-page \.sb-row\{background:#fff!important\}/.test(src)&&/\.pr-page \.cal-col,\.pr-page \.cal-col\.we\{background:#fff!important\}/.test(src));
 ok('R3: holidays wear an outlined tag; today is a thin dashed line', /\.pr-page \.hol-tag\{background:#fff;color:#475569;border:1px solid #94A3B8/.test(src)&&/\.pr-page \.today-line\{border-left:1px dashed #CE4242;background:none\}/.test(src));
 
@@ -68,7 +68,7 @@ function project(){
   ok('R4: three on one day stack in three lanes, never on one line', new Set(mks.filter(m=>/SCOTTSDALE|TROY|BOISE/.test(m.textContent)).map(m=>m.style.top)).size===3);
   ok('R4: a milestone the day after another moves to a free lane', mks.find(m=>/AVE/.test(m.textContent)).style.top!==mks.find(m=>/Crate/.test(m.textContent)).style.top);
   ok('R4: the Milestones row grows with its lanes', gut&&parseInt(gut.style.height,10)===16*3+16, gut&&gut.style.height);
-  ok('R4: a label that would run off the page reads leftward from its diamond', mks.filter(m=>/SCOTTSDALE|TROY|BOISE/.test(m.textContent)).every(m=>m.classList.contains('flip')&&m.style.right!==''));
+  ok('R4: a label that would run off the page reads leftward from its diamond', mks.filter(m=>/SCOTTSDALE|TROY|BOISE/.test(m.textContent)).every(m=>m.classList.contains('flip')&&m.style.right!==''), mks.map(m=>m.textContent+'@'+m.className+':'+(m.style.left||'r'+m.style.right)).join(' | ')+' range '+g[0].querySelector('.pr-range').textContent);
 
   sec('R5 — the Calendar');
   E("NPV_MODE='calendar';NPV_CAL_MK=true;npvRender()");
@@ -76,7 +76,8 @@ function project(){
   ok('R5: a name that starts with its block is not prefixed twice', bands.includes('SHIPPING : AVE')&&!bands.some(t=>/^Shipping: SHIPPING/.test(t)), bands.join(' | '));
   ok('R5: any other name still leads with its block, and only a whole-word match drops it', bands.includes('Shipping: Crate check')&&bands.includes('Shipping: Shippingdock sweep'), bands.join(' | '));
   let c=E("prBuild('project')");
-  ok('R5: weeks share the page when they fit — one page a month, every week a px height', c.length===3&&c.every(p=>[...p.querySelectorAll('.cal-wk')].every(w=>/^\d+px$/.test(w.style.height))), c.length);
+  const nMon=qa('#npv-body .cal-mon').filter(m=>m.dataset.ym>=E('fmtDate(today()).slice(0,7)')).length; /* v1.55.9: the print leaves months before this one off */
+  ok('R5: weeks share the page when they fit — one page a month, every week a px height', c.length===nMon&&nMon>0&&c.every(p=>[...p.querySelectorAll('.cal-wk')].every(w=>/^\d+px$/.test(w.style.height))), c.length);
   E('PR_FIXED_H=300');c=E("prBuild('project')");E('PR_FIXED_H=null');
   const mons=c.map(p=>p.querySelector('.cal-mon').textContent);
   ok('R5: taller weeks continue the month on the next page, marked (continued)', c.length>3&&mons.some(t=>/\(continued\)$/.test(t))&&c.every(p=>p.querySelectorAll('.cal-wk').length>=1), mons.join(' / '));
