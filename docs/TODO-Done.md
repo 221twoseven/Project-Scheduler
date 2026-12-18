@@ -7,6 +7,41 @@ release-by-release record.
 
 ## Finished since 2026-11-18
 
+- [x] **147. The date bar stays on screen when you scroll down a project's Gantt** (a
+      shop report and the owner's own, 2026-12-07 and 12-16). The project Gantt's date bar
+      scrolls away with the rows; it becomes sticky. The global timeline's header already
+      stays put. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #48] [tracker #43]
+
+- [x] **148. Hold to highlight a range of days on a project's Gantt** (owner, 2026-12-16;
+      revised 2026-12-17). A blue band over the days you drag across, shown while the mouse
+      button is held and gone on release. It changes and saves nothing. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #45]
+
+- [x] **149. Print from today forward** (owner, 2026-12-16). The timeline print's From
+      defaults to today; a project's Gantt and Calendar prints drop the past. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #46]
+
+- [x] **150. Light day strips on printed Gantts** (owner, 2026-12-16). A light grey strip on
+      every other day, so the days read down the page. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #47]
+
+- [x] **151. Time off on a project's Gantt** (owner, 2026-12-16). A read-only Time off row
+      above Milestones with each crew member's, PM's and drafter's time off; the project page
+      shows none today. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #49]
+
+- [x] **152. Protect dates on a project's page** (owner, 2026-12-17). The switch lives on the
+      timeline's own toolbar row, hidden on a project page, though it already applies there.
+      A second copy goes on the chart toolbar. **Shipped v1.55.9 (PR #295, 2026-12-18)**; on `development` as v1.89.0. [tracker #50]
+
+- [x] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
+      `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every
+      push, so it must list the same files on both. `development`'s lists `office/` and, since
+      v1.62.0, `people/`; `main`'s lists neither (the note that v1.55.2 added `office/` there was
+      wrong). Until they match, a push to `main` (a hotfix) publishes `/preview/` without Office
+      and People, until the next push to `development` puts them back.
+      - *Claude:* one PR to `main` adding the two lines to both lists, word for word as on
+        `development`.
+      - *Waits on:* the owner's go for a workflow change on `main` (2026-11-19: development
+        only, for now). The launch's promotion brings `development`'s copy to `main` anyway.
+      - *Done 2026-12-18:* `main` now carries `development`'s deploy workflow, word for word (owner go 2026-12-18). Shipped with v1.55.9 (PR #295, 2026-12-18).
+
 - [x] **139. Reassign people on the Departments view, and a role change that really moves
       the job** (a department manager's report, 2026-12-08: "I changed the drafter on a
       job … but in the departments view it is under the wrong person"; owner "Proceed with

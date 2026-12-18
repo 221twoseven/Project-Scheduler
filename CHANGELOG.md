@@ -9,6 +9,14 @@ Format: `## <label> — <date>` then one `- ` line per change. Keep lines concre
 what changed *for the team*, not how. Developer-only tooling doesn't need a line.
 Collect lines for the next version under `## Unreleased` and rename it when you ship.
 
+## v1.89.0 — Dec 18, 2026
+- A project's Gantt: the dates across the top now stay in place while you scroll down through the phases.
+- A project's Gantt: hold the mouse down on empty space and drag to shade a stretch of days in blue, with how many days it covers. It's only a guide: it changes nothing and disappears when you let go.
+- A project's Gantt: a Time off row above Milestones shows when anyone on the job is out (the crew, the PM and the Technical Designer), one striped bar per person. It's read only; time off is still entered in My Dashboard or People.
+- A project's page now has its own Protect dates switch on the chart's toolbar. It's the same setting as the switch on the timeline, so turning either one on or off changes both.
+- Printing starts at today: the timeline print's From date starts at today, and a project's Gantt and Calendar prints leave out the past. A job that's already finished still prints whole.
+- Printed Gantts shade every other day in light grey, so you can follow a day down the page.
+
 ## v1.88.0 — Dec 11, 2026
 - Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.
 - Departments view: drag a project bar's left or right end to move that person's first or last phase on the job, or drag its middle to shift all of them. Pinned phases and Protect dates still hold.
@@ -253,6 +261,14 @@ Collect lines for the next version under `## Unreleased` and rename it when you 
 ## v1.56.0–v1.56.1 — Nov 17, 2026
 - The app's address now opens the new Systems page, with a tile for each product: Timeline, People, Clients and Office (not built yet).
 - Timeline has its own address, ending in /timeline/. Bookmark it to skip the Systems page; links to a project or page still open in Timeline.
+
+## v1.55.9 — Dec 17, 2026
+- A project's Gantt: the dates across the top now stay in place while you scroll down through the phases.
+- A project's Gantt: hold the mouse down on empty space and drag to shade a stretch of days in blue, with how many days it covers. It's only a guide: it changes nothing and disappears when you let go.
+- A project's Gantt: a Time off row above Milestones shows when anyone on the job is out (the crew, the PM and the Technical Designer), one striped bar per person. It's read only; time off is still entered in My Dashboard or People.
+- A project's page now has its own Protect dates switch on the chart's toolbar. It's the same setting as the switch on the timeline, so turning either one on or off changes both.
+- Printing starts at today: the timeline print's From date starts at today, and a project's Gantt and Calendar prints leave out the past. A job that's already finished still prints whole.
+- Printed Gantts shade every other day in light grey, so you can follow a day down the page.
 
 ## v1.55.8 — Dec 11, 2026
 - Departments view: drag a project's bar from one person's row to another's in the same department, and that person's part of the job moves to the new person from today: their place in the PM, Technical Designer or Project lead role, and every phase and subtask they're on. One Undo puts it all back.

@@ -151,9 +151,6 @@ the change stays out of the live app.
 - Every release on `main` has a tag (`v1.55.3`, …; added from 2026-11-25), so
   **Code → Tags** shows what each version was. Compare two tags to see what a release
   changed.
-- While `main`'s deploy workflow doesn't yet list `office/` and `people/` (item 100 in
-  `docs/TODO.md`), any push to `main`, a rollback included, takes `/preview/office/` and
-  `/preview/people/` offline until the next push to `development`.
 
 ## Repository settings (governance)
 

@@ -14,9 +14,9 @@ Kept elsewhere so this file stays short:
 
 ## Where we stand
 
-As of 2026-12-11:
-- **Live** (`main`, what users run): **v1.55.8**, Timeline only (hotfixes from `main`: items 96 to 98, 106, 119 to 122 and 139).
-- **Preview** (`development`, at `/preview/`): **v1.88.0**. The Systems page sits at the
+As of 2026-12-18:
+- **Live** (`main`, what users run): **v1.55.9**, Timeline only (hotfixes from `main`: items 96 to 98, 106, 119 to 122, 139 and 147 to 152).
+- **Preview** (`development`, at `/preview/`): **v1.89.0**. The Systems page sits at the
   root and signs in; Timeline moves to `/timeline/` with the Systems header and Apps menu; Office (the
   client list, formerly Clients) is its own app at `/office/`, and a client's record shows its current projects at a glance and
   its project history, projects from before Timeline included, each opening its details; Office also has a Projects register
@@ -31,9 +31,6 @@ As of 2026-12-11:
 - **Nothing goes to `main` until v2's tests pass on preview** and the owner says so; the
   repository is renamed to `Systems` with that release. Polish waits.
 - **A production fix meanwhile** is built from `main` and merged back into `development`.
-  `main`'s deploy workflow lists `clients/` but not `office/` or `people/` (found 2026-11-19),
-  so a push to `main` takes `/preview/office/` and `/preview/people/` offline until the next
-  push to `development` (item 100).
 
 What each release changed: [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -71,7 +68,6 @@ which you apply part by part ("Waiting on someone").
 | You, the Project Director | Go through DEMO PROJECT on preview together, from its lead to its closeout: [the first run's record](Milestones/Phase-8-v2-Functional-Suite/2026-12-08-pilot-first-run.md) lists each step (item 18) | Calling the pilot done |
 | You | Add the `figures` column to `SystemsTemp_Estimates` and give one client the status Sample: Part F of [the spec](Milestones/Phase-8-v2-Functional-Suite/specs/2026-12-03-systems-temporary-lists.md) (items 134, 135) | The estimator taking and saving figures on the sample client |
 | You | The estimating tool's source code, on C: (item 140): the owner is asking its developer (2026-12-04). The estimator is built from the pricing math in the tool's page script; the source adds the tool's 50 pricing tests to check Office's copy against, and its rules for locked versions and the catalog. Also who can answer questions about its rules | Checking the estimator against the tool's own tests (item 140) |
-| You | Approve adding `office/` and `people/` to `main`'s deploy workflow (item 100) | A hotfix to `main` keeping `/preview/office/` and `/preview/people/` up |
 | You | Create a test SharePoint site, or approve a list-name suffix on preview (item 17) | Testing without touching real data, before the pilot |
 | You, the tenant admin | Check what retention covers and that version history is on for every list; start a weekly export (item 15) | A safety net for the lists |
 | You, leadership | Name the Azure billing owner, a second administrator and the alert recipient; install the Azure CLI; create the database's Entra admin group; apply the Entra registrations from Claude's spec; pick free or paid tiers for staging (item 51) | Deploying the read-only Azure test (its code is merged), and with it the backend's case for management (item 132). It doesn't hold up v2 |
@@ -91,10 +87,6 @@ details. Open questions with no deadline are in [`Decisions.md`](Decisions.md).
 
 ## Next — Claude can do these without waiting
 
-- **Six Timeline changes from the tracker, as one hotfix to `main` (v1.55.9):** the date bar
-  stays on screen, a hold-to-highlight drag, print from today, day strips in print, time off
-  on a project's Gantt, Protect dates on a project page (items 147 to 152). Approved
-  2026-12-17; then the same changes on `development`.
 - **Replace Protect dates and the project page's Done button with Save and Exit** (item 153).
   Needs a design pass first: edits save as they're made today.
 
@@ -230,17 +222,6 @@ applies from an exact spec; **[brief §N]** = the Project Director's September 2
         forwards old Clients links to Office, and its deploy-list lines.
 
 ## Waiting on someone
-
-- [ ] **100. Office and People on `main`'s deploy list** (found 2026-11-19, building item 87).
-      `.github/workflows/deploy-pages.yml` rebuilds the whole site from both branches on every
-      push, so it must list the same files on both. `development`'s lists `office/` and, since
-      v1.62.0, `people/`; `main`'s lists neither (the note that v1.55.2 added `office/` there was
-      wrong). Until they match, a push to `main` (a hotfix) publishes `/preview/` without Office
-      and People, until the next push to `development` puts them back.
-      - *Claude:* one PR to `main` adding the two lines to both lists, word for word as on
-        `development`.
-      - *Waits on:* the owner's go for a workflow change on `main` (2026-11-19: development
-        only, for now). The launch's promotion brings `development`'s copy to `main` anyway.
 
 - [ ] **17. Keep test data out of production.** `/preview/` writes to the
       live lists, so every pilot test edit is a real edit, and the brief's technical-test
@@ -494,33 +475,6 @@ What we still need from people: schemas, rules and examples, not screenshots. St
 | The app itself: lists, registration, scopes, deployment, data model, formulas | the owner | mostly in the repository; item 21 closes the gaps (backups and rollup formulas undocumented) |
 
 ## Next
-
-The six Timeline tickets below were specced and approved on 2026-12-17. The owner asked for
-them as one hotfix to `main` (v1.55.9), so users get them before v2.0.0; the same changes
-then go to `development`. Not built yet.
-
-- [ ] **147. The date bar stays on screen when you scroll down a project's Gantt** (a
-      shop report and the owner's own, 2026-12-07 and 12-16). The project Gantt's date bar
-      scrolls away with the rows; it becomes sticky. The global timeline's header already
-      stays put. [tracker #48] [tracker #43]
-
-- [ ] **148. Hold to highlight a range of days on a project's Gantt** (owner, 2026-12-16;
-      revised 2026-12-17). A blue band over the days you drag across, shown while the mouse
-      button is held and gone on release. It changes and saves nothing. [tracker #45]
-
-- [ ] **149. Print from today forward** (owner, 2026-12-16). The timeline print's From
-      defaults to today; a project's Gantt and Calendar prints drop the past. [tracker #46]
-
-- [ ] **150. Light day strips on printed Gantts** (owner, 2026-12-16). A light grey strip on
-      every other day, so the days read down the page. [tracker #47]
-
-- [ ] **151. Time off on a project's Gantt** (owner, 2026-12-16). A read-only Time off row
-      above Milestones with each crew member's, PM's and drafter's time off; the project page
-      shows none today. [tracker #49]
-
-- [ ] **152. Protect dates on a project's page** (owner, 2026-12-17). The switch lives on the
-      timeline's own toolbar row, hidden on a project page, though it already applies there.
-      A second copy goes on the chart toolbar. [tracker #50]
 
 - [ ] **153. Save and Exit instead of Protect dates and Done** (owner, 2026-12-17, on tracker
       #50). Do away with the Protect dates switch altogether. A project page's Done button
