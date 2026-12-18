@@ -78,7 +78,7 @@ function pageCopy(w,who){
   const go=h=>goW(w,h);
   const change=el=>el.dispatchEvent(new w.Event('change',{bubbles:true}));
   const RH=()=>E('NPV_ROWH');
-  const y0=()=>9.5;
+  const y0=()=>(E('NPV_TOP')-2)*RH()+9.5; /* v1.55.9 (item 151): the Milestones row follows the Time off rows */
   const yDept=d=>(E('NPV_TOP')+E("NPV_PLAN.findIndex(r=>r.dept==='"+d+"')"))*RH()+9.5;
   const tops=name=>qa('#npv-body .npv-ev').filter(m=>m.title.indexOf(name+' ·')===0)
     .map(m=>parseFloat(m.style.top)).sort((a,b)=>a-b);
@@ -190,7 +190,7 @@ function pageCopy(w,who){
   ok('saved: the page opened', E('NPV_LIVE')===true);
   ok('saved: no placement buttons on the project page', !q('#npv-msp'));
   modes('saved','ALL CNC DONE',viaPage);
-  ok('saved: the note stays on row 1', qa('#npv-body .npv-tk').length===1&&qa('#npv-body .npv-tk').every(m=>parseFloat(m.style.top)===RH()+9),
+  ok('saved: the note stays on row 1', qa('#npv-body .npv-tk').length===1&&qa('#npv-body .npv-tk').every(m=>parseFloat(m.style.top)===(E('NPV_TOP')-1)*RH()+9),
      qa('#npv-body .npv-tk').map(m=>m.style.top).join(','));
   ok('the choice is cached in this browser', w.localStorage.getItem(MK)==='phase');
   ok('and written into the Staff row\'s savedViews', (lastRow(w)||{}).milestones==='phase', JSON.stringify(lastRow(w)));
@@ -237,7 +237,7 @@ function pageCopy(w,who){
     const vm=(el,type,dy)=>el.dispatchEvent(new v.MouseEvent(type,{bubbles:true,cancelable:true,button:0,clientX:150,clientY:100+dy}));
     vm(vk,'mousedown',0);vm(v.document,'mousemove',80);vm(v.document,'mouseup',80);await wait(300);
     const ve=JSON.parse(v.eval("JSON.stringify(ST.events.find(e=>e.id==='e2'))"));
-    ok('viewer: no drag — the milestone keeps its phase, date and row', ve.dept===''&&ve.date===D(3)&&parseFloat(vk.style.top)===9.5, JSON.stringify(ve));
+    ok('viewer: no drag — the milestone keeps its phase, date and row', ve.dept===''&&ve.date===D(3)&&parseFloat(vk.style.top)===(v.eval('NPV_TOP')-2)*v.eval('NPV_ROWH')+9.5, JSON.stringify(ve));
   }
 
   sec('it follows the person');
